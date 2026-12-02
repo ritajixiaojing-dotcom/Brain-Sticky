@@ -14,11 +14,18 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import com.example.brainsticky.MainActivity
+import com.example.brainsticky.data.DataStore
+import com.example.brainsticky.model.AppLanguage
 
 class TodoAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        val dataStore = DataStore.getInstance(context)
+        val isChinese = dataStore.language == AppLanguage.CHINESE
+        val hapticsEnabled = dataStore.enableHaptics
+
         val todoId = intent.getStringExtra("todo_id") ?: ""
-        val todoTitle = intent.getStringExtra("todo_title") ?: "有待办事项需要处理"
+        val fallbackTitle = if (isChinese) "有待办事项需要处理" else "You have a pending todo item"
+        val todoTitle = intent.getStringExtra("todo_title") ?: fallbackTitle
 
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channelId = "brain_sticky_todo_alarms"
@@ -35,12 +42,14 @@ class TodoAlarmReceiver : BroadcastReceiver() {
 
             val channel = NotificationChannel(
                 channelId,
-                "待办提醒与闹钟",
+                if (isChinese) "待办提醒与闹钟" else "Todo Reminders",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "脑雾收集站 待办事项定时强力震动提醒"
-                enableVibration(true)
-                vibrationPattern = longArrayOf(0, 500, 200, 500, 200, 800)
+                description = if (isChinese) "脑雾收集站 待办事项定时震动提醒" else "Brain Sticky scheduled todo alerts"
+                enableVibration(hapticsEnabled)
+                if (hapticsEnabled) {
+                    vibrationPattern = longArrayOf(0, 500, 200, 500, 200, 800)
+                }
                 setSound(soundUri, audioAttributes)
                 lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
             }
@@ -49,7 +58,7 @@ class TodoAlarmReceiver : BroadcastReceiver() {
 
         // Tap Intent
         val tapIntent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("route", "todo")
         }
         val pendingIntent = PendingIntent.getActivity(
@@ -60,47 +69,52 @@ class TodoAlarmReceiver : BroadcastReceiver() {
         )
 
         // Notification Builder
-        val notification = NotificationCompat.Builder(context, channelId)
+        val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("⚡ 待办提醒")
+            .setContentTitle(if (isChinese) "⚡ 待办提醒" else "⚡ Todo Reminder")
             .setContentText(todoTitle)
             .setStyle(NotificationCompat.BigTextStyle().bigText(todoTitle))
-            .setPriority(NotificationCompat.PRIORITY_MAX)
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setSound(soundUri)
-            .setVibrate(longArrayOf(0, 500, 200, 500, 200, 800))
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
-            .build()
 
-        // Real Hardware Vibration Trigger
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
-                val vibrator = vibratorManager?.defaultVibrator
-                val effect = VibrationEffect.createWaveform(
-                    longArrayOf(0, 500, 200, 500, 200, 800),
-                    intArrayOf(0, 255, 0, 255, 0, 255),
-                    -1
-                )
-                vibrator?.vibrate(effect)
-            } else {
-                @Suppress("DEPRECATION")
-                val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (hapticsEnabled) {
+            builder.setVibrate(longArrayOf(0, 500, 200, 500, 200, 800))
+        }
+
+        val notification = builder.build()
+
+        // Hardware Vibration Trigger (only when user enables haptics/alerts)
+        if (hapticsEnabled) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+                    val vibrator = vibratorManager?.defaultVibrator
                     val effect = VibrationEffect.createWaveform(
                         longArrayOf(0, 500, 200, 500, 200, 800),
+                        intArrayOf(0, 255, 0, 255, 0, 255),
                         -1
                     )
                     vibrator?.vibrate(effect)
                 } else {
                     @Suppress("DEPRECATION")
-                    vibrator?.vibrate(longArrayOf(0, 500, 200, 500, 200, 800), -1)
+                    val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        val effect = VibrationEffect.createWaveform(
+                            longArrayOf(0, 500, 200, 500, 200, 800),
+                            -1
+                        )
+                        vibrator?.vibrate(effect)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        vibrator?.vibrate(longArrayOf(0, 500, 200, 500, 200, 800), -1)
+                    }
                 }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
 
         notificationManager.notify(todoId.hashCode(), notification)

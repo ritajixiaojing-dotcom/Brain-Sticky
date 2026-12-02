@@ -27,10 +27,15 @@ object ShareHelper {
         context.startActivity(shareChooser)
     }
 
-    fun copyToClipboard(context: Context, text: String, label: String = "脑雾收集站") {
+    fun copyToClipboard(
+        context: Context,
+        text: String,
+        label: String = "脑雾收集站",
+        toastMessage: String = "已复制到剪贴板"
+    ) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val clip = ClipData.newPlainText(label, text)
         clipboard.setPrimaryClip(clip)
-        Toast.makeText(context, "已复制到剪贴板", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
     }
 }

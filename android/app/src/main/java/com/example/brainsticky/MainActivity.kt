@@ -23,14 +23,36 @@ import com.example.brainsticky.ui.vault.VaultScreen
 import com.example.brainsticky.ui.wishlist.WishlistScreen
 
 import androidx.compose.runtime.saveable.rememberSaveable
+import android.content.Intent
 import android.os.Build
 import android.content.pm.PackageManager
 import android.Manifest
 
 class MainActivity : ComponentActivity() {
+    private var pendingRoute by mutableStateOf<ScreenRoute?>(null)
+
+    private fun parseRouteFromIntent(intent: Intent?): ScreenRoute? {
+        return when (intent?.getStringExtra("route")) {
+            "todo" -> ScreenRoute.TODO
+            "grocery" -> ScreenRoute.GROCERY
+            "drops" -> ScreenRoute.DROPS
+            "vault" -> ScreenRoute.VAULT
+            "wishlist" -> ScreenRoute.WISHLIST
+            "habits" -> ScreenRoute.HABITS
+            else -> null
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        parseRouteFromIntent(intent)?.let { pendingRoute = it }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        pendingRoute = parseRouteFromIntent(intent)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -46,7 +68,14 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    var currentRoute by rememberSaveable { mutableStateOf(ScreenRoute.DASHBOARD) }
+                    var currentRoute by rememberSaveable { mutableStateOf(pendingRoute ?: ScreenRoute.DASHBOARD) }
+
+                    LaunchedEffect(pendingRoute) {
+                        pendingRoute?.let {
+                            currentRoute = it
+                            pendingRoute = null
+                        }
+                    }
 
                     val navigateToHome = {
                         dataStore.searchText = ""

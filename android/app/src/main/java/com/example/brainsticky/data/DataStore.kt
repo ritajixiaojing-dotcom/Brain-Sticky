@@ -226,8 +226,28 @@ class DataStore private constructor(context: Context) {
         saveGrocery()
     }
     fun updateGroceryItem(item: GroceryItem) {
-        groceryItems = groceryItems.map { if (it.id == item.id) item else it }
+        val cleanedName = item.name.trim()
+        val updated = if (cleanedName.isNotEmpty()) item.copy(name = cleanedName) else item
+        groceryItems = groceryItems.map { if (it.id == updated.id) updated else it }
         saveGrocery()
+
+        if (updated.isFrequent && updated.name.isNotBlank()) {
+            val existingIdx = frequentGroceryList.indexOfFirst { it.name.equals(updated.name, ignoreCase = true) }
+            if (existingIdx != -1) {
+                frequentGroceryList = frequentGroceryList.mapIndexed { idx, freq ->
+                    if (idx == existingIdx) freq.copy(aisle = updated.aisle, isFrequent = true) else freq
+                }
+                saveFrequentGrocery()
+            } else {
+                addFrequentGrocery(updated)
+            }
+        } else {
+            val beforeSize = frequentGroceryList.size
+            frequentGroceryList = frequentGroceryList.filterNot { it.name.equals(updated.name, ignoreCase = true) }
+            if (frequentGroceryList.size != beforeSize) {
+                saveFrequentGrocery()
+            }
+        }
     }
     fun deleteGroceryItem(id: String) {
         groceryItems = groceryItems.filter { it.id != id }
@@ -238,8 +258,10 @@ class DataStore private constructor(context: Context) {
         saveGrocery()
     }
     fun addFrequentGrocery(item: GroceryItem) {
-        if (frequentGroceryList.none { it.name.equals(item.name, ignoreCase = true) }) {
-            frequentGroceryList = listOf(item) + frequentGroceryList
+        val trimmed = item.name.trim()
+        if (trimmed.isEmpty()) return
+        if (frequentGroceryList.none { it.name.equals(trimmed, ignoreCase = true) }) {
+            frequentGroceryList = listOf(item.copy(id = UUID.randomUUID().toString(), name = trimmed, isBought = false, isFrequent = true)) + frequentGroceryList
             saveFrequentGrocery()
         }
     }

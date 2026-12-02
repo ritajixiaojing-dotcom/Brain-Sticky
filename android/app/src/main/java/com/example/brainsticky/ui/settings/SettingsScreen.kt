@@ -1,5 +1,8 @@
 package com.example.brainsticky.ui.settings
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -9,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.TouchApp
@@ -25,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import com.example.brainsticky.data.DataStore
 import com.example.brainsticky.model.AppLanguage
 import com.example.brainsticky.theme.BentoColors
+import com.example.brainsticky.util.ShareHelper
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,6 +40,22 @@ fun SettingsScreen(
     val lang = dataStore.language
     val context = LocalContext.current
     var isShowingClearDialog by remember { mutableStateOf(false) }
+
+    val versionLabel = remember(context) {
+        try {
+            val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+            val vName = pInfo.versionName ?: "1.3.0"
+            val vCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                pInfo.longVersionCode
+            } else {
+                @Suppress("DEPRECATION")
+                pInfo.versionCode.toLong()
+            }
+            "$vName (Build $vCode)"
+        } catch (_: Exception) {
+            "1.3.0 (Android Build)"
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -190,10 +211,49 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                             )
                             Text(
-                                text = "1.2.3 (Android Build)",
+                                text = versionLabel,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(BentoColors.OmniElectric.copy(alpha = 0.08f))
+                                .clickable {
+                                    val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
+                                        data = Uri.parse("mailto:ritajixiaojing@gmail.com")
+                                        putExtra(Intent.EXTRA_SUBJECT, "[Brain Sticky Android v$versionLabel] Feedback")
+                                    }
+                                    try {
+                                        context.startActivity(emailIntent)
+                                    } catch (_: Exception) {
+                                        ShareHelper.copyToClipboard(
+                                            context = context,
+                                            text = "ritajixiaojing@gmail.com",
+                                            label = "Feedback Email",
+                                            toastMessage = if (lang == AppLanguage.CHINESE) "已复制反馈邮箱" else "Feedback email copied"
+                                        )
+                                    }
+                                }
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Email,
+                                contentDescription = null,
+                                tint = BentoColors.OmniElectric,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = if (lang == AppLanguage.CHINESE) "提交内测反馈 (ritajixiaojing@gmail.com)" else "Send Beta Feedback (ritajixiaojing@gmail.com)",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = BentoColors.OmniElectric
                             )
                         }
 

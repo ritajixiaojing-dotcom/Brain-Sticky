@@ -39,7 +39,7 @@ fun SwipeToDeleteContainer(
     val coroutineScope = rememberCoroutineScope()
     val offsetX = remember { Animatable(0f) }
     val density = LocalDensity.current
-    val triggerThresholdPx = with(density) { -35.dp.toPx() }
+    val triggerThresholdPx = with(density) { -56.dp.toPx() }
     val maxDragPx = with(density) { -130.dp.toPx() }
 
     Box(

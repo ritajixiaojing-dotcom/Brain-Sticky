@@ -102,16 +102,41 @@ fun TodoScreen(
                 ) {
                     TextField(
                         value = newTodoTitle,
-                        onValueChange = { newTodoTitle = it },
+                        onValueChange = {
+                            if (it.contains('\n')) {
+                                val lines = it.lines().map { l -> l.trim() }.filter { l -> l.isNotEmpty() }
+                                if (lines.size > 1) {
+                                    newTodoTitle = ""
+                                    lines.forEach { line ->
+                                        dataStore.addTodo(
+                                            TodoItem(
+                                                title = line,
+                                                priority = selectedPriority,
+                                                reminderMinutes = selectedMinutes
+                                            )
+                                        )
+                                    }
+                                } else if (lines.isNotEmpty()) {
+                                    newTodoTitle = lines.first()
+                                    commitAddTodo()
+                                } else {
+                                    newTodoTitle = ""
+                                }
+                            } else {
+                                newTodoTitle = it
+                            }
+                        },
                         placeholder = {
                             Text(
-                                if (lang == AppLanguage.CHINESE) "输入待办事项 (键盘打勾可直接添加)..." else "Add a new todo...",
+                                if (lang == AppLanguage.CHINESE) "输入待办事项 (支持换行与回车添加)..." else "Add a new todo...",
                                 fontSize = 14.sp
                             )
                         },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                        keyboardActions = KeyboardActions(onSend = { commitAddTodo() }),
+                        singleLine = false,
+                        minLines = 1,
+                        maxLines = 4,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { commitAddTodo() }),
                         colors = TextFieldDefaults.colors(
                             focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
                             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
@@ -287,9 +312,11 @@ fun TodoScreen(
                 ) {
                     TextField(
                         value = editTitle,
-                        onValueChange = { editTitle = it },
+                        onValueChange = { editTitle = it.replace("\n", " ") },
                         placeholder = { Text(if (lang == AppLanguage.CHINESE) "待办内容..." else "Todo text...") },
-                        singleLine = true,
+                        singleLine = false,
+                        minLines = 1,
+                        maxLines = 4,
                         colors = TextFieldDefaults.colors(
                             focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
                             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),

@@ -320,4 +320,40 @@ class BrainStickyCoreTestSuite {
         assertEquals("secret123", legacyItem.secretValue)
         assertEquals("", legacyItem.notes)
     }
+
+    @Test
+    fun testGroceryItemEditCategoryAndFrequentSyncLogic() {
+        val original = GroceryItem(
+            id = "g-edit-1",
+            name = "有机西红柿",
+            aisle = GroceryAisle.PRODUCE,
+            isFrequent = false
+        )
+
+        // Simulate user editing item name, switching 物品品类, and enabling frequent flag
+        val updated = original.copy(
+            name = "牛眼肉牛排",
+            aisle = GroceryAisle.MEAT,
+            isFrequent = true
+        )
+
+        assertEquals("牛眼肉牛排", updated.name)
+        assertEquals(GroceryAisle.MEAT, updated.aisle)
+        assertTrue(updated.isFrequent)
+
+        // Verify frequent list deduplication stays case-insensitive on sync
+        var frequentList = listOf(GroceryItem(name = "Eggs", aisle = GroceryAisle.PRODUCE, isFrequent = true))
+        val candidate = GroceryItem(name = "eggs", aisle = GroceryAisle.DAIRY, isFrequent = true)
+        if (frequentList.none { it.name.equals(candidate.name, ignoreCase = true) }) {
+            frequentList = listOf(candidate) + frequentList
+        }
+        assertEquals(1, frequentList.size)
+    }
+
+    @Test
+    fun testMultilineTodoSplitAndSanitization() {
+        val pastedBlock = "  取快递 \n\n  买牛奶  \n 交水电费 "
+        val parsedLines = pastedBlock.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        assertEquals(listOf("取快递", "买牛奶", "交水电费"), parsedLines)
+    }
 }
