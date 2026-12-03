@@ -11,8 +11,9 @@ import AudioToolbox
 import UIKit
 import Combine
 
-public final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
+public final class NotificationManager: NSObject, UNUserNotificationCenterDelegate, ObservableObject {
     public static let shared = NotificationManager()
+    @Published public var pendingRoute: String? = nil
     
     private override init() {
         super.init()
@@ -76,9 +77,10 @@ public final class NotificationManager: NSObject, UNUserNotificationCenterDelega
             }
         }
         
+        let isChinese = AppLanguageManager.shared.currentLanguage == .chinese
         let content = UNMutableNotificationContent()
-        content.title = "⏰ 脑雾待办提醒 · 时间到了！"
-        content.body = "「\(item.title)」设定时间已到，快去完成吧～"
+        content.title = isChinese ? "⏰ 脑雾待办提醒 · 时间到了！" : "⏰ Brain Sticky Todo Alert"
+        content.body = isChinese ? "「\(item.title)」设定时间已到，快去完成吧～" : "Time's up for \"\(item.title)\"!"
         content.sound = .default
         content.badge = 1
         content.userInfo = ["itemId": item.id.uuidString, "type": "todo"]
@@ -118,9 +120,10 @@ public final class NotificationManager: NSObject, UNUserNotificationCenterDelega
     public func scheduleWishlistCoolOffAlert(item: WishlistItem) {
         guard item.daysRemaining > 0 && item.coolOffDaysTotal < 9999 else { return }
         
+        let isChinese = AppLanguageManager.shared.currentLanguage == .chinese
         let content = UNMutableNotificationContent()
-        content.title = "🎁 剁手提醒"
-        content.body = "「\(item.title)」的冷静期已结束，来看看现在是否依然想买？"
+        content.title = isChinese ? "🎁 剁手提醒" : "🎁 Cooling-Off Ended"
+        content.body = isChinese ? "「\(item.title)」的冷静期已结束，来看看现在是否依然想买？" : "Cooling-off period for \"\(item.title)\" ended. Still want to buy it?"
         content.sound = .default
         content.userInfo = ["itemId": item.id.uuidString, "type": "wishlist"]
         
@@ -153,8 +156,12 @@ public final class NotificationManager: NSObject, UNUserNotificationCenterDelega
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
+        let routeType = response.notification.request.content.userInfo["type"] as? String
         NotificationManager.triggerAlarmVibration()
         DispatchQueue.main.async {
+            if let routeType = routeType {
+                NotificationManager.shared.pendingRoute = routeType
+            }
             DataStore.shared.objectWillChange.send()
         }
         completionHandler()

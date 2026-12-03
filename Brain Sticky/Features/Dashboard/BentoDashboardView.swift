@@ -10,9 +10,12 @@ import SwiftUI
 public struct BentoDashboardView: View {
     @ObservedObject var store = DataStore.shared
     @ObservedObject var langManager = AppLanguageManager.shared
+    @ObservedObject private var notificationManager = NotificationManager.shared
     @State private var isShowingOmni: Bool = false
     @State private var isShowingSettings: Bool = false
     @State private var isShowingCloudsOverview: Bool = false
+    @State private var deepLinkToTodo: Bool = false
+    @State private var deepLinkToWishlist: Bool = false
     @FocusState private var isSearchFocused: Bool
     
     private func exitSearch() {
@@ -248,6 +251,28 @@ public struct BentoDashboardView: View {
             .sheet(isPresented: $isShowingCloudsOverview) {
                 CloudsOverviewSheet()
             }
+            .navigationDestination(isPresented: $deepLinkToTodo) {
+                TodoListView()
+            }
+            .navigationDestination(isPresented: $deepLinkToWishlist) {
+                WishlistMainView()
+            }
+            .onAppear {
+                handlePendingNotificationRoute(notificationManager.pendingRoute)
+            }
+            .onChange(of: notificationManager.pendingRoute) { _, newRoute in
+                handlePendingNotificationRoute(newRoute)
+            }
+        }
+    }
+    
+    private func handlePendingNotificationRoute(_ route: String?) {
+        guard let route = route else { return }
+        notificationManager.pendingRoute = nil
+        if route == "todo" {
+            deepLinkToTodo = true
+        } else if route == "wishlist" {
+            deepLinkToWishlist = true
         }
     }
 }

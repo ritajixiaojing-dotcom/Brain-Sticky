@@ -66,12 +66,39 @@ public struct TodoListView: View {
                         .font(.system(size: 14, weight: .bold))
                     
                     TextField(
-                        langManager.currentLanguage == .chinese ? "待办 (如: 关火、取快递)..." : "Todo (e.g. Turn off stove, parcel)...",
-                        text: $newTodoText
+                        langManager.currentLanguage == .chinese ? "待办 (如: 关火、取快递，支持换行)..." : "Todo (e.g. Turn off stove, parcel)...",
+                        text: $newTodoText,
+                        axis: .vertical
                     )
+                    .lineLimit(1...4)
                     .font(.system(size: 14, weight: .medium, design: .rounded))
                     .submitLabel(.done)
                     .onSubmit(addQuickTodo)
+                    .onChange(of: newTodoText) { oldValue, newValue in
+                        if newValue.contains("\n") {
+                            let lines = newValue.components(separatedBy: .newlines)
+                                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                                .filter { !$0.isEmpty }
+                            
+                            if lines.count > 1 {
+                                newTodoText = ""
+                                for line in lines {
+                                    let item = TodoItem(
+                                        title: line,
+                                        priority: selectedPriority,
+                                        reminderMinutes: quickMinutes
+                                    )
+                                    store.addTodo(item)
+                                }
+                                HapticManager.shared.notification(.success)
+                            } else if let single = lines.first {
+                                newTodoText = single
+                                addQuickTodo()
+                            } else {
+                                newTodoText = ""
+                            }
+                        }
+                    }
                     
                     if !newTodoText.isEmpty {
                         Button(action: addQuickTodo) {
@@ -317,6 +344,7 @@ struct TodoItemRow: View {
                     .font(.system(size: 14, weight: .medium, design: .rounded))
                     .strikethrough(item.isCompleted, color: .secondary)
                     .foregroundColor(item.isCompleted ? .secondary : .primary)
+                    .fixedSize(horizontal: false, vertical: true)
                 
                 if let mins = item.reminderMinutes {
                     let targetDate = item.createdAt.addingTimeInterval(Double(mins * 60))
@@ -409,10 +437,17 @@ struct AddTodoSheet: View {
                             
                             TextField(
                                 langManager.currentLanguage == .chinese ? "如: 关火、取快递、提交方案..." : "e.g. Turn off stove, pick up parcel...",
-                                text: $title
+                                text: $title,
+                                axis: .vertical
                             )
+                            .lineLimit(1...4)
                             .font(.system(size: 15, weight: .medium, design: .rounded))
                             .submitLabel(.done)
+                            .onChange(of: title) { _, newValue in
+                                if newValue.contains("\n") {
+                                    title = newValue.replacingOccurrences(of: "\n", with: " ")
+                                }
+                            }
                             .padding(11)
                             .background(BentoColors.bgCard)
                             .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -611,9 +646,17 @@ struct EditTodoSheet: View {
                         
                         TextField(
                             langManager.currentLanguage == .chinese ? "待办内容..." : "Todo text...",
-                            text: $item.title
+                            text: $item.title,
+                            axis: .vertical
                         )
+                        .lineLimit(1...4)
                         .font(.system(size: 15, weight: .medium, design: .rounded))
+                        .submitLabel(.done)
+                        .onChange(of: item.title) { _, newValue in
+                            if newValue.contains("\n") {
+                                item.title = newValue.replacingOccurrences(of: "\n", with: " ")
+                            }
+                        }
                         .padding(12)
                         .background(BentoColors.bgCard)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))

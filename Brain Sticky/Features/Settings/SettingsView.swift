@@ -18,6 +18,7 @@ public struct SettingsView: View {
     @AppStorage("enableTimerVibration") private var enableTimerVibration: Bool = true
     @AppStorage("autoLockVaultOnBackground") private var autoLockOnBackground: Bool = true
     @State private var isShowingResetAlert: Bool = false
+    @State private var isShowingFeedbackCopiedAlert: Bool = false
     @State private var notificationStatus: UNAuthorizationStatus = .authorized
     
     public var body: some View {
@@ -97,9 +98,34 @@ public struct SettingsView: View {
                         Text(langManager.localized(.version))
                             .font(.system(size: 14, weight: .medium, design: .rounded))
                         Spacer()
-                        Text("\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.2.6") (Build \(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "2"))")
+                        let versionText = "\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.7.9") (Build \(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"))"
+                        Text(versionText)
                             .font(.system(size: 13, design: .rounded))
                             .foregroundColor(.secondary)
+                    }
+                    
+                    Button(action: {
+                        let versionStr = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.7.9"
+                        let subject = "[Brain Sticky iOS v\(versionStr)] Feedback".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "Feedback"
+                        if let url = URL(string: "mailto:ritajixiaojing@gmail.com?subject=\(subject)") {
+                            UIApplication.shared.open(url) { success in
+                                if !success {
+                                    ShareManager.copyToClipboard("ritajixiaojing@gmail.com")
+                                    isShowingFeedbackCopiedAlert = true
+                                }
+                            }
+                        } else {
+                            ShareManager.copyToClipboard("ritajixiaojing@gmail.com")
+                            isShowingFeedbackCopiedAlert = true
+                        }
+                    }) {
+                        HStack(spacing: 8) {
+                            Image(systemName: "envelope.fill")
+                                .foregroundColor(BentoColors.omniElectric)
+                            Text(langManager.currentLanguage == .chinese ? "提交反馈与建议 (ritajixiaojing@gmail.com)" : "Send Feedback (ritajixiaojing@gmail.com)")
+                                .font(.system(size: 13, weight: .medium, design: .rounded))
+                                .foregroundColor(BentoColors.omniElectric)
+                        }
                     }
                     
                     VStack(alignment: .leading, spacing: 6) {
@@ -130,6 +156,14 @@ public struct SettingsView: View {
                     },
                     secondaryButton: .cancel(Text(langManager.localized(.cancel)))
                 )
+            }
+            .alert(
+                langManager.currentLanguage == .chinese ? "已复制反馈邮箱" : "Feedback Email Copied",
+                isPresented: $isShowingFeedbackCopiedAlert
+            ) {
+                Button(langManager.localized(.done), role: .cancel) {}
+            } message: {
+                Text(langManager.currentLanguage == .chinese ? "已将 ritajixiaojing@gmail.com 复制到剪贴板，欢迎随时联系我们 ✨" : "ritajixiaojing@gmail.com has been copied to your clipboard ✨")
             }
             .onAppear {
                 UNUserNotificationCenter.current().getNotificationSettings { settings in

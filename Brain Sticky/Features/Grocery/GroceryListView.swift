@@ -17,6 +17,7 @@ public struct GroceryListView: View {
     
     @State private var itemToDelete: GroceryItem? = nil
     @State private var isShowingDeleteAlert: Bool = false
+    @State private var isShowingClearBoughtAlert: Bool = false
     
     var groupedItems: [GroceryAisle: [GroceryItem]] {
         Dictionary(grouping: store.groceryItems, by: { $0.aisle })
@@ -196,17 +197,29 @@ public struct GroceryListView: View {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Button(action: {
-                        withAnimation {
-                            store.clearCompletedGrocery()
-                        }
+                        isShowingClearBoughtAlert = true
                     }) {
                         Label(langManager.currentLanguage == .chinese ? "清空已买" : "Clear Bought", systemImage: "checkmark.bubble")
                     }
+                    .disabled(boughtCount == 0)
                 } label: {
                     Image(systemName: "ellipsis.circle")
                         .font(.system(size: 15))
                 }
             }
+        }
+        .alert(
+            langManager.currentLanguage == .chinese ? "清空已买物品？" : "Clear Bought Items?",
+            isPresented: $isShowingClearBoughtAlert
+        ) {
+            Button(langManager.currentLanguage == .chinese ? "清空" : "Clear", role: .destructive) {
+                withAnimation {
+                    store.clearCompletedGrocery()
+                }
+            }
+            Button(langManager.localized(.cancel), role: .cancel) {}
+        } message: {
+            Text(langManager.currentLanguage == .chinese ? "确定要清空已标记为已买的 \(boughtCount) 项物品吗？" : "Are you sure you want to clear all \(boughtCount) bought items?")
         }
         .alert(
             langManager.currentLanguage == .chinese ? "确认删除买菜项？" : "Delete Grocery Item?",
@@ -222,6 +235,9 @@ public struct GroceryListView: View {
             }
         } message: { item in
             Text(langManager.currentLanguage == .chinese ? "确定要删除「\(item.name)」吗？" : "Are you sure you want to delete \"\(item.name)\"?")
+        }
+        .sheet(isPresented: $isShowingFrequentDrawer) {
+            FrequentGroceryDrawer()
         }
         .sheet(item: $editingItem) { item in
             EditGrocerySheet(item: item)
