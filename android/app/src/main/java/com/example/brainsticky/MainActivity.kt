@@ -49,6 +49,11 @@ class MainActivity : ComponentActivity() {
         parseRouteFromIntent(intent)?.let { pendingRoute = it }
     }
 
+    override fun onResume() {
+        super.onResume()
+        DataStore.getInstance(this).refreshHabitCycleStates()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -61,6 +66,7 @@ class MainActivity : ComponentActivity() {
         }
 
         val dataStore = DataStore.getInstance(this)
+        dataStore.refreshHabitCycleStates()
 
         setContent {
             BrainStickyTheme {

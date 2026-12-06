@@ -28,10 +28,21 @@ import com.example.brainsticky.model.WishlistItem
 import com.example.brainsticky.theme.BentoColors
 import com.example.brainsticky.ui.components.SwipeToDeleteContainer
 
-enum class WishlistTab(val labelZh: String, val labelEn: String) {
-    COOLING("冷静 ⏳", "Cooling ⏳"),
-    BOUGHT("已买 🛍️", "Bought 🛍️"),
-    PASSED("已放弃 🗑️", "Passed 🗑️")
+enum class WishlistTab(
+    val labelZh: String,
+    val labelZhHant: String,
+    val labelEn: String,
+    val labelJa: String,
+    val labelKo: String,
+    val labelEs: String,
+    val labelFr: String,
+    val labelDe: String
+) {
+    COOLING("冷静 ⏳", "冷靜 ⏳", "Cooling ⏳", "検討中 ⏳", "고민 중 ⏳", "Espera ⏳", "En pause ⏳", "Bedenkzeit ⏳"),
+    BOUGHT("已买 🛍️", "已買 🛍️", "Bought 🛍️", "購入済み 🛍️", "구매함 🛍️", "Comprado 🛍️", "Acheté 🛍️", "Gekauft 🛍️"),
+    PASSED("已放弃 🗑️", "已放棄 🗑️", "Passed 🗑️", "見送り 🗑️", "포기함 🗑️", "Descartado 🗑️", "Abandonné 🗑️", "Verworfen 🗑️");
+
+    fun getLabel(lang: AppLanguage): String = lang.pick(labelZh, labelZhHant, labelEn, labelJa, labelKo, labelEs, labelFr, labelDe)
 }
 
 data class CurrencyTotal(val currency: WishlistCurrency, val total: Double)
@@ -49,7 +60,7 @@ fun WishlistScreen(
     var wishlistToDelete by remember { mutableStateOf<WishlistItem?>(null) }
 
     val activeItems = dataStore.wishlistItems.filter { !it.isPurchased && !it.isAbandoned }
-    val boughtItems = dataStore.wishlistItems.filter { it.isPurchased }
+    val boughtItems = dataStore.wishlistItems.filter { it.isPurchased && !it.isAbandoned }
     val passedItems = dataStore.wishlistItems.filter { it.isAbandoned }
 
     val displayedItems = when (selectedTab) {
@@ -89,7 +100,7 @@ fun WishlistScreen(
             TopAppBar(
                 title = {
                     Text(
-                        if (lang == AppLanguage.CHINESE) "剁手" else "Wishlist",
+                        lang.pick("剁手", "剁手", "Wishlist", "欲しい物", "위시리스트", "Lista de deseos", "Liste d'envies", "Wunschliste"),
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -132,7 +143,7 @@ fun WishlistScreen(
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "剁手总额" else "Active Total",
+                            text = lang.pick("剁手总额", "剁手總額", "Active Total", "合計予算", "총 위시 금액", "Total activo", "Total actif", "Gesamtwert"),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
@@ -153,7 +164,7 @@ fun WishlistScreen(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "已成功省下 🍃" else "Money Saved 🍃",
+                            text = lang.pick("已成功省下 🍃", "已成功省下 🍃", "Money Saved 🍃", "節約成功 🍃", "절약한 금액 🍃", "Dinero ahorrado 🍃", "Économisé 🍃", "Gespart 🍃"),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
@@ -192,7 +203,7 @@ fun WishlistScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) tab.labelZh else tab.labelEn,
+                            text = tab.getLabel(lang),
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                             fontSize = 12.sp,
                             color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
@@ -210,7 +221,16 @@ fun WishlistScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = if (lang == AppLanguage.CHINESE) "暂无剁手记录 ✨\n心如止水，钱包保住啦 🧸" else "No items ✨\nPeaceful mind, wallet saved 🧸",
+                        text = lang.pick(
+                            "暂无剁手记录 ✨\n心如止水，钱包保住啦 🧸",
+                            "暫無剁手記錄 ✨\n心如止水，錢包保住啦 🧸",
+                            "No items ✨\nPeaceful mind, wallet saved 🧸",
+                            "アイテムはありません ✨\nお財布はしっかり守られました 🧸",
+                            "기록이 없습니다 ✨\n지갑을 지켜냈어요 🧸",
+                            "Sin artículos ✨\nMente tranquila, bolsillo a salvo 🧸",
+                            "Aucun article ✨\nPortefeuille préservé 🧸",
+                            "Keine Einträge ✨\nGeldbeutel geschont 🧸"
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -224,7 +244,7 @@ fun WishlistScreen(
                     items(displayedItems, key = { it.id }) { item ->
                         SwipeToDeleteContainer(
                             onDelete = { wishlistToDelete = item },
-                            deleteLabel = if (lang == AppLanguage.CHINESE) "删除" else "Delete"
+                            deleteLabel = lang.deleteLabel
                         ) {
                             WishlistCardRow(
                                 item = item,
@@ -248,13 +268,22 @@ fun WishlistScreen(
             onDismissRequest = { wishlistToDelete = null },
             title = {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "确认删除此项？" else "Delete Item?",
+                    text = lang.pick("确认删除此项？", "確認刪除此項？", "Delete Item?", "この項目を削除しますか？", "이 항목을 삭제할까요?", "¿Eliminar artículo?", "Supprimer cet article ?", "Eintrag löschen?"),
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "确定要删除「${item.title}」吗？" else "Are you sure you want to delete \"${item.title}\"?"
+                    text = lang.pick(
+                        "确定要删除「${item.title}」吗？",
+                        "確定要刪除「${item.title}」嗎？",
+                        "Are you sure you want to delete \"${item.title}\"?",
+                        "「${item.title}」を削除しますか？",
+                        "\"${item.title}\" 항목을 삭제할까요?",
+                        "¿Seguro que quieres eliminar \"${item.title}\"?",
+                        "Supprimer « ${item.title} » ?",
+                        "\"${item.title}\" wirklich löschen?"
+                    )
                 )
             },
             confirmButton = {
@@ -265,12 +294,12 @@ fun WishlistScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text(if (lang == AppLanguage.CHINESE) "删除" else "Delete")
+                    Text(lang.deleteLabel)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { wishlistToDelete = null }) {
-                    Text(if (lang == AppLanguage.CHINESE) "取消" else "Cancel")
+                    Text(lang.cancelLabel)
                 }
             }
         )
@@ -376,7 +405,20 @@ fun WishlistCardRow(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (item.coolOffDaysTotal >= 9999) "冷静 ∞" else if (lang == AppLanguage.CHINESE) "冷静还剩 ${item.daysRemaining} 天" else "${item.daysRemaining} days left",
+                        text = if (item.coolOffDaysTotal >= 9999) {
+                            lang.pick("冷静 ∞", "冷靜 ∞", "Cool-off ∞", "無期限 ∞", "무제한 ∞", "Espera ∞", "Pause ∞", "Unbegrenzt ∞")
+                        } else {
+                            lang.pick(
+                                "冷静还剩 ${item.daysRemaining} 天",
+                                "冷靜還剩 ${item.daysRemaining} 天",
+                                "${item.daysRemaining} days left",
+                                "残り ${item.daysRemaining}日",
+                                "냉각 ${item.daysRemaining}일 남음",
+                                "Faltan ${item.daysRemaining} días",
+                                "${item.daysRemaining} j restants",
+                                "Noch ${item.daysRemaining} Tage"
+                            )
+                        },
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = BentoColors.WishlistRuby
@@ -408,7 +450,7 @@ fun WishlistCardRow(
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                     ) {
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "放回冷静 ♻️" else "Restore ♻️",
+                            text = lang.pick("放回冷静 ♻️", "放回冷靜 ♻️", "Restore ♻️", "検討に戻す ♻️", "고민함으로 복구 ♻️", "Restaurar ♻️", "Restaurer ♻️", "Zurücksetzen ♻️"),
                             color = BentoColors.WishlistRuby,
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.sp
@@ -426,7 +468,7 @@ fun WishlistCardRow(
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                         ) {
                             Text(
-                                text = if (lang == AppLanguage.CHINESE) "↩️ 放回冷静" else "↩️ Back to Cooling",
+                                text = lang.pick("↩️ 放回冷静", "↩️ 放回冷靜", "↩️ Back to Cooling", "↩️ 検討に戻す", "↩️ 다시 고민하기", "↩️ Volver a espera", "↩️ Remettre en pause", "↩️ Zurück auf Liste"),
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp
@@ -434,7 +476,7 @@ fun WishlistCardRow(
                         }
 
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "已拥有 ✨" else "Owned ✨",
+                            text = lang.pick("已拥有 ✨", "已擁有 ✨", "Owned ✨", "入手済み ✨", "보유 중 ✨", "Comprado ✨", "Acquis ✨", "Im Besitz ✨"),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = BentoColors.GroceryMint
@@ -449,7 +491,7 @@ fun WishlistCardRow(
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                         ) {
                             Text(
-                                text = if (lang == AppLanguage.CHINESE) "买下 ✨" else "Buy ✨",
+                                text = lang.pick("买下 ✨", "買下 ✨", "Buy ✨", "買う ✨", "구매 ✨", "Comprar ✨", "Acheter ✨", "Kaufen ✨"),
                                 color = BentoColors.WishlistRuby,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp
@@ -463,7 +505,7 @@ fun WishlistCardRow(
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                         ) {
                             Text(
-                                text = if (lang == AppLanguage.CHINESE) "放弃 🗑️" else "Pass 🗑️",
+                                text = lang.pick("放弃 🗑️", "放棄 🗑️", "Pass 🗑️", "見送る 🗑️", "포기 🗑️", "Pasar 🗑️", "Passer 🗑️", "Verwerfen 🗑️"),
                                 color = MaterialTheme.colorScheme.error,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp
@@ -501,9 +543,9 @@ fun AddWishlistDialog(
     var notes by remember { mutableStateOf("") }
 
     val coolOffOptions = listOf(
-        7 to (if (lang == AppLanguage.CHINESE) "7天" else "7 Days"),
-        14 to (if (lang == AppLanguage.CHINESE) "14天" else "14 Days"),
-        30 to (if (lang == AppLanguage.CHINESE) "30天" else "30 Days"),
+        7 to lang.pick("7天", "7天", "7 Days", "7日間", "7일", "7 días", "7 jours", "7 Tage"),
+        14 to lang.pick("14天", "14天", "14 Days", "14日間", "14일", "14 días", "14 jours", "14 Tage"),
+        30 to lang.pick("30天", "30天", "30 Days", "30日間", "30일", "30 días", "30 jours", "30 Tage"),
         9999 to "∞"
     )
 
@@ -520,7 +562,7 @@ fun AddWishlistDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "新建剁手" else "New Wishlist Item",
+                    text = lang.pick("新建剁手", "新增剁手", "New Wishlist Item", "新規アイテム", "새 위시 항목", "Nuevo deseo", "Nouvel article", "Neuer Wunsch"),
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp
                 )
@@ -528,7 +570,7 @@ fun AddWishlistDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text(if (lang == AppLanguage.CHINESE) "剁手物品名称" else "Item Name") },
+                    label = { Text(lang.pick("剁手物品名称", "剁手物品名稱", "Item Name", "アイテム名", "상품명", "Nombre del artículo", "Nom de l'article", "Artikelname")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -586,7 +628,7 @@ fun AddWishlistDialog(
                     OutlinedTextField(
                         value = priceStr,
                         onValueChange = { priceStr = it },
-                        label = { Text(if (lang == AppLanguage.CHINESE) "预算金额 (支持负数如 -200)" else "Budget (e.g. -200)") },
+                        label = { Text(lang.pick("预算金额 (支持负数如 -200)", "預算金額 (支援負數如 -200)", "Budget (e.g. -200)", "予算金額 (例: -200)", "예산 금액 (예: -200)", "Presupuesto (ej. -200)", "Budget (ex. -200)", "Budget (z. B. -200)")) },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -594,7 +636,7 @@ fun AddWishlistDialog(
 
                 // Cool-off Days
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "剁手冷静" else "Cool-off Period",
+                    text = lang.pick("剁手冷静", "剁手冷靜", "Cool-off Period", "クールダウン期間", "냉각 기간", "Período de espera", "Délai de réflexion", "Bedenkzeit"),
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                 )
@@ -627,7 +669,7 @@ fun AddWishlistDialog(
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = { Text(if (lang == AppLanguage.CHINESE) "购买理由 / 备注 (选填)" else "Reason / Notes (Optional)") },
+                    label = { Text(lang.pick("购买理由 / 备注 (选填)", "購買理由 / 備註 (選填)", "Reason / Notes (Optional)", "理由・メモ (任意)", "구매 이유 / 메모 (선택)", "Motivo / notas (opcional)", "Raison / notes (facultatif)", "Grund / Notizen (optional)")) },
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -636,7 +678,7 @@ fun AddWishlistDialog(
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text(if (lang == AppLanguage.CHINESE) "取消" else "Cancel")
+                        Text(lang.cancelLabel)
                     }
 
                     Spacer(modifier = Modifier.width(8.dp))
@@ -647,7 +689,7 @@ fun AddWishlistDialog(
                                 onSave(
                                     WishlistItem(
                                         title = title.trim(),
-                                        targetPrice = priceStr.toDoubleOrNull() ?: 0.0,
+                                        targetPrice = WishlistCurrency.parsePriceInput(priceStr),
                                         currency = selectedCurrency.symbol,
                                         coolOffDaysTotal = coolOffDays,
                                         notes = notes.trim()
@@ -659,7 +701,7 @@ fun AddWishlistDialog(
                         enabled = title.isNotBlank(),
                         colors = ButtonDefaults.buttonColors(containerColor = BentoColors.WishlistRuby)
                     ) {
-                        Text(if (lang == AppLanguage.CHINESE) "保存" else "Save")
+                        Text(lang.saveLabel)
                     }
                 }
             }
@@ -676,15 +718,15 @@ fun EditWishlistDialog(
     onDelete: () -> Unit
 ) {
     var title by remember { mutableStateOf(item.title) }
-    var priceStr by remember { mutableStateOf(if (item.targetPrice != 0.0) item.targetPrice.toLong().toString() else "") }
+    var priceStr by remember { mutableStateOf(WishlistCurrency.formatEditablePrice(item.targetPrice)) }
     var selectedCurrency by remember { mutableStateOf(WishlistCurrency.fromSymbol(item.currency)) }
     var coolOffDays by remember { mutableStateOf(item.coolOffDaysTotal) }
     var notes by remember { mutableStateOf(item.notes) }
 
     val coolOffOptions = listOf(
-        7 to (if (lang == AppLanguage.CHINESE) "7天" else "7 Days"),
-        14 to (if (lang == AppLanguage.CHINESE) "14天" else "14 Days"),
-        30 to (if (lang == AppLanguage.CHINESE) "30天" else "30 Days"),
+        7 to lang.pick("7天", "7天", "7 Days", "7日間", "7일", "7 días", "7 jours", "7 Tage"),
+        14 to lang.pick("14天", "14天", "14 Days", "14日間", "14일", "14 días", "14 jours", "14 Tage"),
+        30 to lang.pick("30天", "30天", "30 Days", "30日間", "30일", "30 días", "30 jours", "30 Tage"),
         9999 to "∞"
     )
 
@@ -701,7 +743,7 @@ fun EditWishlistDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "修改剁手" else "Edit Wishlist Item",
+                    text = lang.pick("修改剁手", "修改剁手", "Edit Wishlist Item", "アイテム編集", "위시 항목 수정", "Editar deseo", "Modifier l'article", "Wunsch bearbeiten"),
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp
                 )
@@ -709,7 +751,7 @@ fun EditWishlistDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text(if (lang == AppLanguage.CHINESE) "剁手物品名称" else "Item Name") },
+                    label = { Text(lang.pick("剁手物品名称", "剁手物品名稱", "Item Name", "アイテム名", "상품명", "Nombre del artículo", "Nom de l'article", "Artikelname")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -767,7 +809,7 @@ fun EditWishlistDialog(
                     OutlinedTextField(
                         value = priceStr,
                         onValueChange = { priceStr = it },
-                        label = { Text(if (lang == AppLanguage.CHINESE) "预算金额 (支持负数如 -200)" else "Budget (e.g. -200)") },
+                        label = { Text(lang.pick("预算金额 (支持负数如 -200)", "預算金額 (支援負數如 -200)", "Budget (e.g. -200)", "予算金額 (例: -200)", "예산 금액 (예: -200)", "Presupuesto (ej. -200)", "Budget (ex. -200)", "Budget (z. B. -200)")) },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -775,7 +817,7 @@ fun EditWishlistDialog(
 
                 // Cool-off Days
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "剁手冷静" else "Cool-off Period",
+                    text = lang.pick("剁手冷静", "剁手冷靜", "Cool-off Period", "クールダウン期間", "냉각 기간", "Período de espera", "Délai de réflexion", "Bedenkzeit"),
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                 )
@@ -808,7 +850,7 @@ fun EditWishlistDialog(
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = { Text(if (lang == AppLanguage.CHINESE) "购买理由 / 备注" else "Reason / Notes") },
+                    label = { Text(lang.pick("购买理由 / 备注", "購買理由 / 備註", "Reason / Notes", "理由・メモ", "구매 이유 / 메모", "Motivo / notas", "Raison / notes", "Grund / Notizen")) },
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -821,12 +863,12 @@ fun EditWishlistDialog(
                         onClick = onDelete,
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Text(if (lang == AppLanguage.CHINESE) "删除此记录" else "Delete")
+                        Text(lang.pick("删除此记录", "刪除此記錄", "Delete", "削除", "삭제", "Eliminar", "Supprimer", "Löschen"))
                     }
 
                     Row {
                         TextButton(onClick = onDismiss) {
-                            Text(if (lang == AppLanguage.CHINESE) "取消" else "Cancel")
+                            Text(lang.cancelLabel)
                         }
 
                         Spacer(modifier = Modifier.width(8.dp))
@@ -837,7 +879,7 @@ fun EditWishlistDialog(
                                     onSave(
                                         item.copy(
                                             title = title.trim(),
-                                            targetPrice = priceStr.toDoubleOrNull() ?: 0.0,
+                                            targetPrice = WishlistCurrency.parsePriceInput(priceStr),
                                             currency = selectedCurrency.symbol,
                                             coolOffDaysTotal = coolOffDays,
                                             notes = notes.trim()
@@ -848,7 +890,7 @@ fun EditWishlistDialog(
                             enabled = title.isNotBlank(),
                             colors = ButtonDefaults.buttonColors(containerColor = BentoColors.WishlistRuby)
                         ) {
-                            Text(if (lang == AppLanguage.CHINESE) "保存" else "Save")
+                            Text(lang.saveLabel)
                         }
                     }
                 }

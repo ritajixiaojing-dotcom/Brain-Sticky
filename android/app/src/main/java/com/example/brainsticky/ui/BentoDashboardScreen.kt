@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -62,12 +63,12 @@ fun BentoDashboardScreen(
     var isShowingCaptureDialog by remember { mutableStateOf(false) }
     var isShowingCloudsOverview by remember { mutableStateOf(false) }
 
-    val totalPendingTodos = dataStore.todos.count { !it.isCompleted }
+    val totalPendingTodos = dataStore.pendingTodos.size
     val totalNotes = dataStore.stickyNotes.size
-    val totalVault = dataStore.vaultItems.size
-    val totalPendingGrocery = dataStore.groceryItems.count { !it.isBought }
-    val totalActiveWishlist = dataStore.wishlistItems.count { !it.isPurchased && !it.isAbandoned }
-    val totalHabits = dataStore.customModules.firstOrNull()?.entries?.count { !it.isCompleted } ?: 0
+    val totalPendingGrocery = dataStore.pendingGroceryItems.size
+    val totalActiveWishlist = dataStore.activeWishlistItems.size
+    val pendingHabits = dataStore.activePendingHabits()
+    val totalHabits = pendingHabits.size
 
     val totalClouds = totalPendingTodos + totalPendingGrocery + totalActiveWishlist + totalHabits
 
@@ -94,7 +95,7 @@ fun BentoDashboardScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = if (lang == AppLanguage.CHINESE) "✨ 收集点滴 🫧" else "✨ Quick Capture 🫧",
+                        text = lang.pick("✨ 收集点滴 🫧", "✨ 收集點滴 🫧", "✨ Quick Capture 🫧", "✨ クイック記録 🫧", "✨ 빠른 기록 🫧", "✨ Captura rápida 🫧", "✨ Capture rapide 🫧", "✨ Schnellerfassung 🫧"),
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
                         color = Color.White
@@ -121,25 +122,35 @@ fun BentoDashboardScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.Top
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        @OptIn(ExperimentalLayoutApi::class)
+                        FlowRow(
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = if (lang == AppLanguage.CHINESE) "脑雾收集站 🫧" else "Brain Sticky 🫧",
-                                fontSize = 25.sp,
+                                text = lang.pick("脑雾收集站 🫧", "腦霧收集站 🫧", "Brain Sticky 🫧", "Brain Sticky 🫧", "Brain Sticky 🫧", "Brain Sticky 🫧", "Brain Sticky 🫧", "Brain Sticky 🫧"),
+                                fontSize = 20.sp,
+                                maxLines = 1,
+                                softWrap = false,
                                 fontWeight = FontWeight.Black,
-                                letterSpacing = 0.5.sp,
-                                color = MaterialTheme.colorScheme.onBackground
+                                letterSpacing = 0.2.sp,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier.align(Alignment.CenterVertically)
                             )
 
                             Box(
                                 modifier = Modifier
+                                    .align(Alignment.CenterVertically)
                                     .clip(RoundedCornerShape(12.dp))
                                     .background(BentoColors.OmniElectric.copy(alpha = 0.15f))
                                     .clickable { isShowingCloudsOverview = true }
-                                    .padding(horizontal = 9.dp, vertical = 4.dp)
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -147,11 +158,13 @@ fun BentoDashboardScreen(
                                 ) {
                                     Text(
                                         text = if (totalClouds == 0) {
-                                            if (lang == AppLanguage.CHINESE) "✨ 脑袋放空" else "✨ Mind Clear"
+                                            lang.pick("✨ 脑袋放空", "✨ 腦袋放空", "✨ Mind Clear", "✨ 頭スッキリ", "✨ 마음 가벼움", "✨ Mente libre", "✨ Esprit libre", "✨ Kopf frei")
                                         } else {
-                                            if (lang == AppLanguage.CHINESE) "☁️ $totalClouds 朵" else "☁️ $totalClouds Clouds"
+                                            lang.pick("☁️ $totalClouds 朵", "☁️ $totalClouds 朵", "☁️ $totalClouds Clouds", "☁️ $totalClouds 件", "☁️ $totalClouds 개", "☁️ $totalClouds Nubes", "☁️ $totalClouds Nuages", "☁️ $totalClouds Wolken")
                                         },
                                         fontSize = 11.sp,
+                                        maxLines = 1,
+                                        softWrap = false,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = BentoColors.OmniElectric
                                     )
@@ -166,26 +179,107 @@ fun BentoDashboardScreen(
                         }
 
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "今天也把所有琐事交给我吧 ～ ✨" else "Leave all the little chores to me today ✨",
+                            text = lang.pick(
+                                "今天也把所有琐事交给我吧 ～ ✨",
+                                "今天也把所有瑣事交給我吧 ～ ✨",
+                                "Leave all the little chores to me today ✨",
+                                "今日もちょっとした用事は任せてね ✨",
+                                "오늘도 자잘한 일은 내게 맡겨봐요 ✨",
+                                "Déjame tus pendientes de hoy ✨",
+                                "Confie-moi tes petites tâches aujourd'hui ✨",
+                                "Überlass mir heute deine Aufgaben ✨"
+                            ),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
                         )
                     }
 
-                    IconButton(
-                        onClick = { onNavigate(ScreenRoute.SETTINGS) },
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surface)
+                    // Prominent Top-Right Language Switcher (中文 / EN / ES) + Settings
+                    var showLangMenu by remember { mutableStateOf(false) }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            Icons.Default.Settings,
-                            contentDescription = "Settings",
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                            modifier = Modifier.size(20.dp)
-                        )
+                        Box {
+                            Surface(
+                                onClick = { showLangMenu = true },
+                                shape = RoundedCornerShape(19.dp),
+                                color = BentoColors.OmniElectric.copy(alpha = 0.14f),
+                                border = BorderStroke(1.5.dp, BentoColors.OmniElectric.copy(alpha = 0.65f))
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Translate,
+                                        contentDescription = lang.pick("切换语言", "切換語言", "Switch Language", "言語を切り替え", "언어 변경", "Cambiar idioma", "Changer de langue", "Sprache ändern"),
+                                        tint = BentoColors.OmniElectric,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Text(
+                                        text = lang.shortCode,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = BentoColors.OmniElectric
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Default.ArrowDropDown,
+                                        contentDescription = null,
+                                        tint = BentoColors.OmniElectric,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                }
+                            }
+
+                            DropdownMenu(
+                                expanded = showLangMenu,
+                                onDismissRequest = { showLangMenu = false }
+                            ) {
+                                AppLanguage.entries.forEach { option ->
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                text = option.displayName,
+                                                fontWeight = if (lang == option) FontWeight.Bold else FontWeight.Normal,
+                                                color = if (lang == option) BentoColors.OmniElectric else MaterialTheme.colorScheme.onSurface
+                                            )
+                                        },
+                                        trailingIcon = {
+                                            if (lang == option) {
+                                                Icon(
+                                                    Icons.Default.Check,
+                                                    contentDescription = null,
+                                                    tint = BentoColors.OmniElectric,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                            }
+                                        },
+                                        onClick = {
+                                            dataStore.setAppLanguage(option)
+                                            showLangMenu = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+
+                        IconButton(
+                            onClick = { onNavigate(ScreenRoute.SETTINGS) },
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surface)
+                        ) {
+                            Icon(
+                                Icons.Default.Settings,
+                                contentDescription = "Settings",
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -197,7 +291,7 @@ fun BentoDashboardScreen(
                     onValueChange = { dataStore.searchText = it },
                     placeholder = {
                         Text(
-                            if (lang == AppLanguage.CHINESE) "搜索脑雾与灵感..." else "Search brain fog & notes...",
+                            lang.pick("搜索脑雾与灵感...", "搜尋腦霧與靈感...", "Search brain fog & notes...", "メモやタスクを検索...", "메모와 할 일 검색...", "Buscar notas y tareas...", "Rechercher notes et tâches...", "Notizen & Aufgaben suchen..."),
                             fontSize = 13.sp
                         )
                     },
@@ -239,7 +333,7 @@ fun BentoDashboardScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         BentoCard(
-                            title = if (lang == AppLanguage.CHINESE) "待办" else "Todo",
+                            title = lang.pick("待办", "待辦", "Todo", "タスク", "할 일", "Tareas", "Tâches", "Aufgaben"),
                             badgeCount = totalPendingTodos,
                             icon = Icons.Default.Checklist,
                             themeColor = BentoColors.UrgentCoral,
@@ -248,7 +342,7 @@ fun BentoDashboardScreen(
                         ) {
                             if (dataStore.todos.isEmpty()) {
                                 Text(
-                                    text = if (lang == AppLanguage.CHINESE) "脑袋放空 ✨" else "Mind is clear ✨",
+                                    text = lang.pick("脑袋放空 ✨", "腦袋放空 ✨", "Mind is clear ✨", "スッキリ！ ✨", "마음이 가벼워요 ✨", "Mente despejada ✨", "Esprit libre ✨", "Alles erledigt ✨"),
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                                 )
@@ -268,7 +362,7 @@ fun BentoDashboardScreen(
                         }
 
                         BentoCard(
-                            title = if (lang == AppLanguage.CHINESE) "日常" else "Daily",
+                            title = lang.pick("日常", "日常", "Daily", "メモ", "일상", "Notas", "Notes", "Notizen"),
                             badgeCount = totalNotes,
                             icon = Icons.Default.AutoAwesome,
                             themeColor = BentoColors.NoteAmber,
@@ -278,7 +372,7 @@ fun BentoDashboardScreen(
                             val latestNote = dataStore.stickyNotes.firstOrNull()
                             if (latestNote == null) {
                                 Text(
-                                    text = if (lang == AppLanguage.CHINESE) "写下此刻想法..." else "Jot down thoughts...",
+                                    text = lang.pick("写下此刻想法...", "寫下此刻想法...", "Jot down thoughts...", "今のひらめきをメモ...", "지금 떠오른 생각 기록...", "Escribe tus ideas...", "Note tes idées...", "Ideen festhalten..."),
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                                 )
@@ -302,8 +396,8 @@ fun BentoDashboardScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         BentoCard(
-                            title = if (lang == AppLanguage.CHINESE) "密码" else "Vault",
-                            badgeCount = totalVault,
+                            title = lang.pick("密码", "密碼", "Vault", "金庫", "보관함", "Claves", "Coffre", "Tresor"),
+                            badgeCount = dataStore.vaultItems.size,
                             icon = Icons.Default.Lock,
                             themeColor = BentoColors.VaultViolet,
                             modifier = Modifier.weight(1f),
@@ -341,7 +435,7 @@ fun BentoDashboardScreen(
                                 }
                             } else {
                                 Text(
-                                    text = if (lang == AppLanguage.CHINESE) "钥匙已妥善安放 🔒" else "Passwords secured 🔒",
+                                    text = lang.pick("钥匙已妥善安放 🔒", "鑰匙已妥善安放 🔒", "Passwords secured 🔒", "パスワード保護済み 🔒", "비밀번호 안전 보관 🔒", "Claves seguras 🔒", "Mots de passe sécurisés 🔒", "Passwörter sicher 🔒"),
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
                                 )
@@ -349,7 +443,7 @@ fun BentoDashboardScreen(
                         }
 
                         BentoCard(
-                            title = if (lang == AppLanguage.CHINESE) "买菜" else "Market",
+                            title = lang.pick("买菜", "買菜", "Market", "買い物", "장보기", "Compras", "Courses", "Einkauf"),
                             badgeCount = totalPendingGrocery,
                             icon = Icons.Default.ShoppingCart,
                             themeColor = BentoColors.GroceryMint,
@@ -358,7 +452,7 @@ fun BentoDashboardScreen(
                         ) {
                             if (dataStore.groceryItems.isEmpty()) {
                                 Text(
-                                    text = if (lang == AppLanguage.CHINESE) "冰箱满满当当 🥕" else "Fridge is full 🥕",
+                                    text = lang.pick("冰箱满满当当 🥕", "冰箱滿滿噹噹 🥕", "Fridge is full 🥕", "冷蔵庫はいっぱい 🥕", "냉장고 가득 참 🥕", "Nevera llena 🥕", "Frigo bien rempli 🥕", "Kühlschrank voll 🥕"),
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                                 )
@@ -386,7 +480,7 @@ fun BentoDashboardScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         BentoCard(
-                            title = if (lang == AppLanguage.CHINESE) "剁手" else "Wishlist",
+                            title = lang.pick("剁手", "剁手", "Wishlist", "欲しい物", "위시", "Deseos", "Envies", "Wünsche"),
                             badgeCount = totalActiveWishlist,
                             icon = Icons.Default.CardGiftcard,
                             themeColor = BentoColors.WishlistRuby,
@@ -396,13 +490,13 @@ fun BentoDashboardScreen(
                             val firstWish = dataStore.wishlistItems.firstOrNull { !it.isPurchased && !it.isAbandoned }
                             if (firstWish == null) {
                                 Text(
-                                    text = if (lang == AppLanguage.CHINESE) "心如止水 🧸" else "Peaceful mind 🧸",
+                                    text = lang.pick("心如止水 🧸", "心如止水 🧸", "Peaceful mind 🧸", "物欲なし・安心 🧸", "마음의 평화 🧸", "Sin tentaciones 🧸", "Aucune tentation 🧸", "Wunschlos glücklich 🧸"),
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                                 )
                             } else {
                                 Text(
-                                    text = "${firstWish.title}\n${if (lang == AppLanguage.CHINESE) "还剩 ${firstWish.daysRemaining} 天" else "${firstWish.daysRemaining} days left"}",
+                                    text = "${firstWish.title}\n${lang.pick("还剩 ${firstWish.daysRemaining} 天", "還剩 ${firstWish.daysRemaining} 天", "${firstWish.daysRemaining} days left", "あと ${firstWish.daysRemaining} 日", "${firstWish.daysRemaining}일 남음", "${firstWish.daysRemaining} días restantes", "Encore ${firstWish.daysRemaining} j", "Noch ${firstWish.daysRemaining} Tage")}",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = BentoColors.WishlistRuby,
@@ -415,7 +509,7 @@ fun BentoDashboardScreen(
                         val starCount = habitModule?.starCount ?: 0
 
                         BentoCard(
-                            title = if (lang == AppLanguage.CHINESE) "打卡" else "Check-in",
+                            title = lang.pick("打卡", "打卡", "Check-in", "習慣", "습관", "Hábitos", "Habitudes", "Gewohnheiten"),
                             badgeCount = totalHabits,
                             starCount = starCount,
                             icon = Icons.Default.Adjust,
@@ -426,20 +520,38 @@ fun BentoDashboardScreen(
                             val habits = dataStore.customModules.firstOrNull()?.entries ?: emptyList()
                             if (habits.isEmpty()) {
                                 Text(
-                                    text = if (lang == AppLanguage.CHINESE) "添加微习惯 ✨" else "Add habits ✨",
+                                    text = lang.pick("添加微习惯 ✨", "新增微習慣 ✨", "Add habits ✨", "習慣を追加 ✨", "습관 추가 ✨", "Añadir hábitos ✨", "Ajouter une habitude ✨", "Gewohnheiten hinzu ✨"),
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                                 )
                             } else {
                                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     habits.take(2).forEach { h ->
-                                        Text(
-                                            text = "${h.icon} ${h.title}",
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Medium,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
+                                        val isDone = h.isCheckedInActive()
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                text = "${h.icon} ${h.title}",
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Medium,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            Text(
+                                                text = if (isDone) {
+                                                    lang.pick("已打卡", "已打卡", "Done", "完了", "완료", "Hecho", "Fait", "Erledigt")
+                                                } else {
+                                                    lang.pick("待打卡", "待打卡", "Pending", "未完了", "대기 중", "Pendiente", "À faire", "Offen")
+                                                },
+                                                fontSize = 9.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (isDone) BentoColors.GroceryMint else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -481,7 +593,7 @@ fun BentoDashboardScreen(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
-                                    text = if (lang == AppLanguage.CHINESE) "搜索结果" else "Results",
+                                    text = lang.pick("搜索结果", "搜尋結果", "Results", "検索結果", "검색 결과", "Resultados", "Résultats", "Ergebnisse"),
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -521,7 +633,16 @@ fun BentoDashboardScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = if (lang == AppLanguage.CHINESE) "🔍 未找到与「$searchQuery」相关的脑雾记录" else "🔍 No items found for \"$searchQuery\"",
+                                    text = lang.pick(
+                                        "🔍 未找到与「$searchQuery」相关的脑雾记录",
+                                        "🔍 找不到與「$searchQuery」相關的腦霧記錄",
+                                        "🔍 No items found for \"$searchQuery\"",
+                                        "🔍 「$searchQuery」の一致なし",
+                                        "🔍 \"$searchQuery\" 검색 결과 없음",
+                                        "🔍 Sin resultados para \"$searchQuery\"",
+                                        "🔍 Aucun résultat pour « $searchQuery »",
+                                        "🔍 Keine Treffer für „$searchQuery“"
+                                    ),
                                     fontSize = 13.sp,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                                 )
@@ -530,14 +651,14 @@ fun BentoDashboardScreen(
 
                         // Match Todos
                         matchedTodos.forEach { item ->
-                            SearchResultItem(title = item.title, category = if (lang == AppLanguage.CHINESE) "待办" else "Todo", color = BentoColors.UrgentCoral) {
+                            SearchResultItem(title = item.title, category = lang.pick("待办", "待辦", "Todo", "タスク", "할 일", "Tareas", "Tâches", "Aufgaben"), color = BentoColors.UrgentCoral) {
                                 onNavigate(ScreenRoute.TODO)
                             }
                         }
 
                         // Match Notes
                         matchedNotes.forEach { note ->
-                            SearchResultItem(title = note.content, category = if (lang == AppLanguage.CHINESE) "日常" else "Daily", color = BentoColors.NoteAmber) {
+                            SearchResultItem(title = note.content, category = lang.pick("日常", "日常", "Daily", "メモ", "일상", "Notas", "Notes", "Notizen"), color = BentoColors.NoteAmber) {
                                 onNavigate(ScreenRoute.DROPS)
                             }
                         }
@@ -545,28 +666,28 @@ fun BentoDashboardScreen(
                         // Match Habits & Check-ins (打卡、运动、锻炼、阅读等)
                         matchedHabits.forEach { habit ->
                             val habitLabel = "${habit.icon} ${habit.title}${if (habit.detail.isNotBlank()) " · ${habit.detail}" else ""}"
-                            SearchResultItem(title = habitLabel, category = if (lang == AppLanguage.CHINESE) "打卡" else "Check-in", color = BentoColors.OmniElectric) {
+                            SearchResultItem(title = habitLabel, category = lang.pick("打卡", "打卡", "Check-in", "習慣", "습관", "Hábitos", "Habitudes", "Gewohnheiten"), color = BentoColors.OmniElectric) {
                                 onNavigate(ScreenRoute.HABITS)
                             }
                         }
 
                         // Match Vault
                         matchedVault.forEach { v ->
-                            SearchResultItem(title = v.title, category = if (lang == AppLanguage.CHINESE) "密码" else "Vault", color = BentoColors.VaultViolet) {
+                            SearchResultItem(title = v.title, category = lang.pick("密码", "密碼", "Vault", "金庫", "보관함", "Claves", "Coffre", "Tresor"), color = BentoColors.VaultViolet) {
                                 onNavigate(ScreenRoute.VAULT)
                             }
                         }
 
                         // Match Grocery
                         matchedGrocery.forEach { g ->
-                            SearchResultItem(title = g.name, category = if (lang == AppLanguage.CHINESE) "买菜" else "Market", color = BentoColors.GroceryMint) {
+                            SearchResultItem(title = g.name, category = lang.pick("买菜", "買菜", "Market", "買い物", "장보기", "Compras", "Courses", "Einkauf"), color = BentoColors.GroceryMint) {
                                 onNavigate(ScreenRoute.GROCERY)
                             }
                         }
 
                         // Match Wishlist
                         matchedWishlist.forEach { w ->
-                            SearchResultItem(title = w.title, category = if (lang == AppLanguage.CHINESE) "剁手" else "Wishlist", color = BentoColors.WishlistRuby) {
+                            SearchResultItem(title = w.title, category = lang.pick("剁手", "剁手", "Wishlist", "欲しい物", "위시", "Deseos", "Envies", "Wünsche"), color = BentoColors.WishlistRuby) {
                                 onNavigate(ScreenRoute.WISHLIST)
                             }
                         }
@@ -603,16 +724,11 @@ fun CloudsOverviewDialog(
     onDismiss: () -> Unit,
     onNavigate: (ScreenRoute) -> Unit
 ) {
-    val totalPendingTodos = dataStore.todos.count { !it.isCompleted }
-    val totalPendingGrocery = dataStore.groceryItems.count { !it.isBought }
-    val totalActiveWishlist = dataStore.wishlistItems.count { !it.isPurchased && !it.isAbandoned }
-    val totalHabits = dataStore.customModules.firstOrNull()?.entries?.count { !it.isCompleted } ?: 0
-    val totalClouds = totalPendingTodos + totalPendingGrocery + totalActiveWishlist + totalHabits
-
-    val activeTodos = dataStore.todos.filter { !it.isCompleted }
-    val activeGrocery = dataStore.groceryItems.filter { !it.isBought }
-    val activeWishlist = dataStore.wishlistItems.filter { !it.isPurchased && !it.isAbandoned }
-    val activeHabits = dataStore.customModules.firstOrNull()?.entries?.filter { !it.isCompleted } ?: emptyList()
+    val activeTodos = dataStore.pendingTodos
+    val activeGrocery = dataStore.pendingGroceryItems
+    val activeWishlist = dataStore.activeWishlistItems
+    val activeHabits = dataStore.activePendingHabits()
+    val totalClouds = activeTodos.size + activeGrocery.size + activeWishlist.size + activeHabits.size
 
     var dragOffsetY by remember { mutableFloatStateOf(0f) }
     val animatedOffsetY by animateFloatAsState(
@@ -702,15 +818,33 @@ fun CloudsOverviewDialog(
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = if (lang == AppLanguage.CHINESE) "☁️ 脑雾琐事全貌清单" else "☁️ Records Overview",
+                                text = lang.pick("☁️ 脑雾琐事全貌清单", "☁️ 腦霧瑣事總覽清單", "☁️ Records Overview", "☁️ 全体の概要", "☁️ 전체 요약", "☁️ Resumen general", "☁️ Aperçu global", "☁️ Gesamtübersicht"),
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Black
                             )
                             Text(
                                 text = if (totalClouds == 0) {
-                                    if (lang == AppLanguage.CHINESE) "当前无任何未完成事项，脑袋一身轻 ～ ✨" else "No pending items, your mind is clear! ✨"
+                                    lang.pick(
+    "当前无任何未完成事项，脑袋一身轻 ～ ✨",
+    "目前沒有任何未完成事項，腦袋一身輕 ～ ✨",
+    "No pending items, your mind is clear! ✨",
+    "未完了の項目はなく、スッキリしています！ ✨",
+    "미완료 항목이 없어 머리가 가볍습니다! ✨",
+    "¡Sin pendientes, tu mente está despejada! ✨",
+    "Aucun élément en attente, esprit libre ! ✨",
+    "Keine offenen Punkte, Kopf frei! ✨"
+)
                                 } else {
-                                    if (lang == AppLanguage.CHINESE) "当前累计 $totalClouds 项待办/记录，点击可直达：" else "$totalClouds pending items, tap to jump:"
+                                    lang.pick(
+    "当前累计 $totalClouds 项待办/记录，点击可直达：",
+    "目前累計 $totalClouds 項待辦/記錄，點擊可直達：",
+    "$totalClouds pending items, tap to jump:",
+    "未完了 $totalClouds 件（タップで移動）：",
+    "대기 중 ${totalClouds}개 (눌러서 이동):",
+    "$totalClouds elementos pendientes, toca para ir:",
+    "$totalClouds éléments en attente :",
+    "$totalClouds offene Punkte, zum Öffnen tippen:"
+)
                                 },
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
@@ -733,7 +867,7 @@ fun CloudsOverviewDialog(
                         // 1. Todos
                         if (activeTodos.isNotEmpty()) {
                             OverviewSectionCard(
-                                title = if (lang == AppLanguage.CHINESE) "📋 待办事项 (${activeTodos.size})" else "📋 Todos (${activeTodos.size})",
+                                title = lang.pick("📋 待办事项 (${activeTodos.size})", "📋 待辦事項 (${activeTodos.size})", "📋 Todos (${activeTodos.size})", "📋 タスク (${activeTodos.size})", "📋 할 일 (${activeTodos.size})", "📋 Tareas (${activeTodos.size})", "📋 Tâches (${activeTodos.size})", "📋 Aufgaben (${activeTodos.size})"),
                                 color = BentoColors.UrgentCoral,
                                 items = activeTodos.map { it.title },
                                 onClick = {
@@ -746,7 +880,7 @@ fun CloudsOverviewDialog(
                         // 2. Grocery
                         if (activeGrocery.isNotEmpty()) {
                             OverviewSectionCard(
-                                title = if (lang == AppLanguage.CHINESE) "🥦 待买补货 (${activeGrocery.size})" else "🥦 Market (${activeGrocery.size})",
+                                title = lang.pick("🥦 待买补货 (${activeGrocery.size})", "🥦 待買清單 (${activeGrocery.size})", "🥦 Market (${activeGrocery.size})", "🥦 買い物 (${activeGrocery.size})", "🥦 장보기 (${activeGrocery.size})", "🥦 Compras (${activeGrocery.size})", "🥦 Courses (${activeGrocery.size})", "🥦 Einkauf (${activeGrocery.size})"),
                                 color = BentoColors.GroceryMint,
                                 items = activeGrocery.map { "${it.aisle.icon} ${it.name}" },
                                 onClick = {
@@ -759,7 +893,7 @@ fun CloudsOverviewDialog(
                         // 3. Wishlist
                         if (activeWishlist.isNotEmpty()) {
                             OverviewSectionCard(
-                                title = if (lang == AppLanguage.CHINESE) "🛍️ 剁手冷静 (${activeWishlist.size})" else "🛍️ Wishlist (${activeWishlist.size})",
+                                title = lang.pick("🛍️ 剁手冷静 (${activeWishlist.size})", "🛍️ 剁手冷靜 (${activeWishlist.size})", "🛍️ Wishlist (${activeWishlist.size})", "🛍️ 欲しい物 (${activeWishlist.size})", "🛍️ 위시리스트 (${activeWishlist.size})", "🛍️ Deseos (${activeWishlist.size})", "🛍️ Envies (${activeWishlist.size})", "🛍️ Wünsche (${activeWishlist.size})"),
                                 color = BentoColors.WishlistRuby,
                                 items = activeWishlist.map { it.title },
                                 onClick = {
@@ -772,7 +906,7 @@ fun CloudsOverviewDialog(
                         // 4. Habits
                         if (activeHabits.isNotEmpty()) {
                             OverviewSectionCard(
-                                title = if (lang == AppLanguage.CHINESE) "🎯 今日待打卡 (${activeHabits.size})" else "🎯 Check-ins (${activeHabits.size})",
+                                title = lang.pick("🎯 今日待打卡 (${activeHabits.size})", "🎯 今日待打卡 (${activeHabits.size})", "🎯 Check-ins (${activeHabits.size})", "🎯 未達成の習慣 (${activeHabits.size})", "🎯 대기 중인 습관 (${activeHabits.size})", "🎯 Hábitos hoy (${activeHabits.size})", "🎯 Habitudes du jour (${activeHabits.size})", "🎯 Heutige Habits (${activeHabits.size})"),
                                 color = BentoColors.OmniElectric,
                                 items = activeHabits.map { "${it.icon} ${it.title}" },
                                 onClick = {
@@ -800,13 +934,13 @@ fun CloudsOverviewDialog(
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(
-                                        text = if (lang == AppLanguage.CHINESE) "✨ 日常便签" else "✨ Daily Notes",
+                                        text = lang.pick("✨ 日常便签", "✨ 日常便籤", "✨ Daily Notes", "✨ 日常メモ", "✨ 일상 메모", "✨ Notas diarias", "✨ Notes quotidiennes", "✨ Tagesnotizen"),
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 13.sp,
                                         color = BentoColors.NoteAmber
                                     )
                                     Text(
-                                        text = if (lang == AppLanguage.CHINESE) "已存 ${dataStore.stickyNotes.size} 条灵感" else "${dataStore.stickyNotes.size} notes",
+                                        text = lang.pick("已存 ${dataStore.stickyNotes.size} 条灵感", "已存 ${dataStore.stickyNotes.size} 條靈感", "${dataStore.stickyNotes.size} notes", "${dataStore.stickyNotes.size} 件", "${dataStore.stickyNotes.size}개 메모", "${dataStore.stickyNotes.size} notas", "${dataStore.stickyNotes.size} notes", "${dataStore.stickyNotes.size} Notizen"),
                                         fontSize = 11.sp,
                                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                                     )
@@ -826,13 +960,13 @@ fun CloudsOverviewDialog(
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(
-                                        text = if (lang == AppLanguage.CHINESE) "🔐 密码钥匙盒" else "🔐 Vault",
+                                        text = lang.pick("🔐 密码钥匙盒", "🔐 密碼鑰匙盒", "🔐 Vault", "🔐 パスワード金庫", "🔐 비밀번호 보관함", "🔐 Claves", "🔐 Coffre", "🔐 Passwort-Tresor"),
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 13.sp,
                                         color = BentoColors.VaultViolet
                                     )
                                     Text(
-                                        text = if (lang == AppLanguage.CHINESE) "已存 ${dataStore.vaultItems.size} 条凭证" else "${dataStore.vaultItems.size} items",
+                                        text = lang.pick("已存 ${dataStore.vaultItems.size} 条凭证", "已存 ${dataStore.vaultItems.size} 條憑證", "${dataStore.vaultItems.size} items", "${dataStore.vaultItems.size} 件", "${dataStore.vaultItems.size}개 보관", "${dataStore.vaultItems.size} claves", "${dataStore.vaultItems.size} éléments", "${dataStore.vaultItems.size} Einträge"),
                                         fontSize = 11.sp,
                                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                                     )

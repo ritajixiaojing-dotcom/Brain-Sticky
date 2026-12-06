@@ -64,12 +64,27 @@ public final class DataStore: ObservableObject {
         return bought / Double(groceryItems.count)
     }
     
+    public var activePendingTodos: [TodoItem] {
+        todos.filter { !$0.isCompleted }
+    }
+
+    public var activePendingGroceries: [GroceryItem] {
+        groceryItems.filter { !$0.isBought }
+    }
+
+    public var activeCoolingWishlist: [WishlistItem] {
+        wishlistItems.filter { !$0.isPurchased && !$0.isAbandoned }
+    }
+
+    public var activePendingHabits: [CustomEntryItem] {
+        customModules.filter { $0.mode == "checkin" }.flatMap(\.entries).filter { !$0.isCheckedInToday }
+    }
+
     public var totalActiveBrainLoadCount: Int {
-        todos.filter { !$0.isCompleted }.count +
-        stickyNotes.count +
-        vaultItems.count +
-        groceryItems.filter { !$0.isBought }.count +
-        wishlistItems.filter { !$0.isPurchased }.count
+        activePendingTodos.count +
+        activePendingGroceries.count +
+        activeCoolingWishlist.count +
+        activePendingHabits.count
     }
     
     // MARK: - CRUD: Todos
@@ -146,8 +161,13 @@ public final class DataStore: ObservableObject {
     // MARK: - CRUD: Grocery
     public func addGroceryItem(_ item: GroceryItem) {
         groceryItems.insert(item, at: 0)
-        if item.isFrequent && !frequentGroceryList.contains(where: { $0.name == item.name }) {
-            frequentGroceryList.append(item)
+        let trimmed = item.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if item.isFrequent && !trimmed.isEmpty && !frequentGroceryList.contains(where: { $0.name.trimmingCharacters(in: .whitespacesAndNewlines).caseInsensitiveCompare(trimmed) == .orderedSame }) {
+            var copy = item
+            copy.name = trimmed
+            copy.isBought = false
+            copy.isFrequent = true
+            frequentGroceryList.append(copy)
         }
         HapticManager.shared.impact(.light)
     }
@@ -166,13 +186,20 @@ public final class DataStore: ObservableObject {
     
     
     public func updateGroceryItem(_ item: GroceryItem) {
-        if let idx = groceryItems.firstIndex(where: { $0.id == item.id }) {
-            groceryItems[idx] = item
+        let trimmed = item.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        var sanitized = item
+        if !trimmed.isEmpty {
+            sanitized.name = trimmed
         }
-        if item.isFrequent {
-            addFrequentGrocery(item)
+        if let idx = groceryItems.firstIndex(where: { $0.id == sanitized.id }) {
+            groceryItems[idx] = sanitized
+        }
+        if sanitized.isFrequent {
+            addFrequentGrocery(sanitized)
         } else {
-            frequentGroceryList.removeAll { $0.name == item.name }
+            frequentGroceryList.removeAll {
+                $0.name.trimmingCharacters(in: .whitespacesAndNewlines).caseInsensitiveCompare(sanitized.name) == .orderedSame
+            }
         }
     }
 
@@ -199,10 +226,13 @@ public final class DataStore: ObservableObject {
     }
     
     public func toggleFrequentStatus(for item: GroceryItem) {
-        if let idx = frequentGroceryList.firstIndex(where: { $0.name == item.name }) {
+        let trimmed = item.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let idx = frequentGroceryList.firstIndex(where: { $0.name.trimmingCharacters(in: .whitespacesAndNewlines).caseInsensitiveCompare(trimmed) == .orderedSame }) {
             frequentGroceryList.remove(at: idx)
-        } else {
+        } else if !trimmed.isEmpty {
             var copy = item
+            copy.name = trimmed
+            copy.isBought = false
             copy.isFrequent = true
             frequentGroceryList.append(copy)
         }
@@ -263,55 +293,93 @@ public final class DataStore: ObservableObject {
     }
     
     public func addEntryToModule(moduleId: String, entry: CustomEntryItem) {
+        let trimmedTitle = entry.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedTitle.isEmpty else { return }
         if let idx = customModules.firstIndex(where: { $0.id == moduleId }) {
-            if !customModules[idx].entries.contains(where: { $0.title == entry.title }) {
-                customModules[idx].entries.insert(entry, at: 0)
+            if !customModules[idx].entries.contains(where: {
+                $0.title.trimmingCharacters(in: .whitespacesAndNewlines).caseInsensitiveCompare(trimmedTitle) == .orderedSame
+            }) {
+                var cleanEntry = entry
+                cleanEntry.title = trimmedTitle
+                cleanEntry.detail = entry.detail.trimmingCharacters(in: .whitespacesAndNewlines)
+                customModules[idx].entries.insert(cleanEntry, at: 0)
                 saveCustomModules()
                 HapticManager.shared.notification(.success)
             }
         }
     }
-    
+
+    private func isoDayString(for date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: date)
+    }
+
+    public func refreshHabitStatesIfNeeded(now: Date = Date()) {
+        var changed = false
+        for mIdx in customModules.indices {
+            for eIdx in customModules[mIdx].entries.indices {
+                var entry = customModules[mIdx].entries[eIdx]
+                let active = entry.isCheckedInActive(now: now)
+                if active && (!entry.isCompleted || entry.count < 1) {
+                    entry.isCompleted = true
+                    entry.count = max(1, entry.count)
+                    customModules[mIdx].entries[eIdx] = entry
+                    changed = true
+                } else if !active && (entry.isCompleted || entry.count != 0) {
+                    entry.isCompleted = false
+                    entry.count = 0
+                    customModules[mIdx].entries[eIdx] = entry
+                    changed = true
+                }
+            }
+        }
+        if changed {
+            saveCustomModules()
+        }
+    }
+
     @discardableResult
-    public func incrementEntryCountInModule(moduleId: String, entryId: UUID) -> (success: Bool, message: String?) {
+    public func incrementEntryCountInModule(moduleId: String, entryId: UUID, now: Date = Date()) -> (success: Bool, message: String?) {
         if let mIdx = customModules.firstIndex(where: { $0.id == moduleId }),
            let eIdx = customModules[mIdx].entries.firstIndex(where: { $0.id == entryId }) {
             var entry = customModules[mIdx].entries[eIdx]
-            
-            // 如果距离上次打卡已超过 24 小时，自动重置打卡状态，开启新一轮打卡周期
-            if let last = entry.lastCheckedInAt, Date().timeIntervalSince(last) >= 24 * 3600 {
-                entry.count = 0
-                entry.isCompleted = false
-            }
-            
-            // 如果今日已打卡（已完成打卡且在 24 小时内），则不可再次打卡，返回失败
-            if (entry.isCompleted || entry.count >= 1) && entry.isWithin24Hours {
+
+            // 若在 24 小时冷却周期内已完成打卡，则不可重复打卡
+            if entry.isCheckedInActive(now: now) {
                 HapticManager.shared.notification(.warning)
                 return (false, nil)
             }
-            
+
+            let todayStr = isoDayString(for: now)
+            let yesterdayDate = Calendar.current.date(byAdding: .day, value: -1, to: now) ?? now
+            let yesterdayStr = isoDayString(for: yesterdayDate)
+
             entry.count = 1
             entry.isCompleted = true
-            entry.lastCheckedInAt = Date()
-            
-            // 自然日日期（yyyy-MM-dd）
-            let formatter = DateFormatter()
-            formatter.dateFormat = "yyyy-MM-dd"
-            let todayStr = formatter.string(from: Date())
-            
+            entry.lastCheckedInAt = now
+
             // 1. 模块级别按自然日去重累计总打卡天数（每满 30 天自动奖励一颗星）
             if !customModules[mIdx].checkInHistoryDates.contains(todayStr) {
                 customModules[mIdx].checkInHistoryDates.append(todayStr)
                 customModules[mIdx].totalCheckInDays += 1
             }
-            
-            // 2. 单个习惯项累计打卡天数
+
+            // 2. 单个习惯项累计打卡天数与真实连续天数
             if !entry.historyDates.contains(todayStr) {
+                if entry.historyDates.contains(yesterdayStr) {
+                    entry.streakDays += 1
+                } else {
+                    entry.streakDays = 1
+                }
                 entry.historyDates.append(todayStr)
                 entry.totalDays += 1
-                entry.streakDays += 1
+            } else {
+                entry.streakDays = max(1, entry.streakDays)
             }
-            
+
             customModules[mIdx].entries[eIdx] = entry
             saveCustomModules()
             HapticManager.shared.notification(.success)
@@ -344,36 +412,59 @@ public final class DataStore: ObservableObject {
             for i in 0..<customModules[mIdx].entries.count {
                 customModules[mIdx].entries[i].isCompleted = false
                 customModules[mIdx].entries[i].count = 0
+                customModules[mIdx].entries[i].lastCheckedInAt = nil
             }
             HapticManager.shared.notification(.warning)
         }
     }
-    
+
     public func clearAllEntriesInModule(moduleId: String) {
         if let mIdx = customModules.firstIndex(where: { $0.id == moduleId }) {
             customModules[mIdx].entries.removeAll()
             HapticManager.shared.notification(.warning)
         }
     }
-    
+
     // 系统内置的常用习惯名称，用于严格去重，避免在“我的自定义打卡”中混入系统内置项目
     public static let builtinHabitNames: Set<String> = [
-        "跑步", "喝水", "看书", "早睡", "多邻国", "吃药", "冥想", 
-        "在家做饭", "在家吃饭", "记账", "耐心带娃", "照顾宠物", "整理房间", "锻炼身体", "咖啡茶饮",
-        "打卡", "倒数", "自定义"
+        // 简体 & 繁體中文
+        "跑步", "喝水", "看书", "看書", "早睡", "早睡早起", "多邻国", "多鄰國", "吃药", "吃藥",
+        "冥想", "在家做饭", "在家做飯", "在家吃饭", "记账", "記帳", "耐心带娃", "耐心帶娃",
+        "照顾宠物", "照顧寵物", "整理房间", "整理房間", "锻炼身体", "鍛煉身體", "鍛鍊身體",
+        "咖啡茶饮", "咖啡茶飲", "瑜伽",
+        // English
+        "run", "water", "read", "sleep", "duolingo", "meds", "meditate", "cook", "budget",
+        "kids", "pet care", "tidy up", "yoga", "workout", "coffee/tea",
+        // 日本語
+        "ランニング", "朝ラン", "水分補給", "読書", "早寝", "服薬", "瞑想", "自炊", "家計簿",
+        "子育て", "育児", "ペットの世話", "部屋の片付け", "お片付け", "ヨガ", "運動", "カフェ・お茶", "コーヒー・お茶",
+        // 한국어
+        "달리기", "러닝", "물 마시기", "독서", "일찍 자기", "듀오링고", "약 복용", "약 먹기", "명상",
+        "집밥 먹기", "집밥", "가계부", "육아", "반려동물 돌보기", "반려동물", "방 정리", "요가", "운동하기", "운동", "커피/차",
+        // Español
+        "correr", "agua", "leer", "dormir", "medicina", "meditar", "cocinar", "gastos",
+        "hijos", "mascotas", "ordenar", "ejercicio", "café/té",
+        // Français
+        "courir", "eau", "lire", "dormir tôt", "médicaments", "méditer", "cuisiner",
+        "enfants", "animaux", "ranger", "sport", "café/thé",
+        // Deutsch
+        "laufen", "wasser", "lesen", "schlafen", "medizin", "meditieren", "kochen",
+        "haushaltsbuch", "haushalt", "kinderzeit", "haustier", "aufräumen", "kaffee/tee",
+        // 通用关键词
+        "打卡", "倒数", "自定义", "自訂", "habits", "check-in", "習慣", "습관", "hábitos", "habitudes", "gewohnheiten", "custom"
     ]
-    
+
     // MARK: - Custom Habit Presets CRUD
     public func addCustomHabitPreset(name: String, icon: String, detail: String = "") {
         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanName.isEmpty else { return }
-        
+
         // 严格去重：如果该项目属于系统内置常用习惯，绝不重复添加至自定义打卡列表中！
-        if DataStore.builtinHabitNames.contains(cleanName) {
+        if DataStore.builtinHabitNames.contains(cleanName.lowercased()) {
             return
         }
-        
-        if let idx = userCustomHabitPresets.firstIndex(where: { $0.name == cleanName }) {
+
+        if let idx = userCustomHabitPresets.firstIndex(where: { $0.name.caseInsensitiveCompare(cleanName) == .orderedSame }) {
             userCustomHabitPresets[idx].icon = icon
             userCustomHabitPresets[idx].defaultDetail = detail
         } else {
@@ -445,21 +536,8 @@ public final class DataStore: ObservableObject {
             customModules = modules
         }
         
-        // 确保 custom_1 保持为「打卡」模块名称与🎯图标，如果误改成了钢琴等内容，自动转移至自定义习惯列表并恢复
-        if let idx = customModules.firstIndex(where: { $0.id == "custom_1" }) {
-            let currentTitle = customModules[idx].title
-            let currentIcon = customModules[idx].icon
-            if currentTitle != "打卡" && !currentTitle.isEmpty {
-                // 将误设置的名称与图标加入到用户自定义打卡列表中
-                addCustomHabitPreset(name: currentTitle, icon: currentIcon.isEmpty ? "🎯" : currentIcon)
-                customModules[idx].title = "打卡"
-                customModules[idx].icon = "🎯"
-                saveCustomModules()
-            }
-        }
-        
         // 严格清除自定义习惯列表中任何与内置常用图标重复的内容，避免重复出现
-        userCustomHabitPresets.removeAll { DataStore.builtinHabitNames.contains($0.name) }
+        userCustomHabitPresets.removeAll { DataStore.builtinHabitNames.contains($0.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()) }
         
         // 彻底清除任何残留的历史测试数据（如 "Car wash" 等意外项目）
         for i in 0..<customModules.count {
@@ -498,8 +576,9 @@ public final class DataStore: ObservableObject {
             var seenTitles = Set<String>()
             var uniqueEntries: [CustomEntryItem] = []
             for entry in customModules[i].entries {
-                if !seenTitles.contains(entry.title) {
-                    seenTitles.insert(entry.title)
+                let key = entry.title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                if !seenTitles.contains(key) {
+                    seenTitles.insert(key)
                     uniqueEntries.append(entry)
                 }
             }
@@ -508,6 +587,9 @@ public final class DataStore: ObservableObject {
                 saveCustomModules()
             }
         }
+
+        // 同步刷新跨天/过24小时的习惯状态
+        refreshHabitStatesIfNeeded()
     }
     
     public func clearAllFrequentGrocery() {
@@ -525,8 +607,8 @@ public final class DataStore: ObservableObject {
         wishlistItems.removeAll()
         userCustomHabitPresets.removeAll()
         customModules = [
-            CustomModuleCard(id: "custom_1", title: "打卡", icon: "🎯", colorHex: "#E0F2FE", entries: [], mode: "checkin"),
-            CustomModuleCard(id: "custom_2", title: "倒数", icon: "⏳", colorHex: "#FFE4E6", entries: [], mode: "countdown")
+            CustomModuleCard(id: "custom_1", title: AppLanguageManager.shared.tr("打卡", "打卡", "Check-in", "習慣", "습관", "Hábitos", "Habitudes", "Gewohnheiten"), icon: "🎯", colorHex: "#E0F2FE", entries: [], mode: "checkin"),
+            CustomModuleCard(id: "custom_2", title: AppLanguageManager.shared.tr("倒数", "倒數", "Countdown", "カウントダウン", "디데이", "Cuenta atrás", "Compte à rebours", "Countdown"), icon: "⏳", colorHex: "#FFE4E6", entries: [], mode: "countdown")
         ]
         saveTodos()
         saveNotes()

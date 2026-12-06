@@ -24,19 +24,50 @@ public struct SettingsView: View {
     public var body: some View {
         NavigationStack {
             List {
-                // MARK: - 语言切换 (Language Switcher)
-                Section(header: Text(langManager.localized(.languageHeader)).font(.system(size: 11, weight: .bold, design: .rounded))) {
-                    Picker("Language", selection: $langManager.currentLanguage) {
+                // MARK: - 语言切换 (Language Switcher - 8 Languages 2x4 Grid)
+                Section(header: Label(langManager.localized(.languageHeader), systemImage: "globe").font(.system(size: 11, weight: .bold, design: .rounded)).foregroundColor(BentoColors.omniElectric)) {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                         ForEach(AppLanguage.allCases) { lang in
-                            Text(lang.displayName).tag(lang)
+                            let isSelected = langManager.currentLanguage == lang
+                            Button(action: {
+                                withAnimation(.spring(response: 0.3, dampingFraction: 0.72)) {
+                                    langManager.currentLanguage = lang
+                                }
+                                HapticManager.shared.selection()
+                            }) {
+                                HStack(spacing: 6) {
+                                    Text(lang.displayName)
+                                        .font(.system(size: 12, weight: isSelected ? .bold : .medium, design: .rounded))
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.8)
+                                    Spacer(minLength: 0)
+                                    if isSelected {
+                                        Image(systemName: "checkmark.circle.fill")
+                                            .font(.system(size: 13))
+                                            .foregroundColor(BentoColors.omniElectric)
+                                    }
+                                }
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 8)
+                                .frame(maxWidth: .infinity)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .fill(isSelected ? BentoColors.omniElectric.opacity(0.14) : Color.secondary.opacity(0.08))
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .stroke(isSelected ? BentoColors.omniElectric : Color.clear, lineWidth: 1.5)
+                                )
+                                .foregroundColor(isSelected ? BentoColors.omniElectric : .primary)
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
-                    .pickerStyle(.segmented)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 14, bottom: 8, trailing: 14))
+                    .listRowInsets(EdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14))
                 }
                 
                 // MARK: - 触感与到期震动提醒 (单开关极简设计)
-                Section(header: Text(langManager.currentLanguage == .chinese ? "触感与到期提醒" : "Haptics & Alerts").font(.system(size: 11, weight: .bold, design: .rounded))) {
+                Section(header: Text(langManager.tr("触感与到期提醒", "觸感與到期提醒", "Haptics & Alerts", "触覚と期限アラート", "촉각 및 알림", "Háptica y alertas", "Haptique et alertes", "Haptik & Erinnerungen")).font(.system(size: 11, weight: .bold, design: .rounded))) {
                     Toggle(isOn: Binding(
                         get: { enableHaptics },
                         set: { newVal in
@@ -48,9 +79,9 @@ public struct SettingsView: View {
                             Image(systemName: "iphone.radiowaves.left.and.right")
                                 .foregroundColor(BentoColors.urgentCoral)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(langManager.currentLanguage == .chinese ? "触感与到期震动提醒" : "Haptics & Timer Vibration")
+                                Text(langManager.tr("触感与到期震动提醒", "觸感與到期震動提醒", "Haptics & Timer Vibration", "触覚とタイマー振動", "촉각 및 타이머 진동", "Háptica y vibración", "Haptique et vibration", "Haptik & Timer-Vibration"))
                                     .font(.system(size: 14, weight: .medium, design: .rounded))
-                                Text(langManager.currentLanguage == .chinese ? "包含按键触觉反馈与待办定时到期震动报警" : "Includes button tap feedback and timer alert vibration")
+                                Text(langManager.tr("包含按键触觉反馈与待办定时到期震动报警", "包含按鍵觸覺回饋與待辦定時到期震動報警", "Includes button tap feedback and timer alert vibration", "タップ触覚と期限切れ振動アラートを含む", "탭 피드백 및 타이머 만료 진동 알림 포함", "Incluye respuesta táctil y vibración de alarmas", "Inclut le retour haptique et la vibration d'alarme", "Inklusive Tipp-Haptik & Timer-Vibrationsalarm"))
                                     .font(.system(size: 11, design: .rounded))
                                     .foregroundColor(.secondary)
                             }
@@ -67,10 +98,10 @@ public struct SettingsView: View {
                                 Image(systemName: "exclamationmark.triangle.fill")
                                     .foregroundColor(.orange)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(langManager.currentLanguage == .chinese ? "系统通知权限未开启" : "Notifications Disabled")
+                                    Text(langManager.tr("系统通知权限未开启", "系統通知權限未開啟", "Notifications Disabled", "通知が無効です", "알림이 비활성화됨", "Notificaciones desactivadas", "Notifications désactivées", "Mitteilungen deaktiviert"))
                                         .font(.system(size: 13, weight: .semibold, design: .rounded))
                                         .foregroundColor(.orange)
-                                    Text(langManager.currentLanguage == .chinese ? "轻点前往系统设置开启，否则时间到了无法收到通知" : "Tap to enable in Settings to receive alerts")
+                                    Text(langManager.tr("轻点前往系统设置开启，否则时间到了无法收到通知", "輕點前往系統設定開啟，否則時間到了無法收到通知", "Tap to enable in Settings to receive alerts", "設定で通知をオンにしてアラートを受信してください", "알림을 받으려면 설정에서 켜주세요", "Toca para activar en Ajustes y recibir avisos", "Appuyez pour activer dans les Réglages", "Tippen, um in Einstellungen Mitteilungen zu aktivieren"))
                                         .font(.system(size: 11, design: .rounded))
                                         .foregroundColor(.secondary)
                                 }
@@ -98,14 +129,14 @@ public struct SettingsView: View {
                         Text(langManager.localized(.version))
                             .font(.system(size: 14, weight: .medium, design: .rounded))
                         Spacer()
-                        let versionText = "\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.7.9") (Build \(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"))"
+                        let versionText = "\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.9.0") (Build \(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"))"
                         Text(versionText)
                             .font(.system(size: 13, design: .rounded))
                             .foregroundColor(.secondary)
                     }
                     
                     Button(action: {
-                        let versionStr = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.7.9"
+                        let versionStr = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.9.0"
                         let subject = "[Brain Sticky iOS v\(versionStr)] Feedback".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "Feedback"
                         if let url = URL(string: "mailto:ritajixiaojing@gmail.com?subject=\(subject)") {
                             UIApplication.shared.open(url) { success in
@@ -122,7 +153,7 @@ public struct SettingsView: View {
                         HStack(spacing: 8) {
                             Image(systemName: "envelope.fill")
                                 .foregroundColor(BentoColors.omniElectric)
-                            Text(langManager.currentLanguage == .chinese ? "提交反馈与建议 (ritajixiaojing@gmail.com)" : "Send Feedback (ritajixiaojing@gmail.com)")
+                            Text(langManager.tr("提交反馈与建议 (ritajixiaojing@gmail.com)", "提交意見回饋 (ritajixiaojing@gmail.com)", "Send Feedback (ritajixiaojing@gmail.com)", "フィードバックを送信 (ritajixiaojing@gmail.com)", "피드백 보내기 (ritajixiaojing@gmail.com)", "Enviar comentarios (ritajixiaojing@gmail.com)", "Envoyer un avis (ritajixiaojing@gmail.com)", "Feedback senden (ritajixiaojing@gmail.com)"))
                                 .font(.system(size: 13, weight: .medium, design: .rounded))
                                 .foregroundColor(BentoColors.omniElectric)
                         }
@@ -149,21 +180,21 @@ public struct SettingsView: View {
             }
             .alert(isPresented: $isShowingResetAlert) {
                 Alert(
-                    title: Text(langManager.currentLanguage == .chinese ? "确定清空全部数据？" : "Clear all MindOS data?"),
-                    message: Text(langManager.currentLanguage == .chinese ? "此操作将清空所有待办、日常、密码、买菜、剁手与打卡记录，并恢复纯净状态。" : "This will permanently clear all your todos, notes, passwords, grocery, wishlist, and check-in items."),
-                    primaryButton: .destructive(Text(langManager.currentLanguage == .chinese ? "确认清空" : "Clear All")) {
+                    title: Text(langManager.tr("确定清空全部数据？", "確定清空全部資料？", "Clear all MindOS data?", "すべての MindOS データを消去しますか？", "모든 MindOS 데이터를 지우시겠습니까?", "¿Borrar todos los datos de MindOS?", "Effacer toutes les données MindOS ?", "Alle MindOS-Daten löschen?")),
+                    message: Text(langManager.tr("此操作将清空所有待办、日常、密码、买菜、剁手与打卡记录，并恢复纯净状态。", "此操作將清空所有待辦、日常、密碼、買菜、購物欲與打卡記錄，並恢復純淨狀態。", "This will permanently clear all your todos, notes, passwords, grocery, wishlist, and check-in items.", "Todo・メモ・パスワード・買い物・欲しい物・習慣記録をすべて消去します。", "모든 할 일, 메모, 비밀번호, 장보기, 위시리스트, 체크인 기록이 영구 삭제됩니다.", "Esto borrará permanentemente todas tus tareas, notas, contraseñas, compras, deseos y hábitos.", "Cela supprimera définitivement vos tâches, notes, mots de passe, courses, envies et habitudes.", "Dies löscht dauerhaft alle Aufgaben, Notizen, Passwörter, Einkäufe, Wünsche & Gewohnheiten.")),
+                    primaryButton: .destructive(Text(langManager.tr("确认清空", "確認清空", "Clear All", "すべて消去", "모두 지우기", "Borrar todo", "Tout effacer", "Alles löschen"))) {
                         store.clearAllData()
                     },
                     secondaryButton: .cancel(Text(langManager.localized(.cancel)))
                 )
             }
             .alert(
-                langManager.currentLanguage == .chinese ? "已复制反馈邮箱" : "Feedback Email Copied",
+                langManager.tr("已复制反馈邮箱", "已複製回饋信箱", "Feedback Email Copied", "連絡先メールをコピーしました", "피드백 이메일 복사됨", "Correo de contacto copiado", "E-mail de contact copié", "Feedback-E-Mail kopiert"),
                 isPresented: $isShowingFeedbackCopiedAlert
             ) {
                 Button(langManager.localized(.done), role: .cancel) {}
             } message: {
-                Text(langManager.currentLanguage == .chinese ? "已将 ritajixiaojing@gmail.com 复制到剪贴板，欢迎随时联系我们 ✨" : "ritajixiaojing@gmail.com has been copied to your clipboard ✨")
+                Text(langManager.tr("已将 ritajixiaojing@gmail.com 复制到剪贴板，欢迎随时联系我们 ✨", "已將 ritajixiaojing@gmail.com 複製到剪貼簿，歡迎隨時聯繫我們 ✨", "ritajixiaojing@gmail.com has been copied to your clipboard ✨", "ritajixiaojing@gmail.com をクリップボードにコピーしました ✨", "ritajixiaojing@gmail.com 주소가 클립보드에 복사되었습니다 ✨", "ritajixiaojing@gmail.com se ha copiado al portapapeles ✨", "ritajixiaojing@gmail.com a été copié dans le presse-papiers ✨", "ritajixiaojing@gmail.com wurde in die Zwischenablage kopiert ✨"))
             }
             .onAppear {
                 UNUserNotificationCenter.current().getNotificationSettings { settings in

@@ -42,60 +42,104 @@ public struct BentoDashboardView: View {
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 12) {
                         // MARK: - 顶部欢迎状态栏 (Cute App Header)
-                        HStack(alignment: .center) {
+                        HStack(alignment: .center, spacing: 6) {
                             VStack(alignment: .leading, spacing: 2) {
-                                HStack(spacing: 5) {
-                                    CuteHollowTitleView(text: langManager.localized(.appName), fontSize: 23)
+                                HStack(spacing: 4) {
+                                    CuteHollowTitleView(text: langManager.localized(.appName), fontSize: 20)
                                     Text("🫧")
-                                        .font(.system(size: 17))
+                                        .font(.system(size: 15))
                                 }
                                 HStack(spacing: 4) {
                                     Text(langManager.localized(.appSubtitle))
-                                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                                        .font(.system(size: 11, weight: .bold, design: .rounded))
                                         .foregroundColor(Color(red: 140/255, green: 132/255, blue: 152/255))
+                                        .fixedSize(horizontal: false, vertical: true)
                                     Text("✨")
-                                        .font(.system(size: 11))
+                                        .font(.system(size: 10))
                                 }
                                 .padding(.top, 1)
                             }
+                            .layoutPriority(1)
                             
-                            Spacer()
+                            Spacer(minLength: 2)
                             
                             // 可爱脑雾气泡 (点击弹出今日所有活跃脑雾内容总览)
                             Button(action: {
                                 isShowingCloudsOverview = true
                                 HapticManager.shared.impact(.medium)
                             }) {
-                                HStack(spacing: 4) {
+                                HStack(spacing: 3) {
                                     Text("☁️")
-                                        .font(.system(size: 12))
+                                        .font(.system(size: 11))
                                     Text(langManager.localized(.cloudsCount(store.totalActiveBrainLoadCount)))
-                                        .font(.system(size: 12, weight: .heavy, design: .rounded))
+                                        .font(.system(size: 11, weight: .heavy, design: .rounded))
                                         .foregroundColor(BentoColors.noteAmber)
                                 }
-                                .padding(.horizontal, 11)
-                                .padding(.vertical, 6)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 5)
                                 .background(BentoColors.noteAmber.opacity(0.15))
                                 .clipShape(Capsule())
+                                .fixedSize(horizontal: true, vertical: false)
                                 .shadow(color: BentoColors.noteAmber.opacity(0.2), radius: 6, x: 0, y: 2)
                             }
                             .bouncyTap()
                             
+                            // 醒目的语言一键切换菜单 (Prominent Top-Right Language Switcher Pill)
+                            Menu {
+                                ForEach(AppLanguage.allCases) { langOption in
+                                    Button(action: {
+                                        withAnimation(.spring(response: 0.3, dampingFraction: 0.72)) {
+                                            langManager.currentLanguage = langOption
+                                        }
+                                        HapticManager.shared.selection()
+                                    }) {
+                                        HStack {
+                                            Text(langOption.displayName)
+                                            if langManager.currentLanguage == langOption {
+                                                Image(systemName: "checkmark")
+                                            }
+                                        }
+                                    }
+                                }
+                            } label: {
+                                HStack(spacing: 3) {
+                                    Image(systemName: "globe")
+                                        .font(.system(size: 13, weight: .bold))
+                                        .foregroundColor(BentoColors.omniElectric)
+                                    Text(langManager.currentLanguage.shortLabel)
+                                        .font(.system(size: 11, weight: .heavy, design: .rounded))
+                                        .foregroundColor(BentoColors.omniElectric)
+                                    Image(systemName: "chevron.down")
+                                        .font(.system(size: 9, weight: .bold))
+                                        .foregroundColor(BentoColors.omniElectric.opacity(0.85))
+                                }
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 5)
+                                .background(BentoColors.omniElectric.opacity(0.14))
+                                .clipShape(Capsule())
+                                .overlay(
+                                    Capsule()
+                                        .stroke(BentoColors.omniElectric.opacity(0.65), lineWidth: 1.4)
+                                )
+                                .fixedSize(horizontal: true, vertical: false)
+                            }
+                            .accessibilityLabel(langManager.tr("切换语言", "切換語言", "Switch Language", "言語を切り替え", "언어 전환", "Cambiar idioma", "Changer de langue", "Sprache wechseln"))
+
                             Button(action: {
                                 isShowingSettings = true
                                 HapticManager.shared.impact(.light)
                             }) {
                                 Image(systemName: "slider.horizontal.3")
-                                    .font(.system(size: 15, weight: .bold))
+                                    .font(.system(size: 14, weight: .bold))
                                     .foregroundColor(.primary.opacity(0.8))
-                                    .frame(width: 38, height: 38)
+                                    .frame(width: 34, height: 34)
                                     .background(Color.white.opacity(0.92))
                                     .clipShape(Circle())
                                     .shadow(color: Color(red: 145/255, green: 135/255, blue: 165/255).opacity(0.15), radius: 8, x: 0, y: 3)
                             }
                             .bouncyTap()
                         }
-                        .padding(.horizontal, 18)
+                        .padding(.horizontal, 16)
                         .padding(.top, 18)
                         
                         // MARK: - 极简搜索条 (Minimalist Search)
@@ -488,7 +532,7 @@ struct BentoWishlistCard: View {
                         .lineLimit(1)
                     
                     HStack(spacing: 4) {
-                        Text(langManager.currentLanguage == .english ? "\(item.daysRemaining) days left" : "还剩 \(item.daysRemaining) 天")
+                        Text(langManager.tr("还剩 \(item.daysRemaining) 天", "還剩 \(item.daysRemaining) 天", "\(item.daysRemaining) days left", "あと \(item.daysRemaining) 日", "\(item.daysRemaining)일 남음", "Faltan \(item.daysRemaining) días", "\(item.daysRemaining) j restants", "Noch \(item.daysRemaining) T."))
                             .font(.system(size: 12, weight: .heavy, design: .rounded))
                             .foregroundColor(BentoColors.wishlistRuby)
                         
@@ -604,11 +648,11 @@ struct SearchResultsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text(langManager.currentLanguage == .english ? "Search Results" : "全库匹配结果")
+                Text(langManager.tr("全库匹配结果", "全庫搜尋結果", "Search Results", "検索結果", "검색 결과", "Resultados", "Résultats", "Suchergebnisse"))
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundColor(.primary)
                 Spacer()
-                Text(langManager.currentLanguage == .english ? "\(totalMatches) items found" : "共匹配 \(totalMatches) 条")
+                Text(langManager.tr("共匹配 \(totalMatches) 条", "共符合 \(totalMatches) 條", "\(totalMatches) items found", "\(totalMatches) 件見つかりました", "\(totalMatches)개 항목 검색됨", "\(totalMatches) resultados", "\(totalMatches) résultat(s)", "\(totalMatches) Treffer"))
                     .font(.system(size: 12, weight: .bold, design: .rounded))
                     .foregroundColor(totalMatches > 0 ? BentoColors.omniElectric : .secondary)
             }
@@ -619,10 +663,19 @@ struct SearchResultsSection: View {
                     Text("🔍")
                         .font(.system(size: 32))
                         .padding(.top, 20)
-                    Text(langManager.currentLanguage == .english ? "No brain fog records found" : "未找到匹配的脑雾记录")
+                    Text(langManager.tr("未找到匹配的脑雾记录", "找不到符合的腦霧記錄", "No brain fog records found", "一致する記録がありません", "일치하는 기록이 없습니다", "Sin registros encontrados", "Aucun résultat trouvé", "Keine Einträge gefunden"))
                         .font(.system(size: 14, weight: .bold, design: .rounded))
                         .foregroundColor(.primary)
-                    Text(langManager.currentLanguage == .english ? "Searched across Todos, Daily, Vault, Grocery, Wishlist & Habits ✨" : "已全库搜索待办、日常、密码、买菜、剁手与打卡习惯 ✨")
+                    Text(langManager.tr(
+                        "已全库搜索待办、日常、密码、买菜、剁手与打卡习惯 ✨",
+                        "已全庫搜尋待辦、日常、密碼、買菜、購物欲與打卡習慣 ✨",
+                        "Searched across Todos, Daily, Vault, Grocery, Wishlist & Habits ✨",
+                        "Todo・日常・パスワード・買い物・欲しい物・習慣を検索しました ✨",
+                        "할 일, 일상, 비밀번호, 장보기, 위시, 습관 전체를 검색했습니다 ✨",
+                        "Buscado en Tareas, Notas, Bóveda, Compras, Deseos y Hábitos ✨",
+                        "Recherche dans Tâches, Notes, Coffre, Courses, Envies & Habitudes ✨",
+                        "Durchsucht: Aufgaben, Notizen, Tresor, Einkauf, Wünsche & Gewohnheiten ✨"
+                    ))
                         .font(.system(size: 12, design: .rounded))
                         .foregroundColor(.secondary)
                         .padding(.bottom, 20)
@@ -761,7 +814,7 @@ struct SearchResultsSection: View {
                                             .font(.system(size: 13, weight: .medium, design: .rounded))
                                             .foregroundColor(.primary)
                                         Spacer()
-                                        Text(langManager.currentLanguage == .english ? "\(item.daysRemaining) days left" : "还剩 \(item.daysRemaining) 天")
+                                        Text(langManager.tr("还剩 \(item.daysRemaining) 天", "還剩 \(item.daysRemaining) 天", "\(item.daysRemaining) days left", "あと \(item.daysRemaining) 日", "\(item.daysRemaining)일 남음", "Faltan \(item.daysRemaining) días", "\(item.daysRemaining) j restants", "Noch \(item.daysRemaining) T."))
                                             .font(.system(size: 11, weight: .bold, design: .rounded))
                                             .foregroundColor(BentoColors.wishlistRuby)
                                     }
@@ -799,7 +852,7 @@ struct SearchResultsSection: View {
                                         
                                         Spacer()
                                         
-                                        if habit.entry.isCompleted {
+                                        if habit.entry.isCheckedInToday {
                                             Text(langManager.localized(.statusCompleted))
                                                 .font(.system(size: 10, weight: .heavy, design: .rounded))
                                                 .foregroundColor(BentoColors.groceryMint)
@@ -876,12 +929,13 @@ struct CloudsOverviewSheet: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var store = DataStore.shared
     @ObservedObject var langManager = AppLanguageManager.shared
-    
-    var pendingTodos: [TodoItem] {
-        store.todos.filter { !$0.isCompleted }
-    }
-    
+
     var body: some View {
+        let pendingTodos = store.activePendingTodos
+        let pendingGroceries = store.activePendingGroceries
+        let activeWishlist = store.activeCoolingWishlist
+        let pendingHabits = store.activePendingHabits
+
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 14) {
@@ -890,9 +944,13 @@ struct CloudsOverviewSheet: View {
                         Text("☁️")
                             .font(.system(size: 32))
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(langManager.currentLanguage == .chinese ? "今日脑雾与外脑总览" : "Today's Mind Overview")
+                            Text(langManager.tr("今日脑雾与外脑总览", "今日腦霧與外腦總覽", "Today's Mind Overview", "今日のブレインダンプ概要", "오늘의 브레인 덤프 요약", "Resumen mental de hoy", "Aperçu du jour", "Heutige Übersicht"))
                                 .font(.system(size: 16, weight: .bold, design: .rounded))
-                            Text(langManager.currentLanguage == .chinese ? "共收集 \(store.totalActiveBrainLoadCount) 项活跃外脑记录" : "\(store.totalActiveBrainLoadCount) active items in total")
+                            Text(
+                                store.totalActiveBrainLoadCount == 0
+                                    ? langManager.tr("当前无任何未完成事项，脑袋一身轻 ✨", "目前無任何未完成事項，腦袋一身輕 ✨", "No pending items, your mind is clear! ✨", "未完了のタスクはありません。頭スッキリ！✨", "남은 항목이 없어요. 머리가 상쾌해요 ✨", "Sin pendientes, ¡mente despejada! ✨", "Aucun élément en attente, esprit libre ! ✨", "Keine offenen Aufgaben, Kopf frei! ✨")
+                                    : langManager.tr("共收集 \(store.totalActiveBrainLoadCount) 项待办/待打卡外脑记录", "共收集 \(store.totalActiveBrainLoadCount) 項待辦/待打卡外腦記錄", "\(store.totalActiveBrainLoadCount) pending items in total", "合計 \(store.totalActiveBrainLoadCount) 件の未完了項目", "총 \(store.totalActiveBrainLoadCount)개 미완료 항목", "\(store.totalActiveBrainLoadCount) pendientes en total", "\(store.totalActiveBrainLoadCount) élément(s) en attente", "Insgesamt \(store.totalActiveBrainLoadCount) offene Punkte")
+                            )
                                 .font(.system(size: 13, design: .rounded))
                                 .foregroundColor(.secondary)
                         }
@@ -903,7 +961,7 @@ struct CloudsOverviewSheet: View {
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .padding(.horizontal, 16)
                     .padding(.top, 10)
-                    
+
                     // 1. 待办 (Todos)
                     if !pendingTodos.isEmpty {
                         OverviewCategoryCard(
@@ -914,20 +972,8 @@ struct CloudsOverviewSheet: View {
                             destination: TodoListView()
                         )
                     }
-                    
-                    // 2. 日常便签 (Sticky Notes)
-                    if !store.stickyNotes.isEmpty {
-                        OverviewCategoryCard(
-                            title: langManager.localized(.dropsTitle),
-                            icon: "sparkles",
-                            color: BentoColors.noteAmber,
-                            items: store.stickyNotes.map { "\($0.moodEmoji) \($0.content)" },
-                            destination: StickyNotesWallView()
-                        )
-                    }
-                    
-                    // 3. 买菜清单 (Grocery)
-                    let pendingGroceries = store.groceryItems.filter { !$0.isBought }
+
+                    // 2. 买菜清单 (Grocery)
                     if !pendingGroceries.isEmpty {
                         OverviewCategoryCard(
                             title: langManager.localized(.groceryTitle),
@@ -937,46 +983,81 @@ struct CloudsOverviewSheet: View {
                             destination: GroceryListView()
                         )
                     }
-                    
-                    // 4. 剁手心愿 (Wishlist)
-                    let activeWishlist = store.wishlistItems.filter { !$0.isPurchased && !$0.isAbandoned }
+
+                    // 3. 剁手心愿 (Wishlist)
                     if !activeWishlist.isEmpty {
                         OverviewCategoryCard(
                             title: langManager.localized(.wishlistTitle),
                             icon: "gift.fill",
                             color: BentoColors.wishlistRuby,
-                            items: activeWishlist.map { "\($0.currency)\(Int($0.targetPrice)) \($0.title)" },
+                            items: activeWishlist.map { "\(WishlistCurrency.fromSymbol($0.currency).formatted($0.targetPrice)) \($0.title)" },
                             destination: WishlistMainView()
                         )
                     }
-                    
-                    // 5. 密码备忘 (Vault)
-                    if !store.vaultItems.isEmpty {
+
+                    // 4. 今日待打卡 (Pending Habits - 打过卡即移出云朵)
+                    if !pendingHabits.isEmpty {
                         OverviewCategoryCard(
-                            title: langManager.localized(.vaultTitle),
-                            icon: "lock.fill",
-                            color: BentoColors.vaultViolet,
-                            items: store.vaultItems.map { "\($0.title) (••••••••)" },
-                            destination: VaultMainView()
+                            title: langManager.tr("今日待打卡", "今日待打卡", "Pending Check-ins", "今日の未達成習慣", "오늘의 대기 습관", "Hábitos pendientes", "Habitudes du jour", "Offene Gewohnheiten"),
+                            icon: "target",
+                            color: BentoColors.omniElectric,
+                            items: pendingHabits.map { "\($0.icon) \($0.title)" },
+                            destination: CustomModuleDetailView(moduleId: "custom_1")
                         )
                     }
-                    
+
                     if store.totalActiveBrainLoadCount == 0 {
                         VStack(spacing: 8) {
                             Text("✨")
                                 .font(.system(size: 36))
-                                .padding(.top, 20)
-                            Text(langManager.currentLanguage == .chinese ? "当前脑袋超放空，暂无脑雾记录" : "Mind is completely clear!")
+                                .padding(.top, 10)
+                            Text(langManager.tr("当前脑袋超放空，暂无待办云朵", "目前腦袋超放空，暫無待辦雲朵", "Mind is completely clear!", "未完了はありません！頭はスッキリ！", "머리가 완전히 맑아요! 대기 항목 없음", "¡Mente completamente libre!", "Votre esprit est complètement libre !", "Alles erledigt, Kopf komplett frei!"))
                                 .font(.system(size: 14, weight: .bold, design: .rounded))
                                 .foregroundColor(.secondary)
                         }
-                        .padding(.vertical, 30)
+                        .padding(.vertical, 16)
                     }
+
+                    // 5. 日常便签 & 密码钥匙盒快速摘要入口
+                    HStack(spacing: 10) {
+                        NavigationLink(destination: StickyNotesWallView()) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(langManager.tr("✨ 日常便签", "✨ 日常便籤", "✨ Daily Notes", "✨ 日常メモ", "✨ 일상 메모", "✨ Notas diarias", "✨ Notes du jour", "✨ Tagesnotizen"))
+                                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                                    .foregroundColor(BentoColors.noteAmber)
+                                Text(langManager.tr("已存 \(store.stickyNotes.count) 条灵感", "已存 \(store.stickyNotes.count) 條靈感", "\(store.stickyNotes.count) notes", "\(store.stickyNotes.count) 件", "\(store.stickyNotes.count)개 메모", "\(store.stickyNotes.count) notas", "\(store.stickyNotes.count) note(s)", "\(store.stickyNotes.count) Notizen"))
+                                    .font(.system(size: 11, design: .rounded))
+                                    .foregroundColor(.secondary)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(12)
+                            .background(BentoColors.noteAmber.opacity(0.12))
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+
+                        NavigationLink(destination: VaultMainView()) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(langManager.tr("🔐 密码钥匙盒", "🔐 密碼鑰匙盒", "🔐 Vault", "🔐 パスワード", "🔐 금고", "🔐 Bóveda", "🔐 Coffre", "🔐 Tresor"))
+                                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                                    .foregroundColor(BentoColors.vaultViolet)
+                                Text(langManager.tr("已存 \(store.vaultItems.count) 条凭证", "已存 \(store.vaultItems.count) 條憑證", "\(store.vaultItems.count) items", "\(store.vaultItems.count) 件", "\(store.vaultItems.count)개 항목", "\(store.vaultItems.count) claves", "\(store.vaultItems.count) clé(s)", "\(store.vaultItems.count) Einträge"))
+                                    .font(.system(size: 11, design: .rounded))
+                                    .foregroundColor(.secondary)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(12)
+                            .background(BentoColors.vaultViolet.opacity(0.12))
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.horizontal, 16)
                 }
                 .padding(.bottom, 20)
             }
             .background(BentoColors.bgPrimary.ignoresSafeArea())
-            .navigationTitle(langManager.currentLanguage == .chinese ? "脑雾总览" : "Mind Overview")
+            .navigationTitle(langManager.tr("脑雾总览", "腦霧總覽", "Mind Overview", "概要一覧", "전체 요약", "Resumen mental", "Aperçu mental", "Gesamtübersicht"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -991,12 +1072,13 @@ struct CloudsOverviewSheet: View {
 }
 
 struct OverviewCategoryCard<Destination: View>: View {
+    @ObservedObject var langManager = AppLanguageManager.shared
     let title: String
     let icon: String
     let color: Color
     let items: [String]
     let destination: Destination
-    
+
     var body: some View {
         NavigationLink(destination: destination) {
             VStack(alignment: .leading, spacing: 9) {
@@ -1008,7 +1090,7 @@ struct OverviewCategoryCard<Destination: View>: View {
                         .font(.system(size: 15, weight: .heavy, design: .rounded))
                         .foregroundColor(color)
                     Spacer()
-                    Text("\(items.count) 项")
+                    Text(langManager.tr("\(items.count) 项", "\(items.count) 項", "\(items.count) items", "\(items.count) 件", "\(items.count)개", "\(items.count) elem.", "\(items.count) élém.", "\(items.count) Elem."))
                         .font(.system(size: 11, weight: .bold, design: .rounded))
                         .foregroundColor(color)
                         .padding(.horizontal, 7)
@@ -1019,7 +1101,7 @@ struct OverviewCategoryCard<Destination: View>: View {
                         .font(.system(size: 11, weight: .bold))
                         .foregroundColor(.secondary.opacity(0.6))
                 }
-                
+
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(items.prefix(4), id: \.self) { text in
                         HStack(spacing: 8) {
@@ -1034,16 +1116,16 @@ struct OverviewCategoryCard<Destination: View>: View {
                         }
                     }
                     if items.count > 4 {
-                        Text("+ 还有 \(items.count - 4) 项，点击进入查看详情 ›")
+                        Text(langManager.tr("+ 还有 \(items.count - 4) 项，点击进入查看详情 ›", "+ 還有 \(items.count - 4) 項，點擊進入查看詳情 ›", "+ \(items.count - 4) more, tap to view ›", "あと \(items.count - 4) 件、タップして詳細 ›", "+ \(items.count - 4)개 더 보기 ›", "+ \(items.count - 4) más, toca para ver ›", "+ \(items.count - 4) de plus, appuyer ›", "+ \(items.count - 4) weitere, tippen ›"))
                             .font(.system(size: 11, weight: .semibold, design: .rounded))
                             .foregroundColor(color)
                             .padding(.leading, 13)
                     }
                 }
-                
+
                 HStack {
                     Spacer()
-                    Text("点击查看全部事项 ›")
+                    Text(langManager.tr("点击查看全部事项 ›", "點擊查看全部事項 ›", "Tap to view all ›", "タップしてすべて表示 ›", "눌러서 전체 보기 ›", "Toca para ver todo ›", "Appuyer pour tout voir ›", "Tippen für alle ›"))
                         .font(.system(size: 11, weight: .semibold, design: .rounded))
                         .foregroundColor(color.opacity(0.85))
                 }

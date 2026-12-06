@@ -20,11 +20,20 @@ import com.example.brainsticky.model.AppLanguage
 class TodoAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val dataStore = DataStore.getInstance(context)
-        val isChinese = dataStore.language == AppLanguage.CHINESE
+        val lang = dataStore.language
         val hapticsEnabled = dataStore.enableHaptics
 
         val todoId = intent.getStringExtra("todo_id") ?: ""
-        val fallbackTitle = if (isChinese) "有待办事项需要处理" else "You have a pending todo item"
+        val fallbackTitle = lang.pick(
+            "有待办事项需要处理",
+            "有待辦事項需要處理",
+            "You have a pending todo item",
+            "未完了のタスクがあります",
+            "완료하지 않은 할 일이 있습니다",
+            "Tienes una tarea pendiente",
+            "Vous avez une tâche en attente",
+            "Du hast eine offene Aufgabe"
+        )
         val todoTitle = intent.getStringExtra("todo_title") ?: fallbackTitle
 
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -42,10 +51,19 @@ class TodoAlarmReceiver : BroadcastReceiver() {
 
             val channel = NotificationChannel(
                 channelId,
-                if (isChinese) "待办提醒与闹钟" else "Todo Reminders",
+                lang.pick("待办提醒与闹钟", "待辦提醒與鬧鐘", "Todo Reminders", "タスクリマインダー", "할 일 알림", "Recordatorios de tareas", "Rappels de tâches", "Aufgabenerinnerungen"),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = if (isChinese) "脑雾收集站 待办事项定时震动提醒" else "Brain Sticky scheduled todo alerts"
+                description = lang.pick(
+                    "脑雾收集站 待办事项定时震动提醒",
+                    "腦霧收集站 待辦事項定時震動提醒",
+                    "Brain Sticky scheduled todo alerts",
+                    "Brain Sticky タスク通知アラート",
+                    "Brain Sticky 예약된 할 일 알림",
+                    "Alertas programadas de tareas de Brain Sticky",
+                    "Alertes de tâches programmées Brain Sticky",
+                    "Geplante Brain-Sticky-Erinnerungen"
+                )
                 enableVibration(hapticsEnabled)
                 if (hapticsEnabled) {
                     vibrationPattern = longArrayOf(0, 500, 200, 500, 200, 800)
@@ -71,7 +89,7 @@ class TodoAlarmReceiver : BroadcastReceiver() {
         // Notification Builder
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle(if (isChinese) "⚡ 待办提醒" else "⚡ Todo Reminder")
+            .setContentTitle(lang.pick("⚡ 待办提醒", "⚡ 待辦提醒", "⚡ Todo Reminder", "⚡ リマインダー", "⚡ 할 일 알림", "⚡ Recordatorio", "⚡ Rappel", "⚡ Erinnerung"))
             .setContentText(todoTitle)
             .setStyle(NotificationCompat.BigTextStyle().bigText(todoTitle))
             .setPriority(NotificationCompat.PRIORITY_HIGH)

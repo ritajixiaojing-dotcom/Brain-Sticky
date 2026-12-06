@@ -1,5 +1,9 @@
 package com.example.brainsticky
 
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.SharedPreferences
+import com.example.brainsticky.data.DataStore
 import com.example.brainsticky.model.*
 import com.example.brainsticky.ui.wishlist.CurrencyTotal
 import org.junit.Assert.*
@@ -355,5 +359,244 @@ class BrainStickyCoreTestSuite {
         val pastedBlock = "  取快递 \n\n  买牛奶  \n 交水电费 "
         val parsedLines = pastedBlock.lines().map { it.trim() }.filter { it.isNotEmpty() }
         assertEquals(listOf("取快递", "买牛奶", "交水电费"), parsedLines)
+    }
+
+    // MARK: - In-Memory Test Harness for Real DataStore
+
+    private class InMemorySharedPreferences : SharedPreferences {
+        private val data = mutableMapOf<String, Any?>()
+
+        override fun getAll(): MutableMap<String, *> = data.toMutableMap()
+        override fun getString(key: String?, defValue: String?): String? = data[key] as? String ?: defValue
+        override fun getStringSet(key: String?, defValues: MutableSet<String>?): MutableSet<String>? =
+            @Suppress("UNCHECKED_CAST") (data[key] as? MutableSet<String>) ?: defValues
+        override fun getInt(key: String?, defValue: Int): Int = data[key] as? Int ?: defValue
+        override fun getLong(key: String?, defValue: Long): Long = data[key] as? Long ?: defValue
+        override fun getFloat(key: String?, defValue: Float): Float = data[key] as? Float ?: defValue
+        override fun getBoolean(key: String?, defValue: Boolean): Boolean = data[key] as? Boolean ?: defValue
+        override fun contains(key: String?): Boolean = data.containsKey(key)
+        override fun edit(): SharedPreferences.Editor = Editor(data)
+        override fun registerOnSharedPreferenceChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener?) {}
+        override fun unregisterOnSharedPreferenceChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener?) {}
+
+        private class Editor(private val map: MutableMap<String, Any?>) : SharedPreferences.Editor {
+            private val pending = mutableMapOf<String, Any?>()
+            private var clearAll = false
+
+            override fun putString(key: String?, value: String?) = apply { if (key != null) pending[key] = value }
+            override fun putStringSet(key: String?, values: MutableSet<String>?) = apply { if (key != null) pending[key] = values?.toMutableSet() }
+            override fun putInt(key: String?, value: Int) = apply { if (key != null) pending[key] = value }
+            override fun putLong(key: String?, value: Long) = apply { if (key != null) pending[key] = value }
+            override fun putFloat(key: String?, value: Float) = apply { if (key != null) pending[key] = value }
+            override fun putBoolean(key: String?, value: Boolean) = apply { if (key != null) pending[key] = value }
+            override fun remove(key: String?) = apply { if (key != null) pending[key] = null }
+            override fun clear() = apply { clearAll = true; pending.clear() }
+            override fun commit(): Boolean { apply(); return true }
+            override fun apply() {
+                if (clearAll) map.clear()
+                pending.forEach { (k, v) -> if (v == null) map.remove(k) else map[k] = v }
+                pending.clear()
+                clearAll = false
+            }
+        }
+    }
+
+    private fun createIsolatedStore(sharedPrefs: SharedPreferences = InMemorySharedPreferences()): DataStore {
+        val ctx = object : ContextWrapper(null) {
+            override fun getSharedPreferences(name: String?, mode: Int): SharedPreferences = sharedPrefs
+            override fun getApplicationContext(): Context = this
+            override fun getSystemService(name: String): Any? = null
+        }
+        return DataStore.createForTest(ctx)
+    }
+
+    @Test
+    fun testCheckedInHabitLeavesCloudsAndStaysExcludedWithin24hAcrossMidnight() {
+        val prefs = InMemorySharedPreferences()
+        val store = createIsolatedStore(prefs)
+        store.clearAllData()
+
+        store.addHabitEntry("habit_module", CustomEntryItem(id = "h_run", icon = "🏃", title = "Morning Run"))
+        store.addHabitEntry("habit_module", CustomEntryItem(id = "h_water", icon = "💧", title = "Drink Water"))
+
+        val t0 = System.currentTimeMillis() - 10 * 3600_000L // 10 hours ago relative to current clock
+        assertEquals(2, store.activePendingHabits(t0).size)
+        assertEquals(2, store.totalCloudsCount(t0))
+
+        // Check in "Morning Run": must immediately disappear from Clouds
+        assertTrue(store.incrementHabitEntry("habit_module", "h_run", nowMillis = t0))
+        assertEquals(1, store.activePendingHabits(t0).size)
+        assertEquals("h_water", store.activePendingHabits(t0).first().id)
+        assertEquals(1, store.totalCloudsCount(t0))
+
+        // Duplicate check-in within 24h must be blocked and not alter Cloud count
+        assertFalse(store.incrementHabitEntry("habit_module", "h_run", nowMillis = t0 + 30 * 60_000L))
+        assertEquals(1, store.totalCloudsCount(t0 + 30 * 60_000L))
+
+        // Simulate 10 hours later (current clock, < 24h) + fresh DataStore reload
+        val tenHoursLater = t0 + 10 * 3600_000L
+        store.refreshHabitCycleStates(tenHoursLater)
+        val reloaded = createIsolatedStore(prefs)
+        reloaded.refreshHabitCycleStates(tenHoursLater)
+
+        val runAfterMidnight = reloaded.customModules.first().entries.first { it.id == "h_run" }
+        assertTrue("Habit checked in 10h ago must stay checked-in", runAfterMidnight.isCheckedInActive(tenHoursLater))
+        assertEquals("Checked-in habit must STILL stay out of Clouds across midnight", 1, reloaded.activePendingHabits(tenHoursLater).size)
+        assertEquals(1, reloaded.totalCloudsCount(tenHoursLater))
+
+        // Simulate >24h expiry (25 hours later): cycle resets and habit returns to Clouds
+        val twentyFiveHoursLater = t0 + 25 * 3600_000L
+        reloaded.refreshHabitCycleStates(twentyFiveHoursLater)
+        val runAfterExpiry = reloaded.customModules.first().entries.first { it.id == "h_run" }
+        assertFalse(runAfterExpiry.isCheckedInActive(twentyFiveHoursLater))
+        assertFalse(runAfterExpiry.isCompleted)
+        assertEquals(0, runAfterExpiry.count)
+        assertEquals(2, reloaded.activePendingHabits(twentyFiveHoursLater).size)
+        assertEquals(2, reloaded.totalCloudsCount(twentyFiveHoursLater))
+    }
+
+    @Test
+    fun testResetAllHabitCountsRestoresHabitsToCloudsAndClearsTimestamp() {
+        val store = createIsolatedStore()
+        store.clearAllData()
+        store.addHabitEntry("habit_module", CustomEntryItem(id = "h_read", icon = "📖", title = "Read"))
+
+        val now = System.currentTimeMillis()
+        assertTrue(store.incrementHabitEntry("habit_module", "h_read", nowMillis = now))
+        assertEquals(0, store.totalCloudsCount(now))
+
+        store.resetAllHabitCounts("habit_module")
+        val resetEntry = store.customModules.first().entries.first()
+        assertEquals(0, resetEntry.count)
+        assertFalse(resetEntry.isCompleted)
+        assertEquals(0L, resetEntry.lastCheckedInTimestamp)
+        assertEquals("", resetEntry.lastCompletedDate)
+        assertEquals(1, store.totalCloudsCount(now))
+    }
+
+    @Test
+    fun testCloudsExcludesCompletedTodosBoughtGroceriesPassedWishlistNotesAndVault() {
+        val store = createIsolatedStore()
+        store.clearAllData()
+
+        store.addTodo(TodoItem(id = "t_open", title = "Open Todo"))
+        store.addTodo(TodoItem(id = "t_done", title = "Done Todo", isCompleted = true))
+        store.addGroceryItem(GroceryItem(id = "g_open", name = "Milk", isBought = false))
+        store.addGroceryItem(GroceryItem(id = "g_done", name = "Bread", isBought = true))
+        store.addWishlistItem(WishlistItem(id = "w_active", title = "Headphones", isPurchased = false, isAbandoned = false))
+        store.addWishlistItem(WishlistItem(id = "w_bought", title = "Mouse", isPurchased = true, isAbandoned = false))
+        store.addWishlistItem(WishlistItem(id = "w_passed", title = "Watch", isPurchased = false, isAbandoned = true))
+        store.addStickyNote(StickyNoteItem(content = "Idea note"))
+        store.addVaultItem(VaultItem(title = "Wi-Fi", secretValue = "secret"))
+
+        assertEquals(3, store.totalCloudsCount())
+
+        store.toggleTodo("t_open")
+        store.toggleGrocery("g_open")
+        store.abandonWishlistItem("w_active")
+        assertEquals(0, store.totalCloudsCount())
+    }
+
+    @Test
+    fun testAllEightLanguagesCyclePersistenceAndLocalization() {
+        val prefs = InMemorySharedPreferences()
+        val store = createIsolatedStore(prefs)
+        assertEquals(AppLanguage.CHINESE, store.language)
+        assertEquals(8, AppLanguage.entries.size)
+
+        val expectedOrder = listOf(
+            AppLanguage.TRADITIONAL_CHINESE to "繁中",
+            AppLanguage.ENGLISH to "EN",
+            AppLanguage.JAPANESE to "日本語",
+            AppLanguage.KOREAN to "한국어",
+            AppLanguage.SPANISH to "ES",
+            AppLanguage.FRENCH to "FR",
+            AppLanguage.GERMAN to "DE",
+            AppLanguage.CHINESE to "简中"
+        )
+        for ((expectedLang, expectedShort) in expectedOrder) {
+            store.toggleLanguage()
+            assertEquals(expectedLang, store.language)
+            assertEquals(expectedShort, store.language.shortCode)
+            val reloaded = createIsolatedStore(prefs)
+            assertEquals(expectedLang, reloaded.language)
+        }
+
+        // Verify all 8 languages provide non-blank translations across every model enum & preset & countdown
+        val sampleHabit = CustomEntryItem(title = "Test", isCompleted = true, count = 1, lastCheckedInTimestamp = System.currentTimeMillis() - 3600_000L)
+        for (lang in AppLanguage.entries) {
+            assertTrue(AppLanguage.fromCode(lang.code) == lang)
+            assertTrue(lang.displayName.isNotBlank())
+            assertTrue(lang.cancelLabel.isNotBlank())
+            assertTrue(lang.saveLabel.isNotBlank())
+            assertTrue(lang.deleteLabel.isNotBlank())
+            assertTrue(sampleHabit.nextCheckInCountdown(lang).isNotBlank())
+
+            BentoCategory.entries.forEach { cat ->
+                assertTrue(cat.getTitle(lang).isNotBlank())
+            }
+            OmniType.entries.forEach { type ->
+                assertTrue(type.getTitle(lang).isNotBlank())
+            }
+            TodoPriority.entries.forEach { p ->
+                assertTrue(p.getLabel(lang).isNotBlank())
+            }
+            VaultCategory.entries.forEach { v ->
+                assertTrue(v.getLabel(lang).isNotBlank())
+            }
+            GroceryAisle.entries.forEach { a ->
+                assertTrue(a.getLabel(lang).isNotBlank())
+            }
+            WishlistCurrency.entries.forEach { c ->
+                assertTrue(c.getName(lang).isNotBlank())
+            }
+            BuiltinHabitPreset.ALL.forEach { preset ->
+                assertTrue(preset.getTitle(lang).isNotBlank())
+                if (preset.titleZh != "自定义") {
+                    assertTrue(preset.getDetail(lang).isNotBlank())
+                }
+            }
+        }
+
+        // Verify sample seeding works across all 8 languages and creates localized Habit module
+        val seeder = createIsolatedStore()
+        for (lang in AppLanguage.entries) {
+            seeder.seedSampleData(lang)
+            assertEquals(BentoCategory.HABIT.getTitle(lang), seeder.customModules.first().title)
+            assertEquals(3, seeder.todos.size)
+            assertEquals(3, seeder.customModules.first().entries.size)
+            assertEquals(1, seeder.activePendingHabits().size)
+        }
+    }
+
+    @Test
+    fun testWishlistDecimalAndCommaPriceParsing() {
+        assertEquals(199.5, WishlistCurrency.parsePriceInput("199.50"), 0.001)
+        assertEquals(199.5, WishlistCurrency.parsePriceInput("199,50"), 0.001)
+        assertEquals(-200.0, WishlistCurrency.parsePriceInput("-200"), 0.001)
+        assertEquals(0.0, WishlistCurrency.parsePriceInput("invalid"), 0.001)
+        assertEquals("100", WishlistCurrency.formatEditablePrice(100.0))
+        assertEquals("12.5", WishlistCurrency.formatEditablePrice(12.5))
+        assertEquals("$12.5", WishlistCurrency.USD.format(12.5))
+    }
+
+    @Test
+    fun testHabitStreakProgressionAndGapReset() {
+        val store = createIsolatedStore()
+        store.clearAllData()
+        store.addHabitEntry("habit_module", CustomEntryItem(id = "h_med", icon = "🧘", title = "Meditate"))
+
+        val day1 = 1_765_000_000_000L
+        val day2 = day1 + 25 * 3600_000L
+        val day5 = day2 + 72 * 3600_000L
+
+        assertTrue(store.incrementHabitEntry("habit_module", "h_med", nowMillis = day1))
+        assertEquals(1, store.customModules.first().entries.first().streakDays)
+
+        assertTrue(store.incrementHabitEntry("habit_module", "h_med", nowMillis = day2))
+        assertEquals(2, store.customModules.first().entries.first().streakDays)
+
+        assertTrue(store.incrementHabitEntry("habit_module", "h_med", nowMillis = day5))
+        assertEquals(1, store.customModules.first().entries.first().streakDays)
     }
 }

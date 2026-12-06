@@ -1,0 +1,5 @@
+/* Deutsch App Store & Anzeigename auf dem Home-Bildschirm */
+"CFBundleDisplayName" = "Brain Sticky";
+"CFBundleName" = "Brain Sticky";
+"NSFaceIDUsageDescription" = "Verwende Face ID / Touch ID, um deinen Passwort-Tresor sicher zu entsperren 🔐";
+"NSUserNotificationsUsageDescription" = "Aktiviere Mitteilungen für Aufgaben-Erinnerungen und ablaufende Bedenkzeiten 🫧";

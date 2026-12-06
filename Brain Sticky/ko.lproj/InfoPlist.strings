@@ -1,0 +1,5 @@
+/* 한국어 App Store 및 홈 화면 표시 이름 */
+"CFBundleDisplayName" = "Brain Sticky";
+"CFBundleName" = "Brain Sticky";
+"NSFaceIDUsageDescription" = "Face ID / Touch ID를 사용하여 비밀번호 보관함을 안전하게 잠금 해제합니다 🔐";
+"NSUserNotificationsUsageDescription" = "할 일 알림과 위시리스트 냉각 기간 만료 알림을 받으려면 알림을 허용하세요 🫧";

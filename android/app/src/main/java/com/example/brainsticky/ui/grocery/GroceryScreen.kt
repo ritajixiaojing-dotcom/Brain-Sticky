@@ -60,10 +60,6 @@ fun GroceryScreen(
     val boughtCount = dataStore.groceryItems.count { it.isBought }
     val progress = if (totalCount > 0) boughtCount.toFloat() / totalCount.toFloat() else 0f
 
-    val groupedItems = remember(dataStore.groceryItems) {
-        dataStore.groceryItems.groupBy { it.aisle }
-    }
-
     val commitAddGrocery = {
         if (newItemName.isNotBlank()) {
             dataStore.addGroceryItem(
@@ -81,7 +77,7 @@ fun GroceryScreen(
             TopAppBar(
                 title = {
                     Text(
-                        if (lang == AppLanguage.CHINESE) "买菜与补货" else "Market & Grocery",
+                        lang.pick("买菜与补货", "買菜與補貨", "Market & Grocery", "買い物リスト", "장보기 목록", "Mercado y compras", "Courses & marché", "Einkaufsliste"),
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -96,7 +92,7 @@ fun GroceryScreen(
                         enabled = boughtCount > 0
                     ) {
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "清空已买" else "Clear Bought",
+                            text = lang.pick("清空已买", "清空已買", "Clear Bought", "購入済みを消去", "완료 항목 비우기", "Limpiar comprados", "Effacer achetés", "Gekaufte leeren"),
                             color = if (boughtCount > 0) BentoColors.GroceryMint else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
@@ -137,7 +133,7 @@ fun GroceryScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = if (lang == AppLanguage.CHINESE) "采购进度" else "Shopping Progress",
+                                text = lang.pick("采购进度", "採購進度", "Shopping Progress", "お買い物進捗", "장보기 진행률", "Progreso de compra", "Progression", "Fortschritt"),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
@@ -159,7 +155,7 @@ fun GroceryScreen(
                                 .padding(horizontal = 10.dp, vertical = 5.dp)
                         ) {
                             Text(
-                                text = if (lang == AppLanguage.CHINESE) "⭐ 常购库" else "⭐ Frequent",
+                                text = lang.pick("⭐ 常购库", "⭐ 常購庫", "⭐ Frequent", "⭐ 定番リスト", "⭐ 자주 사는 품목", "⭐ Frecuentes", "⭐ Favoris", "⭐ Favoriten"),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = BentoColors.GroceryMint
@@ -262,7 +258,7 @@ fun GroceryScreen(
                     },
                     placeholder = {
                         Text(
-                            if (lang == AppLanguage.CHINESE) "想买点什么呢 🍓..." else "What to buy 🍓...",
+                            lang.pick("想买点什么呢 🍓...", "想買點什麼呢 🍓...", "What to buy 🍓...", "何を買いますか 🍓...", "무엇을 살까요 🍓...", "¿Qué deseas comprar? 🍓...", "Qu'acheter 🍓...", "Was möchtest du kaufen? 🍓..."),
                             fontSize = 13.sp
                         )
                     },
@@ -313,7 +309,7 @@ fun GroceryScreen(
                     ) {
                         Text(text = "🥦", fontSize = 40.sp)
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "无买菜项" else "No Grocery Items",
+                            text = lang.pick("无买菜项", "無買菜項", "No Grocery Items", "買い物リストは空です", "장볼 품목이 없습니다", "Sin compras pendientes", "Aucun article", "Keine Einträge"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
@@ -330,7 +326,7 @@ fun GroceryScreen(
                         }
                         com.example.brainsticky.ui.components.SwipeToDeleteContainer(
                             onDelete = { groceryToDelete = item },
-                            deleteLabel = if (lang == AppLanguage.CHINESE) "删除" else "Delete"
+                            deleteLabel = lang.deleteLabel
                         ) {
                             GroceryItemRow(
                                 item = item,
@@ -352,16 +348,22 @@ fun GroceryScreen(
             onDismissRequest = { isShowingClearBoughtDialog = false },
             title = {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "清空已买物品？" else "Clear Bought Items?",
+                    text = lang.pick("清空已买物品？", "清空已買物品？", "Clear Bought Items?", "購入済みを削除しますか？", "구매한 항목을 비울까요?", "¿Limpiar artículos comprados?", "Effacer les articles achetés ?", "Gekaufte Artikel löschen?"),
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE)
-                        "确定要清空已标记为已买的 $boughtCount 项物品吗？"
-                    else
-                        "Are you sure you want to clear all $boughtCount bought items?"
+                    text = lang.pick(
+                        "确定要清空已标记为已买的 $boughtCount 项物品吗？",
+                        "確定要清空已標記為已買的 $boughtCount 項物品嗎？",
+                        "Are you sure you want to clear all $boughtCount bought items?",
+                        "購入済みの $boughtCount 件を削除しますか？",
+                        "구매 완료된 ${boughtCount}개 항목을 삭제할까요?",
+                        "¿Seguro que quieres borrar los $boughtCount artículos comprados?",
+                        "Effacer les $boughtCount articles marqués comme achetés ?",
+                        "Alle $boughtCount gekauften Artikel entfernen?"
+                    )
                 )
             },
             confirmButton = {
@@ -372,12 +374,12 @@ fun GroceryScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text(if (lang == AppLanguage.CHINESE) "清空" else "Clear")
+                    Text(lang.clearLabel)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { isShowingClearBoughtDialog = false }) {
-                    Text(if (lang == AppLanguage.CHINESE) "取消" else "Cancel")
+                    Text(lang.cancelLabel)
                 }
             }
         )
@@ -389,13 +391,22 @@ fun GroceryScreen(
             onDismissRequest = { groceryToDelete = null },
             title = {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "确认删除此物品？" else "Delete Grocery Item?",
+                    text = lang.pick("确认删除此物品？", "確認刪除此物品？", "Delete Grocery Item?", "この品目を削除しますか？", "이 품목을 삭제할까요?", "¿Eliminar artículo?", "Supprimer l'article ?", "Artikel löschen?"),
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "确定要从买菜清单中删除「${item.name}」吗？" else "Are you sure you want to delete \"${item.name}\" from list?"
+                    text = lang.pick(
+                        "确定要从买菜清单中删除「${item.name}」吗？",
+                        "確定要從買菜清單中刪除「${item.name}」嗎？",
+                        "Are you sure you want to delete \"${item.name}\" from list?",
+                        "「${item.name}」をリストから削除しますか？",
+                        "\"${item.name}\" 항목을 목록에서 삭제할까요?",
+                        "¿Seguro que quieres eliminar \"${item.name}\" de la lista?",
+                        "Supprimer « ${item.name} » de la liste ?",
+                        "\"${item.name}\" von der Liste entfernen?"
+                    )
                 )
             },
             confirmButton = {
@@ -406,12 +417,12 @@ fun GroceryScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text(if (lang == AppLanguage.CHINESE) "删除" else "Delete")
+                    Text(lang.deleteLabel)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { groceryToDelete = null }) {
-                    Text(if (lang == AppLanguage.CHINESE) "取消" else "Cancel")
+                    Text(lang.cancelLabel)
                 }
             }
         )
@@ -446,7 +457,16 @@ fun GroceryScreen(
             onItemAdded = { addedName ->
                 Toast.makeText(
                     context,
-                    if (lang == AppLanguage.CHINESE) "已将「$addedName」加入买菜清单" else "Added \"$addedName\" to list",
+                    lang.pick(
+                        "已将「$addedName」加入买菜清单",
+                        "已將「$addedName」加入買菜清單",
+                        "Added \"$addedName\" to list",
+                        "「$addedName」をリストに追加しました",
+                        "\"$addedName\" 항목을 추가했습니다",
+                        "\"$addedName\" añadido a la lista",
+                        "« $addedName » ajouté à la liste",
+                        "\"$addedName\" zur Liste hinzugefügt"
+                    ),
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -578,7 +598,7 @@ fun EditGroceryDialog(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "修改物品" else "Edit Item",
+                    text = lang.pick("修改物品", "修改物品", "Edit Item", "品目を編集", "품목 수정", "Editar artículo", "Modifier l'article", "Artikel bearbeiten"),
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp
                 )
@@ -586,7 +606,7 @@ fun EditGroceryDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.replace("\n", "") },
-                    label = { Text(if (lang == AppLanguage.CHINESE) "物品名称" else "Item Name") },
+                    label = { Text(lang.pick("物品名称", "物品名稱", "Item Name", "品名", "품목 이름", "Nombre del artículo", "Nom de l'article", "Artikelname")) },
                     singleLine = false,
                     minLines = 1,
                     maxLines = 4,
@@ -606,7 +626,7 @@ fun EditGroceryDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (lang == AppLanguage.CHINESE) "物品品类" else "Category",
+                        text = lang.pick("物品品类", "物品品類", "Category", "カテゴリ", "카테고리", "Categoría", "Catégorie", "Kategorie"),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface
@@ -684,7 +704,7 @@ fun EditGroceryDialog(
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "设为常购物品（存入常购库）" else "Save to Frequent Items",
+                            text = lang.pick("设为常购物品（存入常购库）", "設為常購物品（存入常購庫）", "Save to Frequent Items", "定番リストに保存", "자주 사는 품목에 저장", "Guardar en frecuentes", "Enregistrer dans les favoris", "Zu Favoriten hinzufügen"),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -708,12 +728,12 @@ fun EditGroceryDialog(
                         onClick = onDeleteRequest,
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Text(if (lang == AppLanguage.CHINESE) "删除此项目" else "Delete")
+                        Text(lang.pick("删除此项目", "刪除此項目", "Delete", "削除", "삭제", "Eliminar", "Supprimer", "Löschen"))
                     }
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = onDismiss) {
-                            Text(if (lang == AppLanguage.CHINESE) "取消" else "Cancel")
+                            Text(lang.cancelLabel)
                         }
                         Spacer(modifier = Modifier.width(6.dp))
                         Button(
@@ -732,7 +752,7 @@ fun EditGroceryDialog(
                             enabled = name.isNotBlank(),
                             colors = ButtonDefaults.buttonColors(containerColor = BentoColors.GroceryMint)
                         ) {
-                            Text(if (lang == AppLanguage.CHINESE) "保存" else "Save", color = Color.White)
+                            Text(lang.saveLabel, color = Color.White)
                         }
                     }
                 }
@@ -786,7 +806,16 @@ fun FrequentGroceryDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (lang == AppLanguage.CHINESE) "我的常购库 (${dataStore.frequentGroceryList.size})" else "Frequent Items (${dataStore.frequentGroceryList.size})",
+                        text = lang.pick(
+                            "我的常购库 (${dataStore.frequentGroceryList.size})",
+                            "我的常購庫 (${dataStore.frequentGroceryList.size})",
+                            "Frequent Items (${dataStore.frequentGroceryList.size})",
+                            "定番リスト (${dataStore.frequentGroceryList.size})",
+                            "자주 사는 품목 (${dataStore.frequentGroceryList.size})",
+                            "Frecuentes (${dataStore.frequentGroceryList.size})",
+                            "Favoris (${dataStore.frequentGroceryList.size})",
+                            "Favoriten (${dataStore.frequentGroceryList.size})"
+                        ),
                         fontWeight = FontWeight.Bold,
                         fontSize = 17.sp
                     )
@@ -797,7 +826,7 @@ fun FrequentGroceryDialog(
                                 onClick = { dataStore.clearAllFrequentGrocery() },
                                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                             ) {
-                                Text(if (lang == AppLanguage.CHINESE) "清空" else "Clear", fontSize = 13.sp)
+                                Text(lang.pick("清空", "清空", "Clear", "クリア", "비우기", "Vaciar", "Vider", "Leeren"), fontSize = 13.sp)
                             }
                         }
                         IconButton(onClick = onDismiss, modifier = Modifier.size(30.dp)) {
@@ -851,7 +880,7 @@ fun FrequentGroceryDialog(
                         },
                         placeholder = {
                             Text(
-                                if (lang == AppLanguage.CHINESE) "新增常购物品..." else "Add frequent item...",
+                                lang.pick("新增常购物品...", "新增常購物品...", "Add frequent item...", "定番品目を追加...", "자주 사는 품목 추가...", "Añadir artículo frecuente...", "Ajouter aux favoris...", "Favorit hinzufügen..."),
                                 fontSize = 13.sp
                             )
                         },
@@ -892,7 +921,16 @@ fun FrequentGroceryDialog(
                     ) {
                         Text("🛒", fontSize = 32.sp)
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "常购库暂无内容\n添加常见食材，下次买菜一键加入 ✨" else "No frequent items yet\nSave recurring groceries for one-tap restock ✨",
+                            text = lang.pick(
+                                "常购库暂无内容\n添加常见食材，下次买菜一键加入 ✨",
+                                "常購庫暫無內容\n新增常見食材，下次買菜一鍵加入 ✨",
+                                "No frequent items yet\nSave recurring groceries for one-tap restock ✨",
+                                "定番品目はまだありません\nよく買う食材を登録してワンタップで追加 ✨",
+                                "등록된 품목이 없습니다\n자주 사는 식재료를 저장해 한 번에 추가하세요 ✨",
+                                "Sin artículos frecuentes\nGuarda tus básicos para añadirlos con un toque ✨",
+                                "Aucun favori\nEnregistrez vos essentiels pour les ajouter en un geste ✨",
+                                "Noch keine Favoriten\nSpeichere häufige Einkäufe für 1-Tipp-Nachschub ✨"
+                            ),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
                             textAlign = TextAlign.Center
@@ -947,7 +985,7 @@ fun FrequentGroceryDialog(
                                         .padding(horizontal = 10.dp, vertical = 6.dp)
                                 ) {
                                     Text(
-                                        text = if (lang == AppLanguage.CHINESE) "+ 加入" else "+ Add",
+                                        text = lang.pick("+ 加入", "+ 加入", "+ Add", "+ 追加", "+ 추가", "+ Añadir", "+ Ajouter", "+ Neu"),
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = BentoColors.GroceryMint

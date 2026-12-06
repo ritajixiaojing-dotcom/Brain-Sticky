@@ -32,7 +32,7 @@ public struct StickyNotesWallView: View {
                     Image(systemName: "square.and.pencil")
                         .font(.system(size: 16, weight: .bold))
                         .foregroundColor(BentoColors.noteAmber)
-                    Text(langManager.currentLanguage == .chinese ? "✨ 记下此刻日常想法与灵感..." : "✨ Capture thoughts & daily moments...")
+                    Text(langManager.tr("✨ 记下此刻日常想法与灵感...", "✨ 記下此刻日常想法與靈感...", "✨ Capture thoughts & daily moments...", "✨ 今の思いやアイデアを記録...", "✨ 지금 떠오른 생각과 일상을 기록...", "✨ Anota tus ideas y momentos...", "✨ Notez vos idées et moments...", "✨ Gedanken & Einfälle festhalten..."))
                         .font(.system(size: 14, weight: .semibold, design: .rounded))
                         .foregroundColor(.primary.opacity(0.85))
                     Spacer()
@@ -60,7 +60,7 @@ public struct StickyNotesWallView: View {
                                 .font(.system(size: 36))
                                 .foregroundColor(BentoColors.noteAmber)
                                 .padding(.top, 50)
-                            Text(langManager.currentLanguage == .chinese ? "暂无日常记录 ✨\n点击上方输入框开始记录" : "No Drops Yet ✨\nTap above to capture thoughts")
+                            Text(langManager.tr("暂无日常记录 ✨\n点击上方输入框开始记录", "暫無日常記錄 ✨\n點擊上方輸入框開始記錄", "No Drops Yet ✨\nTap above to capture thoughts", "日常メモはまだありません ✨\n上の入力欄をタップして記録", "아직 일상 기록이 없어요 ✨\n위 입력란을 눌러 기록해 보세요", "Sin notas todavía ✨\nToca arriba para escribir", "Aucune note pour l'instant ✨\nAppuyez ci-dessus pour écrire", "Noch keine Notizen ✨\nTippe oben zum Schreiben"))
                                 .font(.system(size: 14, weight: .medium, design: .rounded))
                                 .foregroundColor(.secondary)
                                 .multilineTextAlignment(.center)
@@ -83,7 +83,7 @@ public struct StickyNotesWallView: View {
                                         noteToDelete = note
                                         isShowingDeleteAlert = true
                                     } label: {
-                                        Label(langManager.currentLanguage == .chinese ? "删除" : "Delete", systemImage: "trash")
+                                        Label(langManager.tr("删除", "刪除", "Delete", "削除", "삭제", "Eliminar", "Supprimer", "Löschen"), systemImage: "trash")
                                     }
                                 }
                                 .swipeActions(edge: .leading) {
@@ -93,7 +93,7 @@ public struct StickyNotesWallView: View {
                                         store.updateStickyNote(updated)
                                     } label: {
                                         Label(
-                                            note.isPinned ? (langManager.currentLanguage == .chinese ? "取消置顶" : "Unpin") : (langManager.currentLanguage == .chinese ? "置顶" : "Pin"),
+                                            note.isPinned ? langManager.tr("取消置顶", "取消置頂", "Unpin", "ピン解除", "고정 해제", "Desfijar", "Détacher", "Lösen") : langManager.tr("置顶", "置頂", "Pin", "ピン留め", "상단 고정", "Fijar", "Épingler", "Anheften"),
                                             systemImage: note.isPinned ? "pin.slash" : "pin.fill"
                                         )
                                     }
@@ -103,13 +103,13 @@ public struct StickyNotesWallView: View {
                                     Button(action: {
                                         ShareManager.shareText("【脑雾收集站 · 日常便签】\n\(note.moodEmoji) \(note.content)\n— 记录于 脑雾收集站 (Brain Sticky)", title: "\(note.moodEmoji) 日常便签")
                                     }) {
-                                        Label(langManager.currentLanguage == .chinese ? "分享" : "Share", systemImage: "square.and.arrow.up")
+                                        Label(langManager.tr("分享", "分享", "Share", "共有", "공유", "Compartir", "Partager", "Teilen"), systemImage: "square.and.arrow.up")
                                     }
                                     
                                     Button(action: {
                                         ShareManager.copyToClipboard("【脑雾收集站 · 日常便签】\n\(note.moodEmoji) \(note.content)\n— 记录于 脑雾收集站 (Brain Sticky)")
                                     }) {
-                                        Label(langManager.currentLanguage == .chinese ? "复制内容" : "Copy Content", systemImage: "doc.on.doc")
+                                        Label(langManager.tr("复制内容", "複製內容", "Copy Content", "内容をコピー", "내용 복사", "Copiar contenido", "Copier le contenu", "Inhalt kopieren"), systemImage: "doc.on.doc")
                                     }
                                     
                                     Button(action: {
@@ -118,7 +118,7 @@ public struct StickyNotesWallView: View {
                                         store.updateStickyNote(updated)
                                     }) {
                                         Label(
-                                            note.isPinned ? (langManager.currentLanguage == .chinese ? "取消置顶" : "Unpin") : (langManager.currentLanguage == .chinese ? "置顶" : "Pin"),
+                                            note.isPinned ? langManager.tr("取消置顶", "取消置頂", "Unpin", "ピン解除", "고정 해제", "Desfijar", "Détacher", "Lösen") : langManager.tr("置顶", "置頂", "Pin", "ピン留め", "상단 고정", "Fijar", "Épingler", "Anheften"),
                                             systemImage: note.isPinned ? "pin.slash" : "pin.fill"
                                         )
                                     }
@@ -127,7 +127,7 @@ public struct StickyNotesWallView: View {
                                         noteToDelete = note
                                         isShowingDeleteAlert = true
                                     }) {
-                                        Label(langManager.currentLanguage == .chinese ? "删除" : "Delete", systemImage: "trash")
+                                        Label(langManager.tr("删除", "刪除", "Delete", "削除", "삭제", "Eliminar", "Supprimer", "Löschen"), systemImage: "trash")
                                     }
                                 }
                         }
@@ -142,11 +142,11 @@ public struct StickyNotesWallView: View {
         .navigationTitle(langManager.localized(.dropsTitle))
         .navigationBarTitleDisplayMode(.inline)
         .alert(
-            langManager.currentLanguage == .chinese ? "确认删除便签？" : "Delete Note?",
+            langManager.tr("确认删除便签？", "確認刪除便籤？", "Delete Note?", "このメモを削除しますか？", "메모를 삭제할까요?", "¿Eliminar nota?", "Supprimer la note ?", "Notiz löschen?"),
             isPresented: $isShowingDeleteAlert,
             presenting: noteToDelete
         ) { note in
-            Button(langManager.currentLanguage == .chinese ? "删除" : "Delete", role: .destructive) {
+            Button(langManager.tr("删除", "刪除", "Delete", "削除", "삭제", "Eliminar", "Supprimer", "Löschen"), role: .destructive) {
                 store.deleteStickyNote(id: note.id)
                 noteToDelete = nil
             }
@@ -154,7 +154,7 @@ public struct StickyNotesWallView: View {
                 noteToDelete = nil
             }
         } message: { note in
-            Text(langManager.currentLanguage == .chinese ? "删除后将无法恢复，确定要删除这条便签吗？" : "This action cannot be undone. Are you sure you want to delete this note?")
+            Text(langManager.tr("删除后将无法恢复，确定要删除这条便签吗？", "刪除後將無法復原，確定要刪除這條便籤嗎？", "This action cannot be undone. Are you sure you want to delete this note?", "削除すると元に戻せません。このメモを削除しますか？", "삭제하면 복구할 수 없습니다. 이 메모를 삭제할까요?", "Esta acción no se puede deshacer. ¿Seguro que quieres eliminar esta nota?", "Cette action est irréversible. Supprimer cette note ?", "Dies kann nicht rückgängig gemacht werden. Notiz wirklich löschen?"))
         }
         .sheet(isPresented: $isShowingNewSheet) {
             OmniCaptureView()
@@ -193,7 +193,7 @@ struct StickyNoteCardView: View {
                     HStack(spacing: 3) {
                         Image(systemName: "pin.fill")
                             .font(.system(size: 9))
-                        Text(AppLanguageManager.shared.currentLanguage == .chinese ? "置顶" : "Pinned")
+                        Text(AppLanguageManager.shared.tr("置顶", "置頂", "Pinned", "固定", "고정됨", "Fijada", "Épinglée", "Angeheftet"))
                             .font(.system(size: 10, weight: .bold, design: .rounded))
                     }
                     .foregroundColor(.orange)
@@ -253,7 +253,7 @@ struct EnlargedStickyNoteViewerSheet: View {
                                 .font(.system(size: 32))
                             
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(langManager.currentLanguage == .chinese ? "便签详情" : "Note Detail")
+                                Text(langManager.tr("便签详情", "便籤詳情", "Note Detail", "メモの詳細", "메모 상세", "Detalle de nota", "Détail de la note", "Notizdetails"))
                                     .font(.system(size: 16, weight: .bold, design: .rounded))
                                     .foregroundColor(.black.opacity(0.8))
                                 
@@ -293,7 +293,7 @@ struct EnlargedStickyNoteViewerSheet: View {
                         
                         // 便签底色挑选栏
                         HStack(spacing: 12) {
-                            Text(langManager.currentLanguage == .chinese ? "便签底色:" : "Background:")
+                            Text(langManager.tr("便签底色:", "便籤底色:", "Background:", "背景色:", "배경색:", "Fondo:", "Fond:", "Hintergrund:"))
                                 .font(.system(size: 12, weight: .bold, design: .rounded))
                                 .foregroundColor(.black.opacity(0.5))
                             
@@ -315,7 +315,7 @@ struct EnlargedStickyNoteViewerSheet: View {
                         
                         // 字体颜色挑选栏
                         HStack(spacing: 12) {
-                            Text(langManager.currentLanguage == .chinese ? "字体颜色:" : "Font Color:")
+                            Text(langManager.tr("字体颜色:", "字體顏色:", "Font Color:", "文字色:", "글자색:", "Color de texto:", "Couleur texte :", "Textfarbe:"))
                                 .font(.system(size: 12, weight: .bold, design: .rounded))
                                 .foregroundColor(.black.opacity(0.5))
                             
@@ -357,7 +357,7 @@ struct EnlargedStickyNoteViewerSheet: View {
                         }) {
                             HStack(spacing: 6) {
                                 Image(systemName: hasCopied ? "checkmark.circle.fill" : "doc.on.doc")
-                                Text(hasCopied ? (langManager.currentLanguage == .chinese ? "已复制" : "Copied") : (langManager.currentLanguage == .chinese ? "复制" : "Copy"))
+                                Text(hasCopied ? langManager.tr("已复制", "已複製", "Copied", "コピー済", "복사됨", "Copiado", "Copié", "Kopiert") : langManager.tr("复制", "複製", "Copy", "コピー", "복사", "Copiar", "Copier", "Kopieren"))
                             }
                             .font(.system(size: 14, weight: .bold, design: .rounded))
                             .foregroundColor(.primary)
@@ -374,7 +374,7 @@ struct EnlargedStickyNoteViewerSheet: View {
                         }) {
                             HStack(spacing: 6) {
                                 Image(systemName: "square.and.arrow.up")
-                                Text(langManager.currentLanguage == .chinese ? "分享" : "Share")
+                                Text(langManager.tr("分享", "分享", "Share", "共有", "공유", "Compartir", "Partager", "Teilen"))
                             }
                             .font(.system(size: 14, weight: .bold, design: .rounded))
                             .foregroundColor(.primary)
@@ -389,7 +389,7 @@ struct EnlargedStickyNoteViewerSheet: View {
                         Button(action: onEdit) {
                             HStack(spacing: 6) {
                                 Image(systemName: "pencil")
-                                Text(langManager.currentLanguage == .chinese ? "编辑" : "Edit")
+                                Text(langManager.tr("编辑", "編輯", "Edit", "編集", "수정", "Editar", "Modifier", "Bearbeiten"))
                             }
                             .font(.system(size: 14, weight: .bold, design: .rounded))
                             .foregroundColor(BentoColors.noteAmber)
@@ -416,7 +416,7 @@ struct EnlargedStickyNoteViewerSheet: View {
                 }
             }
             .background(BentoColors.bgPrimary.ignoresSafeArea())
-            .navigationTitle(langManager.currentLanguage == .chinese ? "便签详情" : "Note Detail")
+            .navigationTitle(langManager.tr("便签详情", "便籤詳情", "Note Detail", "メモの詳細", "메모 상세", "Detalle de nota", "Détail de la note", "Notizdetails"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -455,7 +455,7 @@ struct EditStickyNoteSheet: View {
                 
                 // 便签底色
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(langManager.currentLanguage == .chinese ? "便签底色" : "Background")
+                    Text(langManager.tr("便签底色", "便籤底色", "Background", "背景色", "배경색", "Fondo", "Fond", "Hintergrund"))
                         .font(.system(size: 12, weight: .bold, design: .rounded))
                         .foregroundColor(.secondary)
                         .padding(.horizontal, 18)
@@ -480,14 +480,14 @@ struct EditStickyNoteSheet: View {
                 // 字体颜色
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 8) {
-                        Text(langManager.currentLanguage == .chinese ? "字体颜色" : "Font Color")
+                        Text(langManager.tr("字体颜色", "字體顏色", "Font Color", "文字色", "글자색", "Color de texto", "Couleur texte", "Textfarbe"))
                             .font(.system(size: 12, weight: .bold, design: .rounded))
                             .foregroundColor(.secondary)
                         
                         HStack(spacing: 4) {
                             Text("Aa")
                                 .font(.system(size: 12, weight: .heavy, design: .rounded))
-                            Text(langManager.currentLanguage == .chinese ? "字体预览" : "Preview")
+                            Text(langManager.tr("字体预览", "字體預覽", "Preview", "プレビュー", "미리보기", "Vista previa", "Aperçu", "Vorschau"))
                                 .font(.system(size: 11, weight: .bold, design: .rounded))
                         }
                         .foregroundColor(BentoColors.colorForHex(note.textColorHex ?? "#1E293B"))
@@ -524,7 +524,7 @@ struct EditStickyNoteSheet: View {
                 }) {
                     HStack {
                         Image(systemName: "square.and.arrow.up")
-                        Text(langManager.currentLanguage == .chinese ? "分享" : "Share")
+                        Text(langManager.tr("分享", "分享", "Share", "共有", "공유", "Compartir", "Partager", "Teilen"))
                     }
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                     .foregroundColor(BentoColors.noteAmber)
@@ -536,7 +536,7 @@ struct EditStickyNoteSheet: View {
                 }) {
                     HStack {
                         Image(systemName: "doc.on.doc")
-                        Text(langManager.currentLanguage == .chinese ? "复制便签文本" : "Copy Note Text")
+                        Text(langManager.tr("复制便签文本", "複製便籤文字", "Copy Note Text", "テキストをコピー", "텍스트 복사", "Copiar texto", "Copier le texte", "Text kopieren"))
                     }
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                     .foregroundColor(.secondary)
@@ -548,7 +548,7 @@ struct EditStickyNoteSheet: View {
                 }) {
                     HStack {
                         Image(systemName: "trash")
-                        Text(langManager.currentLanguage == .chinese ? "删除便签" : "Delete Note")
+                        Text(langManager.tr("删除便签", "刪除便籤", "Delete Note", "メモを削除", "메모 삭제", "Eliminar nota", "Supprimer la note", "Notiz löschen"))
                     }
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                     .foregroundColor(.red)
@@ -560,20 +560,20 @@ struct EditStickyNoteSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .dismissKeyboardOnTap()
-            .navigationTitle(langManager.currentLanguage == .chinese ? "修改便签" : "Edit Note")
+            .navigationTitle(langManager.tr("修改便签", "修改便籤", "Edit Note", "メモを編集", "메모 수정", "Editar nota", "Modifier la note", "Notiz bearbeiten"))
             .navigationBarTitleDisplayMode(.inline)
             .alert(
-                langManager.currentLanguage == .chinese ? "确认删除便签？" : "Delete Note?",
+                langManager.tr("确认删除便签？", "確認刪除便籤？", "Delete Note?", "このメモを削除しますか？", "메모를 삭제할까요?", "¿Eliminar nota?", "Supprimer la note ?", "Notiz löschen?"),
                 isPresented: $isShowingDeleteConfirm
             ) {
-                Button(langManager.currentLanguage == .chinese ? "删除" : "Delete", role: .destructive) {
+                Button(langManager.tr("删除", "刪除", "Delete", "削除", "삭제", "Eliminar", "Supprimer", "Löschen"), role: .destructive) {
                     store.deleteStickyNote(id: note.id)
                     HapticManager.shared.notification(.warning)
                     dismiss()
                 }
                 Button(langManager.localized(.cancel), role: .cancel) {}
             } message: {
-                Text(langManager.currentLanguage == .chinese ? "删除后将无法恢复，确定要删除这条便签吗？" : "This action cannot be undone. Are you sure you want to delete this note?")
+                Text(langManager.tr("删除后将无法恢复，确定要删除这条便签吗？", "刪除後將無法復原，確定要刪除這條便籤嗎？", "This action cannot be undone. Are you sure you want to delete this note?", "削除すると元に戻せません。このメモを削除しますか？", "삭제하면 복구할 수 없습니다. 이 메모를 삭제할까요?", "Esta acción no se puede deshacer. ¿Seguro que quieres eliminar esta nota?", "Cette action est irréversible. Supprimer cette note ?", "Dies kann nicht rückgängig gemacht werden. Notiz wirklich löschen?"))
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -581,9 +581,14 @@ struct EditStickyNoteSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(langManager.localized(.save)) {
-                        store.updateStickyNote(note)
+                        let cleanContent = note.content.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !cleanContent.isEmpty else { return }
+                        var updated = note
+                        updated.content = cleanContent
+                        store.updateStickyNote(updated)
                         dismiss()
                     }
+                    .disabled(note.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
         }

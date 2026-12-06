@@ -55,9 +55,9 @@ public enum TodoPriority: String, Codable, CaseIterable {
     
     public func localized(lang: AppLanguage = AppLanguageManager.shared.currentLanguage) -> String {
         switch self {
-        case .urgent: return lang == .chinese ? "紧急" : "Urgent"
-        case .normal: return lang == .chinese ? "日常" : "Normal"
-        case .someday: return lang == .chinese ? "随缘" : "Someday"
+        case .urgent: return lang.pick("紧急", "緊急", "Urgent", "緊急", "긴급", "Urgente", "Urgent", "Dringend")
+        case .normal: return lang.pick("日常", "日常", "Normal", "通常", "보통", "Normal", "Normal", "Normal")
+        case .someday: return lang.pick("随缘", "隨緣", "Someday", "いつか", "언젠가", "Algún día", "Un jour", "Irgendwann")
         }
     }
 }
@@ -217,13 +217,13 @@ public enum GroceryAisle: String, Codable, CaseIterable, Identifiable {
     
     public func localized(lang: AppLanguage = AppLanguageManager.shared.currentLanguage) -> String {
         switch self {
-        case .produce: return lang == .chinese ? "果蔬" : "Produce"
-        case .meat: return lang == .chinese ? "肉禽" : "Meat"
-        case .dairy: return lang == .chinese ? "乳品" : "Dairy"
-        case .snacks: return lang == .chinese ? "零食" : "Snacks"
-        case .essentials: return lang == .chinese ? "粮油" : "Pantry"
-        case .daily: return lang == .chinese ? "百货" : "Daily"
-        case .others: return lang == .chinese ? "其他" : "Other"
+        case .produce: return lang.pick("果蔬", "蔬果", "Produce", "青果", "채소·과일", "Frutas y verduras", "Primeurs", "Obst & Gemüse")
+        case .meat: return lang.pick("肉禽", "肉禽", "Meat", "肉類", "정육", "Carnes", "Viandes", "Fleisch")
+        case .dairy: return lang.pick("乳品", "乳品", "Dairy", "乳製品", "유제품", "Lácteos", "Crèmerie", "Milchprodukte")
+        case .snacks: return lang.pick("零食", "零食", "Snacks", "お菓子", "간식", "Snacks", "Snacks", "Snacks")
+        case .essentials: return lang.pick("粮油", "糧油", "Pantry", "調味料", "식료품", "Despensa", "Épicerie", "Vorrat")
+        case .daily: return lang.pick("百货", "百貨", "Daily", "日用品", "생활용품", "Hogar", "Maison", "Haushalt")
+        case .others: return lang.pick("其他", "其他", "Other", "その他", "기타", "Otros", "Autres", "Sonstiges")
         }
     }
 }
@@ -267,29 +267,63 @@ public enum WishlistCurrency: String, Codable, CaseIterable, Identifiable {
     
     public var name: String {
         switch self {
-        case .cny: return AppLanguageManager.shared.currentLanguage == .chinese ? "元" : "CNY"
-        case .usd: return AppLanguageManager.shared.currentLanguage == .chinese ? "美元" : "USD"
-        case .jpy: return AppLanguageManager.shared.currentLanguage == .chinese ? "日币" : "JPY"
-        case .eur: return AppLanguageManager.shared.currentLanguage == .chinese ? "欧元" : "EUR"
+        case .cny: return AppLanguageManager.shared.tr("元", "元", "CNY", "元", "위안", "CNY", "CNY", "CNY")
+        case .usd: return AppLanguageManager.shared.tr("美元", "美元", "USD", "米ドル", "달러", "USD", "USD", "USD")
+        case .jpy: return AppLanguageManager.shared.tr("日币", "日圓", "JPY", "日本円", "엔", "JPY", "JPY", "JPY")
+        case .eur: return AppLanguageManager.shared.tr("欧元", "歐元", "EUR", "ユーロ", "유로", "EUR", "EUR", "EUR")
         }
     }
     
     public var symbol: String { rawValue }
     
     public func formatted(_ price: Double) -> String {
+        let isWhole = abs(price.truncatingRemainder(dividingBy: 1)) < 0.001
+        let magStr: String
+        if isWhole {
+            magStr = String(format: "%.0f", abs(price))
+        } else {
+            var s = String(format: "%.2f", abs(price))
+            while s.contains(".") && (s.hasSuffix("0") || s.hasSuffix(".")) {
+                s.removeLast()
+            }
+            magStr = s
+        }
+        let sign = price < -0.0001 ? "-" : ""
         if self == .jpy {
-            if price < 0 {
-                return String(format: "-%.0f 円", abs(price))
+            return "\(sign)\(magStr) 円"
+        } else {
+            return "\(sign)\(symbol)\(magStr)"
+        }
+    }
+
+    public static func formatEditablePrice(_ price: Double) -> String {
+        guard price != 0 else { return "" }
+        if abs(price.truncatingRemainder(dividingBy: 1)) < 0.001 {
+            return String(format: "%.0f", price)
+        }
+        var s = String(format: "%.2f", price)
+        while s.contains(".") && (s.hasSuffix("0") || s.hasSuffix(".")) {
+            s.removeLast()
+        }
+        return s
+    }
+
+    public static func parsePrice(_ raw: String) -> Double {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return 0.0 }
+        let normalized: String
+        if trimmed.contains(",") && !trimmed.contains(".") {
+            let parts = trimmed.split(separator: ",", omittingEmptySubsequences: false)
+            if parts.count == 2 && (1...2).contains(parts[1].count) && parts[1].allSatisfy({ $0.isNumber }) {
+                normalized = "\(parts[0]).\(parts[1])"
             } else {
-                return String(format: "%.0f 円", price)
+                normalized = trimmed.replacingOccurrences(of: ",", with: "")
             }
         } else {
-            if price < 0 {
-                return String(format: "-%@%.0f", symbol, abs(price))
-            } else {
-                return String(format: "%@%.0f", symbol, price)
-            }
+            normalized = trimmed.replacingOccurrences(of: ",", with: "")
         }
+        guard let value = Double(normalized), !value.isNaN, value.isFinite else { return 0.0 }
+        return value == -0.0 ? 0.0 : value
     }
     
     public static func fromSymbol(_ symbol: String) -> WishlistCurrency {
@@ -446,38 +480,65 @@ public struct CustomEntryItem: Identifiable, Codable, Hashable {
         guard let last = lastCheckedInAt else { return false }
         return Date().timeIntervalSince(last) < 24 * 3600
     }
-    
-    public var isCheckedInWithin24Hours: Bool {
-        guard let last = lastCheckedInAt else { return count > 0 }
-        return Date().timeIntervalSince(last) < 24 * 3600
+
+    /// 统一判断是否处于当前已打卡状态（同时驱动首页卡片、习惯行与脑雾云朵数量）
+    public func isCheckedInActive(now: Date = Date()) -> Bool {
+        guard isCompleted || count >= 1 else { return false }
+        if let last = lastCheckedInAt {
+            return now.timeIntervalSince(last) < 24 * 3600
+        }
+        return isCompleted && Calendar.current.isDate(createdAt, inSameDayAs: now)
     }
-    
-    /// 距离 24 小时后的下一次打卡剩余时间字符串 (如 "23小时50分后可再次打卡")
-    public func nextCheckInCountdown(isChinese: Bool = true) -> String {
+
+    public var isCheckedInToday: Bool {
+        isCheckedInActive()
+    }
+
+    public var isCheckedInWithin24Hours: Bool {
+        isCheckedInActive()
+    }
+
+    /// 距离 24 小时后的下一次打卡剩余时间字符串
+    public func nextCheckInCountdown(lang: AppLanguage = AppLanguageManager.shared.currentLanguage) -> String {
         guard let last = lastCheckedInAt else {
-            return isChinese ? "24小时后可再次打卡" : "Next check-in in 24h"
+            return lang.pick(
+                "24小时后可再次打卡",
+                "24小時後可再次打卡",
+                "Next check-in in 24h",
+                "24時間後に再チェック可能",
+                "24시간 후 다시 체크인",
+                "Próximo registro en 24h",
+                "Prochain dans 24 h",
+                "Nächster Check-in in 24 Std."
+            )
         }
         let elapsed = Date().timeIntervalSince(last)
         let total24h: TimeInterval = 24 * 3600
         if elapsed >= total24h {
-            return isChinese ? "已满24小时，可再次打卡 ✨" : "24h reached, ready for next check-in ✨"
+            return lang.pick(
+                "已满24小时，可再次打卡 ✨",
+                "已滿24小時，可再次打卡 ✨",
+                "24h reached, ready for next check-in ✨",
+                "24時間経過・+1できます ✨",
+                "24시간 경과 · 다시 체크인 가능 ✨",
+                "¡24h cumplidas, listo para +1! ✨",
+                "24 h écoulées · prêt pour +1 ✨",
+                "24 Std. um · bereit für +1 ✨"
+            )
         }
         let remaining = total24h - elapsed
         let hours = Int(remaining) / 3600
-        let minutes = (Int(remaining) % 3600) / 60
-        if isChinese {
-            if hours > 0 {
-                return "24小时倒数：\(hours)小时\(minutes)分后可再次打卡"
-            } else {
-                return "24小时倒数：\(max(1, minutes))分钟后可再次打卡"
-            }
-        } else {
-            if hours > 0 {
-                return "Next check-in in \(hours)h \(minutes)m"
-            } else {
-                return "Next check-in in \(max(1, minutes))m"
-            }
-        }
+        let minutes = max(1, (Int(remaining) % 3600) / 60)
+        return lang.pick(
+            hours > 0 ? "24小时倒数：\(hours)小时\(minutes)分后可再次打卡" : "24小时倒数：\(minutes)分钟后可再次打卡",
+            hours > 0 ? "24小時倒數：\(hours)小時\(minutes)分後可再次打卡" : "24小時倒數：\(minutes)分鐘後可再次打卡",
+            hours > 0 ? "Next check-in in \(hours)h \(minutes)m" : "Next check-in in \(minutes)m",
+            hours > 0 ? "次のチェックインまで \(hours)時間\(minutes)分" : "次のチェックインまで \(minutes)分",
+            hours > 0 ? "다음 체크인까지 \(hours)시간 \(minutes)분" : "다음 체크인까지 \(minutes)분",
+            hours > 0 ? "Próximo registro en \(hours)h \(minutes)m" : "Próximo registro en \(minutes)m",
+            hours > 0 ? "Prochain dans \(hours) h \(minutes) min" : "Prochain dans \(minutes) min",
+            hours > 0 ? "Nächster Check-in in \(hours) Std. \(minutes) Min." : "Nächster Check-in in \(minutes) Min."
+        )
     }
     
     public static func suggestIcon(for text: String) -> String {

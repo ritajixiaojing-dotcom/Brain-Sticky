@@ -27,7 +27,7 @@ public struct VaultMainView: View {
                 HStack(spacing: 10) {
                     Text("🔐")
                         .font(.system(size: 16))
-                    Text(langManager.currentLanguage == .chinese ? "✨ 新建钥匙与密码账号..." : "✨ Add new secret or password...")
+                    Text(langManager.tr("✨ 新建钥匙与密码账号...", "✨ 新增鑰匙與密碼帳號...", "✨ Add new secret or password...", "✨ 新しいパスワード・鍵を追加...", "✨ 새 비밀번호 또는 키 추가...", "✨ Añadir clave o contraseña...", "✨ Ajouter un mot de passe ou une clé...", "✨ Neues Passwort / neuen Schlüssel hinzufügen..."))
                         .font(.system(size: 14, weight: .semibold, design: .rounded))
                         .foregroundColor(.primary.opacity(0.85))
                     Spacer()
@@ -66,14 +66,14 @@ public struct VaultMainView: View {
         .navigationTitle(langManager.localized(.vaultTitle))
         .navigationBarTitleDisplayMode(.inline)
         .alert(
-            langManager.currentLanguage == .chinese ? "确认删除此密码记录？" : "Delete Password?",
+            langManager.tr("确认删除此密码记录？", "確定刪除此密碼記錄？", "Delete Password?", "このパスワードを削除しますか？", "이 비밀번호를 삭제하시겠습니까?", "¿Eliminar contraseña?", "Supprimer ce mot de passe ?", "Passwort löschen?"),
             isPresented: Binding(
                 get: { itemToDelete != nil },
                 set: { if !$0 { itemToDelete = nil } }
             ),
             presenting: itemToDelete
         ) { item in
-            Button(langManager.currentLanguage == .chinese ? "删除" : "Delete", role: .destructive) {
+            Button(langManager.tr("删除", "刪除", "Delete", "削除", "삭제", "Eliminar", "Supprimer", "Löschen"), role: .destructive) {
                 withAnimation(.spring()) {
                     store.deleteVaultItem(id: item.id)
                 }
@@ -83,7 +83,7 @@ public struct VaultMainView: View {
                 itemToDelete = nil
             }
         } message: { item in
-            Text(langManager.currentLanguage == .chinese ? "确定要删除「\(item.title)」的密码记录吗？此操作无法撤销。" : "Are you sure you want to delete \"\(item.title)\"?")
+            Text(langManager.tr("确定要删除「\(item.title)」的密码记录吗？此操作无法撤销。", "確定要刪除「\(item.title)」的密碼記錄嗎？此操作無法復原。", "Are you sure you want to delete \"\(item.title)\"?", "「\(item.title)」を削除しますか？元に戻せません。", "\"\(item.title)\" 항목을 삭제하시겠습니까? 복구할 수 없습니다.", "¿Seguro que quieres eliminar \"\(item.title)\"?", "Voulez-vous vraiment supprimer « \(item.title) » ?", "Möchtest du „\(item.title)“ wirklich löschen?"))
         }
         .overlay(
             VStack {
@@ -118,7 +118,7 @@ public struct VaultMainView: View {
             item: item,
             onCopy: { text in
                 UIPasteboard.general.string = text
-                showToast(langManager.currentLanguage == .chinese ? "已复制" : "Copied")
+                showToast(langManager.tr("已复制", "已複製", "Copied", "コピーしました", "복사됨", "Copiado", "Copié", "Kopiert"))
                 HapticManager.shared.notification(.success)
             },
             onEdit: {
@@ -135,14 +135,14 @@ public struct VaultMainView: View {
             Button(role: .destructive) {
                 itemToDelete = item
             } label: {
-                Label(langManager.currentLanguage == .chinese ? "删除" : "Delete", systemImage: "trash")
+                Label(langManager.tr("删除", "刪除", "Delete", "削除", "삭제", "Eliminar", "Supprimer", "Löschen"), systemImage: "trash")
             }
         }
         .swipeActions(edge: .leading) {
             Button {
                 editingItem = item
             } label: {
-                Label(langManager.currentLanguage == .chinese ? "修改" : "Edit", systemImage: "pencil")
+                Label(langManager.tr("修改", "修改", "Edit", "編集", "수정", "Editar", "Modifier", "Bearbeiten"), systemImage: "pencil")
             }
             .tint(BentoColors.vaultViolet)
         }
@@ -163,11 +163,11 @@ public struct VaultMainView: View {
                     .foregroundColor(BentoColors.vaultViolet.opacity(0.65))
                     .padding(.top, 60)
                 
-                Text(langManager.currentLanguage == .chinese ? "钥匙密码已妥善安放 🔒" : "All Passwords Secured 🔒")
+                Text(langManager.tr("钥匙密码已妥善安放 🔒", "鑰匙密碼已妥善安放 🔒", "All Passwords Secured 🔒", "パスワードは安全に保管中です 🔒", "비밀번호가 안전하게 보관됨 🔒", "Contraseñas seguras 🔒", "Mots de passe sécurisés 🔒", "Alle Passwörter sicher verwahrt 🔒"))
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundColor(.primary.opacity(0.8))
                 
-                Text(langManager.currentLanguage == .chinese ? "轻点上方栏目，安全记录您的账号与密码 ✨" : "Tap the bar above to add a password ✨")
+                Text(langManager.tr("轻点上方栏目，安全记录您的账号与密码 ✨", "輕點上方欄位，安全記錄您的帳號與密碼 ✨", "Tap the bar above to add a password ✨", "上のバーをタップしてパスワードを安全に保存 ✨", "위 입력란을 눌러 계정과 비밀번호를 안전하게 저장하세요 ✨", "Toca arriba para añadir una contraseña ✨", "Appuyez ci-dessus pour ajouter un mot de passe ✨", "Tippe oben, um ein Passwort sicher zu speichern ✨"))
                     .font(.system(size: 13, design: .rounded))
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
@@ -184,22 +184,22 @@ public struct VaultMainView: View {
     private func vaultRowContextMenu(for item: VaultItem) -> some View {
         Button(action: {
             UIPasteboard.general.string = item.secretValue
-            showToast(langManager.currentLanguage == .chinese ? "已复制" : "Copied")
+            showToast(langManager.tr("已复制", "已複製", "Copied", "コピーしました", "복사됨", "Copiado", "Copié", "Kopiert"))
             HapticManager.shared.notification(.success)
         }) {
-            Label(langManager.currentLanguage == .chinese ? "复制密码" : "Copy Password", systemImage: "doc.on.doc")
+            Label(langManager.tr("复制密码", "複製密碼", "Copy Password", "パスワードをコピー", "비밀번호 복사", "Copiar contraseña", "Copier le mot de passe", "Passwort kopieren"), systemImage: "doc.on.doc")
         }
         
         Button(action: {
             editingItem = item
         }) {
-            Label(langManager.currentLanguage == .chinese ? "修改" : "Edit", systemImage: "pencil")
+            Label(langManager.tr("修改", "修改", "Edit", "編集", "수정", "Editar", "Modifier", "Bearbeiten"), systemImage: "pencil")
         }
         
         Button(role: .destructive, action: {
             itemToDelete = item
         }) {
-            Label(langManager.currentLanguage == .chinese ? "删除" : "Delete", systemImage: "trash")
+            Label(langManager.tr("删除", "刪除", "Delete", "削除", "삭제", "Eliminar", "Supprimer", "Löschen"), systemImage: "trash")
         }
     }
     
@@ -322,12 +322,12 @@ struct AddVaultSheet: View {
                 VStack(spacing: 14) {
                     // 主题 (支持自动换行)
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(langManager.currentLanguage == .chinese ? "主题" : "Subject")
+                        Text(langManager.tr("主题", "主題", "Subject", "件名", "제목", "Asunto", "Objet", "Betreff"))
                             .font(.system(size: 12, weight: .bold, design: .rounded))
                             .foregroundColor(.secondary)
                         
                         TextField(
-                            langManager.currentLanguage == .chinese ? "如: 门锁 / WiFi / 证件" : "e.g. Door Lock / WiFi / ID",
+                            langManager.tr("如: 门锁 / WiFi / 证件", "如: 門鎖 / WiFi / 證件", "e.g. Door Lock / WiFi / ID", "例: 玄関ロック / Wi-Fi / 証明書", "예: 도어락 / WiFi / 신분증", "ej. Cerradura / Wi-Fi / DNI", "ex. Serrure / Wi-Fi / Passeport", "z. B. Türschloss / WLAN / Ausweis"),
                             text: $titleText,
                             axis: .vertical
                         )
@@ -340,12 +340,12 @@ struct AddVaultSheet: View {
                     
                     // 密码 (支持自动换行)
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(langManager.currentLanguage == .chinese ? "密码 / 密钥" : "Secret / Password")
+                        Text(langManager.tr("密码 / 密钥", "密碼 / 金鑰", "Secret / Password", "パスワード / 鍵", "비밀번호 / 키", "Clave / contraseña", "Mot de passe / Clé", "Passwort / Schlüssel"))
                             .font(.system(size: 12, weight: .bold, design: .rounded))
                             .foregroundColor(.secondary)
                         
                         TextField(
-                            langManager.currentLanguage == .chinese ? "如: 081290# / 123456" : "e.g. 081290# / 123456",
+                            langManager.tr("如: 081290# / 123456", "如: 081290# / 123456", "e.g. 081290# / 123456", "例: 081290# / 123456", "예: 081290# / 123456", "ej. 081290# / 123456", "ex. 081290# / 123456", "z. B. 081290# / 123456"),
                             text: $vaultSecret,
                             axis: .vertical
                         )
@@ -358,12 +358,12 @@ struct AddVaultSheet: View {
                     
                     // 备注栏 (支持多行自动换行)
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(langManager.currentLanguage == .chinese ? "备注" : "Notes")
+                        Text(langManager.tr("备注", "備註", "Notes", "メモ", "메모", "Notas", "Notes", "Notizen"))
                             .font(.system(size: 12, weight: .bold, design: .rounded))
                             .foregroundColor(.secondary)
                         
                         TextField(
-                            langManager.currentLanguage == .chinese ? "如: 备忘说明、使用提示或重置方法..." : "e.g. Additional remarks, usage hints...",
+                            langManager.tr("如: 备忘说明、使用提示或重置方法...", "如: 備忘說明、使用提示或重設方法...", "e.g. Additional remarks, usage hints...", "例: 補足メモ、ヒント、リセット方法...", "예: 추가 메모, 사용 팁 또는 초기화 방법...", "ej. Notas adicionales, consejos de uso...", "ex. Remarques, astuces d'utilisation...", "z. B. Hinweise oder Rücksetz-Tipps..."),
                             text: $notesText,
                             axis: .vertical
                         )
@@ -410,7 +410,7 @@ struct AddVaultSheet: View {
             .scrollDismissesKeyboard(.interactively)
             .dismissKeyboardOnTap()
             .background(BentoColors.bgPrimary.ignoresSafeArea())
-            .navigationTitle(langManager.currentLanguage == .chinese ? "新建密码" : "New Secret")
+            .navigationTitle(langManager.tr("新建密码", "新增密碼", "New Secret", "新規パスワード", "새 비밀번호", "Nueva contraseña", "Nouveau mot de passe", "Neues Passwort"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -431,15 +431,15 @@ struct EditVaultSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section(header: Text(langManager.currentLanguage == .chinese ? "主题与密码" : "Subject & Secret").font(.system(size: 11, weight: .bold, design: .rounded))) {
-                    TextField(langManager.currentLanguage == .chinese ? "主题" : "Subject", text: $item.title, axis: .vertical)
+                Section(header: Text(langManager.tr("主题与密码", "主題與密碼", "Subject & Secret", "件名とパスワード", "제목 및 비밀번호", "Asunto y clave", "Objet et secret", "Betreff & Passwort")).font(.system(size: 11, weight: .bold, design: .rounded))) {
+                    TextField(langManager.tr("主题", "主題", "Subject", "件名", "제목", "Asunto", "Objet", "Betreff"), text: $item.title, axis: .vertical)
                         .lineLimit(1...4)
-                    TextField(langManager.currentLanguage == .chinese ? "密码" : "Secret", text: $item.secretValue, axis: .vertical)
+                    TextField(langManager.tr("密码", "密碼", "Secret", "パスワード", "비밀번호", "Contraseña", "Secret", "Passwort"), text: $item.secretValue, axis: .vertical)
                         .lineLimit(1...4)
                 }
                 
-                Section(header: Text(langManager.currentLanguage == .chinese ? "备注" : "Notes").font(.system(size: 11, weight: .bold, design: .rounded))) {
-                    TextField(langManager.currentLanguage == .chinese ? "备注说明..." : "Additional notes...", text: $item.notes, axis: .vertical)
+                Section(header: Text(langManager.tr("备注", "備註", "Notes", "メモ", "메모", "Notas", "Notes", "Notizen")).font(.system(size: 11, weight: .bold, design: .rounded))) {
+                    TextField(langManager.tr("备注说明...", "備註說明...", "Additional notes...", "追加メモ...", "추가 메모...", "Notas adicionales...", "Notes supplémentaires...", "Zusätzliche Notizen..."), text: $item.notes, axis: .vertical)
                         .lineLimit(2...6)
                 }
                 
@@ -450,7 +450,7 @@ struct EditVaultSheet: View {
                     } label: {
                         HStack {
                             Spacer()
-                            Text(langManager.currentLanguage == .chinese ? "删除此项" : "Delete Secret")
+                            Text(langManager.tr("删除此项", "刪除此項", "Delete Secret", "削除する", "항목 삭제", "Eliminar contraseña", "Supprimer", "Eintrag löschen"))
                             Spacer()
                         }
                     }
@@ -458,7 +458,7 @@ struct EditVaultSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .dismissKeyboardOnTap()
-            .navigationTitle(langManager.currentLanguage == .chinese ? "修改密码" : "Edit Secret")
+            .navigationTitle(langManager.tr("修改密码", "修改密碼", "Edit Secret", "パスワードを編集", "비밀번호 수정", "Editar contraseña", "Modifier le mot de passe", "Passwort bearbeiten"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -466,11 +466,19 @@ struct EditVaultSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(langManager.localized(.save)) {
-                        store.updateVaultItem(item)
+                        var updated = item
+                        updated.title = item.title.trimmingCharacters(in: .whitespacesAndNewlines)
+                        updated.secretValue = item.secretValue.trimmingCharacters(in: .whitespacesAndNewlines)
+                        updated.notes = item.notes.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !updated.title.isEmpty, !updated.secretValue.isEmpty else { return }
+                        store.updateVaultItem(updated)
                         HapticManager.shared.notification(.success)
                         dismiss()
                     }
-                    .disabled(item.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(
+                        item.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+                        item.secretValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    )
                 }
             }
         }
@@ -518,7 +526,7 @@ struct VaultLargeDisplaySheet: View {
                     HapticManager.shared.notification(.success)
                     dismiss()
                 }) {
-                    Text(langManager.currentLanguage == .chinese ? "复制" : "Copy")
+                    Text(langManager.tr("复制", "複製", "Copy", "コピー", "복사", "Copiar", "Copier", "Kopieren"))
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                         .padding(.horizontal, 28)
                         .padding(.vertical, 10)
@@ -533,7 +541,7 @@ struct VaultLargeDisplaySheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(langManager.currentLanguage == .chinese ? "关闭" : "Close") { dismiss() }
+                    Button(langManager.tr("关闭", "關閉", "Close", "閉じる", "닫기", "Cerrar", "Fermer", "Schließen")) { dismiss() }
                 }
             }
         }

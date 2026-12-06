@@ -33,7 +33,18 @@ public final class OmniClassifier {
             )
         }
         
-        // 2. Grocery keywords
+        // 2. Wishlist keywords (must run before generic "买" grocery rule so "想买..." matches Wishlist)
+        if lower.contains("想买") || lower.contains("心愿") || lower.contains("种草") ||
+           lower.contains("耳机") || lower.contains("相机") || lower.contains("电脑") {
+            return ClassificationResult(
+                suggestedCategory: .wishlist,
+                suggestedAisle: nil,
+                suggestedVaultCategory: nil,
+                suggestedMinutes: nil
+            )
+        }
+
+        // 3. Grocery keywords
         if lower.contains("买") || lower.contains("超市") || lower.contains("菜") ||
            lower.contains("蛋") || lower.contains("奶") || lower.contains("肉") ||
            lower.contains("水果") || lower.contains("纸") {
@@ -47,17 +58,6 @@ public final class OmniClassifier {
             return ClassificationResult(
                 suggestedCategory: .grocery,
                 suggestedAisle: aisle,
-                suggestedVaultCategory: nil,
-                suggestedMinutes: nil
-            )
-        }
-        
-        // 3. Wishlist keywords
-        if lower.contains("想买") || lower.contains("心愿") || lower.contains("种草") ||
-           lower.contains("耳机") || lower.contains("相机") || lower.contains("电脑") {
-            return ClassificationResult(
-                suggestedCategory: .wishlist,
-                suggestedAisle: nil,
                 suggestedVaultCategory: nil,
                 suggestedMinutes: nil
             )

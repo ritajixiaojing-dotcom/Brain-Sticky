@@ -48,7 +48,7 @@ fun HabitsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        if (lang == AppLanguage.CHINESE) "习惯打卡" else "Habit Tracker",
+                        lang.pick("习惯打卡", "習慣打卡", "Habit Tracker", "習慣トラッカー", "습관 체크인", "Hábitos", "Habitudes", "Gewohnheiten"),
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -102,7 +102,7 @@ fun HabitsScreen(
         ) {
             val totalCheckInDays = habitModule?.totalCheckInDays ?: 0
             val starCount = habitModule?.starCount ?: 0
-            val completedCount = habitModule?.entries?.count { it.isCompleted } ?: 0
+            val completedCount = habitModule?.entries?.count { it.isCheckedInActive() } ?: 0
             val totalEntries = habitModule?.entries?.size ?: 0
 
             if (habitModule != null && habitModule.entries.isNotEmpty()) {
@@ -124,7 +124,16 @@ fun HabitsScreen(
                         ) {
                             Text("🎯", fontSize = 15.sp)
                             Text(
-                                text = if (lang == AppLanguage.CHINESE) "今日打卡：$completedCount / $totalEntries 已完成" else "Today: $completedCount / $totalEntries Done",
+                                text = lang.pick(
+                                    "今日打卡：$completedCount / $totalEntries 已完成",
+                                    "今日打卡：$completedCount / $totalEntries 已完成",
+                                    "Today: $completedCount / $totalEntries Done",
+                                    "今日：$completedCount / $totalEntries 完了",
+                                    "오늘: $completedCount / $totalEntries 완료",
+                                    "Hoy: $completedCount / $totalEntries completados",
+                                    "Aujourd'hui : $completedCount / $totalEntries faits",
+                                    "Heute: $completedCount / $totalEntries erledigt"
+                                ),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -160,7 +169,7 @@ fun HabitsScreen(
                                         .padding(horizontal = 6.dp, vertical = 2.dp)
                                 ) {
                                     Text(
-                                        text = if (lang == AppLanguage.CHINESE) "累计 $totalCheckInDays 天" else "${totalCheckInDays}d",
+                                        text = lang.pick("累计 $totalCheckInDays 天", "累計 $totalCheckInDays 天", "${totalCheckInDays}d", "合計 ${totalCheckInDays}日", "누적 ${totalCheckInDays}일", "${totalCheckInDays} d", "${totalCheckInDays} j", "${totalCheckInDays} T."),
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = BentoColors.OmniElectric
@@ -182,7 +191,16 @@ fun HabitsScreen(
                     ) {
                         Text(text = "🎯", fontSize = 40.sp)
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "点击右上角添加习惯\n如 🏃 跑步 · 💧 喝水 ✨" else "Tap + to add habits\ne.g. 🏃 Run · 💧 Water ✨",
+                            text = lang.pick(
+                                "点击右上角添加习惯\n如 🏃 跑步 · 💧 喝水 ✨",
+                                "點擊右上角新增習慣\n如 🏃 跑步 · 💧 喝水 ✨",
+                                "Tap + to add habits\ne.g. 🏃 Run · 💧 Water ✨",
+                                "右上の + から習慣を追加\n例: 🏃 朝ラン · 💧 水分 ✨",
+                                "오른쪽 위 + 로 습관을 추가하세요\n예: 🏃 러닝 · 💧 물 마시기 ✨",
+                                "Toca + para añadir hábitos\nej. 🏃 Correr · 💧 Agua ✨",
+                                "Appuyez sur + pour ajouter une habitude\nex. 🏃 Course · 💧 Eau ✨",
+                                "Tippe auf +, um Gewohnheiten anzulegen\nz. B. 🏃 Laufen · 💧 Wasser ✨"
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -198,23 +216,41 @@ fun HabitsScreen(
                     items(habitModule.entries, key = { it.id }) { entry ->
                         com.example.brainsticky.ui.components.SwipeToDeleteContainer(
                             onDelete = { habitToDelete = entry },
-                            deleteLabel = if (lang == AppLanguage.CHINESE) "删除" else "Delete"
+                            deleteLabel = lang.deleteLabel
                         ) {
                             HabitItemCard(
                                 entry = entry,
                                 lang = lang,
                                 onIncrement = {
-                                    if ((entry.isCompleted || entry.count >= 1) && entry.isCheckedInWithin24Hours) {
+                                    val checked = dataStore.incrementHabitEntry(habitModule.id, entry.id)
+                                    if (!checked) {
                                         android.widget.Toast.makeText(
                                             context,
-                                            if (lang == AppLanguage.CHINESE) "「${entry.icon} ${entry.title}」今日已打卡，不可重复打卡 ✨" else "\"${entry.title}\" has already been checked in today!",
+                                            lang.pick(
+                                                "「${entry.icon} ${entry.title}」今日已打卡，不可重复打卡 ✨",
+                                                "「${entry.icon} ${entry.title}」今日已打卡，不可重複打卡 ✨",
+                                                "\"${entry.title}\" has already been checked in today!",
+                                                "「${entry.title}」は本日チェックイン済みです ✨",
+                                                "\"${entry.title}\" 항목은 오늘 이미 완료했습니다 ✨",
+                                                "\"${entry.title}\" ya fue completado hoy ✨",
+                                                "« ${entry.title} » est déjà validé aujourd'hui ✨",
+                                                "\"${entry.title}\" wurde heute bereits abgehakt ✨"
+                                            ),
                                             android.widget.Toast.LENGTH_SHORT
                                         ).show()
                                     } else {
-                                        dataStore.incrementHabitEntry(habitModule.id, entry.id)
                                         android.widget.Toast.makeText(
                                             context,
-                                            if (lang == AppLanguage.CHINESE) "${entry.icon}【${entry.title}】今日已打卡！✨" else "✓ Checked in for ${entry.title}!",
+                                            lang.pick(
+                                                "${entry.icon}【${entry.title}】今日已打卡！✨",
+                                                "${entry.icon}【${entry.title}】今日已打卡！✨",
+                                                "✓ Checked in for ${entry.title}!",
+                                                "✓ ${entry.title} を記録しました！",
+                                                "✓ ${entry.title} 체크인 완료!",
+                                                "✓ ¡Completado: ${entry.title}!",
+                                                "✓ Validé : ${entry.title} !",
+                                                "✓ Abgehakt: ${entry.title}!"
+                                            ),
                                             android.widget.Toast.LENGTH_SHORT
                                         ).show()
                                     }
@@ -234,13 +270,22 @@ fun HabitsScreen(
             onDismissRequest = { isShowingClearConfirmDialog = false },
             title = {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "清空打卡列表？" else "Clear All Habits?",
+                    text = lang.pick("清空打卡列表？", "清空打卡列表？", "Clear All Habits?", "習慣をすべて削除しますか？", "모든 습관을 삭제할까요?", "¿Vaciar todos los hábitos?", "Tout effacer ?", "Alle Gewohnheiten löschen?"),
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "将删除打卡列表中的所有项目，此操作不可撤销。" else "This will delete all items in the habit list."
+                    text = lang.pick(
+                        "将删除打卡列表中的所有项目，此操作不可撤销。",
+                        "將刪除打卡列表中的所有項目，此操作無法復原。",
+                        "This will delete all items in the habit list.",
+                        "リスト内のすべての習慣が削除されます。",
+                        "목록의 모든 습관 항목이 삭제됩니다.",
+                        "Se eliminarán todos los hábitos de la lista. Esta acción no se puede deshacer.",
+                        "Toutes les habitudes de la liste seront supprimées.",
+                        "Alle Gewohnheiten werden unwiderruflich gelöscht."
+                    )
                 )
             },
             confirmButton = {
@@ -251,12 +296,12 @@ fun HabitsScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text(if (lang == AppLanguage.CHINESE) "清空全部" else "Clear All")
+                    Text(lang.clearAllLabel)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { isShowingClearConfirmDialog = false }) {
-                    Text(if (lang == AppLanguage.CHINESE) "取消" else "Cancel")
+                    Text(lang.cancelLabel)
                 }
             }
         )
@@ -269,13 +314,22 @@ fun HabitsScreen(
                 onDismissRequest = { habitToDelete = null },
                 title = {
                     Text(
-                        text = if (lang == AppLanguage.CHINESE) "确认删除此打卡项？" else "Delete Habit?",
+                        text = lang.pick("确认删除此打卡项？", "確認刪除此打卡項？", "Delete Habit?", "この習慣を削除しますか？", "이 습관을 삭제할까요?", "¿Eliminar hábito?", "Supprimer cette habitude ?", "Gewohnheit löschen?"),
                         fontWeight = FontWeight.Bold
                     )
                 },
                 text = {
                     Text(
-                        text = if (lang == AppLanguage.CHINESE) "确定要删除「${entry.icon} ${entry.title}」吗？" else "Are you sure you want to delete \"${entry.title}\"?"
+                        text = lang.pick(
+                            "确定要删除「${entry.icon} ${entry.title}」吗？",
+                            "確定要刪除「${entry.icon} ${entry.title}」嗎？",
+                            "Are you sure you want to delete \"${entry.title}\"?",
+                            "「${entry.title}」を削除しますか？",
+                            "\"${entry.title}\" 항목을 삭제할까요?",
+                            "¿Seguro que quieres eliminar \"${entry.title}\"?",
+                            "Supprimer « ${entry.title} » ?",
+                            "\"${entry.title}\" wirklich löschen?"
+                        )
                     )
                 },
                 confirmButton = {
@@ -286,12 +340,12 @@ fun HabitsScreen(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Text(if (lang == AppLanguage.CHINESE) "删除" else "Delete")
+                        Text(lang.deleteLabel)
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { habitToDelete = null }) {
-                        Text(if (lang == AppLanguage.CHINESE) "取消" else "Cancel")
+                        Text(lang.cancelLabel)
                     }
                 }
             )
@@ -360,7 +414,7 @@ fun HabitItemCard(
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
                             Text(
-                                text = if (lang == AppLanguage.CHINESE) "今日 ${entry.count} 次" else "${entry.count} today",
+                                text = lang.pick("今日 ${entry.count} 次", "今日 ${entry.count} 次", "${entry.count} today", "今日 ${entry.count}回", "오늘 ${entry.count}회", "${entry.count} hoy", "${entry.count} auj.", "${entry.count} heute"),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = BentoColors.GroceryMint
@@ -376,7 +430,7 @@ fun HabitItemCard(
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
                             Text(
-                                text = if (lang == AppLanguage.CHINESE) "🔥 连续 ${entry.streakDays} 天" else "🔥 ${entry.streakDays}d",
+                                text = lang.pick("🔥 连续 ${entry.streakDays} 天", "🔥 連續 ${entry.streakDays} 天", "🔥 ${entry.streakDays}d", "🔥 連続 ${entry.streakDays}日", "🔥 연속 ${entry.streakDays}일", "🔥 ${entry.streakDays} d", "🔥 ${entry.streakDays} j", "🔥 ${entry.streakDays} T."),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = BentoColors.OmniElectric
@@ -386,7 +440,7 @@ fun HabitItemCard(
                 }
             }
 
-            val isCheckedInToday = (entry.isCompleted || entry.count >= 1) && entry.isCheckedInWithin24Hours
+            val isCheckedInToday = entry.isCheckedInActive()
 
             // Big Check-in +1 Button
             Button(
@@ -404,7 +458,7 @@ fun HabitItemCard(
                     if (isCheckedInToday) {
                         Icon(Icons.Default.Check, contentDescription = "Done", tint = Color.White, modifier = Modifier.size(15.dp))
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "今日已打卡" else "Done Today",
+                            text = lang.pick("今日已打卡", "今日已打卡", "Done Today", "本日完了", "오늘 완료", "Hecho hoy", "Fait auj.", "Heute erledigt"),
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 12.sp,
                             color = Color.White
@@ -412,7 +466,7 @@ fun HabitItemCard(
                     } else {
                         Icon(Icons.Default.Add, contentDescription = "Add", tint = Color.White, modifier = Modifier.size(15.dp))
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "打卡 +1" else "Check-in +1",
+                            text = lang.pick("打卡 +1", "打卡 +1", "Check-in +1", "記録 +1", "체크인 +1", "Marcar +1", "Valider +1", "Abhaken +1"),
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 12.sp,
                             color = Color.White
@@ -443,7 +497,16 @@ fun AddHabitDialog(
             if (isDuplicate) {
                 android.widget.Toast.makeText(
                     context,
-                    if (lang == AppLanguage.CHINESE) "「$trimmedTitle」已在打卡列表中，无需重复添加 ✨" else "\"$trimmedTitle\" is already in your habits list! ✨",
+                    lang.pick(
+                        "「$trimmedTitle」已在打卡列表中，无需重复添加 ✨",
+                        "「$trimmedTitle」已在打卡列表中，無需重複新增 ✨",
+                        "\"$trimmedTitle\" is already in your habits list! ✨",
+                        "「$trimmedTitle」はすでにリストにあります ✨",
+                        "\"$trimmedTitle\" 항목은 이미 목록에 있습니다 ✨",
+                        "\"$trimmedTitle\" ya está en tu lista de hábitos ✨",
+                        "« $trimmedTitle » est déjà dans vos habitudes ✨",
+                        "\"$trimmedTitle\" ist bereits in deiner Liste ✨"
+                    ),
                     android.widget.Toast.LENGTH_SHORT
                 ).show()
             } else {
@@ -472,14 +535,14 @@ fun AddHabitDialog(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "添加习惯打卡" else "New Habit",
+                    text = lang.pick("添加习惯打卡", "新增習慣打卡", "New Habit", "新しい習慣", "새 습관", "Nuevo hábito", "Nouvelle habitude", "Neue Gewohnheit"),
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp
                 )
 
                 // Presets
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "快速选择预设" else "Quick Presets",
+                    text = lang.pick("快速选择预设", "快速選擇預設", "Quick Presets", "プリセットから選択", "빠른 추천 습관", "Preajustes rápidos", "Modèles rapides", "Schnellvorlagen"),
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                 )
@@ -505,7 +568,16 @@ fun AddHabitDialog(
                                     if (alreadyAdded) {
                                         android.widget.Toast.makeText(
                                             context,
-                                            if (lang == AppLanguage.CHINESE) "「$presetTitle」已在打卡列表中，无需重复添加 ✨" else "\"$presetTitle\" already exists in your habits!",
+                                            lang.pick(
+                                                "「$presetTitle」已在打卡列表中，无需重复添加 ✨",
+                                                "「$presetTitle」已在打卡列表中，無需重複新增 ✨",
+                                                "\"$presetTitle\" already exists in your habits!",
+                                                "「$presetTitle」はすでに登録されています",
+                                                "\"$presetTitle\" 항목이 이미 존재합니다",
+                                                "\"$presetTitle\" ya existe en tus hábitos",
+                                                "« $presetTitle » existe déjà dans vos habitudes",
+                                                "\"$presetTitle\" existiert bereits"
+                                            ),
                                             android.widget.Toast.LENGTH_SHORT
                                         ).show()
                                     } else {
@@ -558,7 +630,7 @@ fun AddHabitDialog(
                         ) {
                             Text("✨", fontSize = 13.sp)
                             Text(
-                                text = if (lang == AppLanguage.CHINESE) "+ 自定义习惯" else "+ Custom Habit",
+                                text = lang.pick("+ 自定义习惯", "+ 自訂習慣", "+ Custom Habit", "+ カスタム習慣", "+ 직접 입력", "+ Hábito personalizado", "+ Personnaliser", "+ Eigene Gewohnheit"),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = if (isCustom) BentoColors.OmniElectric else MaterialTheme.colorScheme.onSurface
@@ -603,8 +675,8 @@ fun AddHabitDialog(
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it },
-                        label = { Text(if (lang == AppLanguage.CHINESE) "习惯名称" else "Habit Title") },
-                        placeholder = { Text(if (lang == AppLanguage.CHINESE) "如：多邻国 / 练琴 / 随心写" else "e.g. Duolingo / Practice Piano") },
+                        label = { Text(lang.pick("习惯名称", "習慣名稱", "Habit Title", "習慣名", "습관 이름", "Nombre del hábito", "Nom de l'habitude", "Name der Gewohnheit")) },
+                        placeholder = { Text(lang.pick("如：多邻国 / 练琴 / 随心写", "如：多鄰國 / 練琴 / 隨手寫", "e.g. Duolingo / Practice Piano", "例: Duolingo / ピアノ練習", "예: 듀오링고 / 피아노 연습", "ej. Duolingo / Practicar piano", "ex. Duolingo / Piano", "z. B. Duolingo / Klavier üben")) },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -613,8 +685,8 @@ fun AddHabitDialog(
                 OutlinedTextField(
                     value = detail,
                     onValueChange = { detail = it },
-                    label = { Text(if (lang == AppLanguage.CHINESE) "目标说明 (选填)" else "Target Description (Optional)") },
-                    placeholder = { Text(if (lang == AppLanguage.CHINESE) "如：每天20分钟、读10页..." else "e.g. 20 mins a day, 10 pages...") },
+                    label = { Text(lang.pick("目标说明 (选填)", "目標說明 (選填)", "Target Description (Optional)", "目標メモ (任意)", "목표 설명 (선택)", "Descripción / meta (opcional)", "Objectif (facultatif)", "Zielbeschreibung (optional)")) },
+                    placeholder = { Text(lang.pick("如：每天20分钟、读10页...", "如：每天20分鐘、讀10頁...", "e.g. 20 mins a day, 10 pages...", "例: 毎日20分、10ページ読書...", "예: 하루 20분, 10페이지 읽기...", "ej. 20 min al día, leer 10 páginas...", "ex. 20 min/jour, 10 pages...", "z. B. 20 Min./Tag, 10 Seiten...")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -624,7 +696,7 @@ fun AddHabitDialog(
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text(if (lang == AppLanguage.CHINESE) "取消" else "Cancel")
+                        Text(lang.cancelLabel)
                     }
 
                     Spacer(modifier = Modifier.width(8.dp))
@@ -634,7 +706,7 @@ fun AddHabitDialog(
                         enabled = title.isNotBlank(),
                         colors = ButtonDefaults.buttonColors(containerColor = BentoColors.OmniElectric)
                     ) {
-                        Text(if (lang == AppLanguage.CHINESE) "保存" else "Save")
+                        Text(lang.saveLabel)
                     }
                 }
             }

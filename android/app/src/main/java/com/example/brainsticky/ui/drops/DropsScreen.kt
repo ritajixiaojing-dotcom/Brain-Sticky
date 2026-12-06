@@ -60,7 +60,7 @@ fun DropsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        if (lang == AppLanguage.CHINESE) "日常便签" else "Daily Notes",
+                        lang.pick("日常便签", "日常便籤", "Daily Notes", "日常メモ", "일상 메모", "Notas diarias", "Notes quotidiennes", "Tagesnotizen"),
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -109,7 +109,7 @@ fun DropsScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "✨ 记下此刻日常想法与灵感..." else "✨ Capture thoughts & daily moments...",
+                            text = lang.pick("✨ 记下此刻日常想法与灵感...", "✨ 記下此刻日常想法與靈感...", "✨ Capture thoughts & daily moments...", "✨ 今のひらめきや日常をメモ...", "✨ 지금 떠오른 생각과 영감 기록...", "✨ Anota ideas y momentos de hoy...", "✨ Notez vos idées et instants...", "✨ Gedanken & Ideen festhalten..."),
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onSurface
@@ -135,7 +135,16 @@ fun DropsScreen(
                     ) {
                         Text(text = "🫧", fontSize = 40.sp)
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "暂无日常记录 ✨\n点击上方输入框开始记录" else "No Daily Notes Yet ✨\nTap above to capture thoughts",
+                            text = lang.pick(
+                                "暂无日常记录 ✨\n点击上方输入框开始记录",
+                                "暫無日常記錄 ✨\n點擊上方輸入框開始記錄",
+                                "No Daily Notes Yet ✨\nTap above to capture thoughts",
+                                "まだメモがありません ✨\n上の欄をタップして書きましょう",
+                                "기록된 메모가 없습니다 ✨\n위 입력창을 눌러 작성해보세요",
+                                "Sin notas diarias ✨\nToca arriba para escribir",
+                                "Aucune note pour l'instant ✨\nTouchez ci-dessus pour écrire",
+                                "Noch keine Notizen ✨\nTippe oben, um etwas festzuhalten"
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -150,7 +159,7 @@ fun DropsScreen(
                     items(dataStore.stickyNotes, key = { it.id }) { note ->
                         com.example.brainsticky.ui.components.SwipeToDeleteContainer(
                             onDelete = { noteToDelete = note },
-                            deleteLabel = if (lang == AppLanguage.CHINESE) "删除" else "Delete"
+                            deleteLabel = lang.deleteLabel
                         ) {
                             StickyNoteCard(
                                 note = note,
@@ -159,8 +168,8 @@ fun DropsScreen(
                                 onShare = {
                                     com.example.brainsticky.util.ShareHelper.shareText(
                                         context = context,
-                                        text = "【脑雾收集站 · 日常便签】\n${note.moodEmoji} ${note.content}\n— 记录于 脑雾收集站 (Brain Sticky)",
-                                        title = if (lang == AppLanguage.CHINESE) "分享" else "Share Note"
+                                        title = lang.shareLabel,
+                                        text = note.content
                                     )
                                 },
                                 onDelete = { noteToDelete = note }
@@ -172,7 +181,6 @@ fun DropsScreen(
         }
     }
 
-    // Enlarged View Modal
     selectedNoteForEnlarge?.let { note ->
         EnlargedStickyNoteDialog(
             note = note,
@@ -189,8 +197,8 @@ fun DropsScreen(
             onShare = {
                 com.example.brainsticky.util.ShareHelper.shareText(
                     context = context,
-                    text = "【脑雾收集站 · 日常便签】\n${note.moodEmoji} ${note.content}\n— 记录于 脑雾收集站 (Brain Sticky)",
-                    title = if (lang == AppLanguage.CHINESE) "分享" else "Share Note"
+                    title = lang.shareLabel,
+                    text = note.content
                 )
             }
         )
@@ -202,13 +210,22 @@ fun DropsScreen(
             onDismissRequest = { noteToDelete = null },
             title = {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "确认删除便签？" else "Delete Note?",
+                    text = lang.pick("确认删除便签？", "確認刪除便籤？", "Delete Note?", "メモを削除しますか？", "메모를 삭제할까요?", "¿Eliminar nota?", "Supprimer la note ?", "Notiz löschen?"),
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "删除后将无法恢复，确定要删除这条便签吗？" else "This action cannot be undone. Are you sure you want to delete this note?"
+                    text = lang.pick(
+    "删除后将无法恢复，确定要删除这条便签吗？",
+    "刪除後將無法恢復，確定要刪除這條便籤嗎？",
+    "This action cannot be undone. Are you sure you want to delete this note?",
+    "削除すると元に戻せません。このメモを削除しますか？",
+    "삭제하면 복구할 수 없습니다. 이 메모를 삭제할까요?",
+    "No se podrá deshacer. ¿Seguro que quieres eliminar esta nota?",
+    "Cette action est irréversible. Supprimer cette note ?",
+    "Dies kann nicht rückgängig gemacht werden. Notiz wirklich löschen?"
+)
                 )
             },
             confirmButton = {
@@ -219,12 +236,12 @@ fun DropsScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text(if (lang == AppLanguage.CHINESE) "删除" else "Delete")
+                    Text(lang.deleteLabel)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { noteToDelete = null }) {
-                    Text(if (lang == AppLanguage.CHINESE) "取消" else "Cancel")
+                    Text(lang.cancelLabel)
                 }
             }
         )
@@ -422,9 +439,9 @@ fun EnlargedStickyNoteDialog(
                             Column {
                                 Text(
                                     text = if (isEditing) {
-                                        if (lang == AppLanguage.CHINESE) "编辑便签" else "Edit Note"
+                                        lang.pick("编辑便签", "編輯便籤", "Edit Note", "メモを編集", "메모 수정", "Editar nota", "Modifier", "Notiz bearbeiten")
                                     } else {
-                                        if (lang == AppLanguage.CHINESE) "便签详情" else "Note Detail"
+                                        lang.pick("便签详情", "便籤詳情", "Note Detail", "メモ詳細", "메모 상세", "Detalle de nota", "Détail", "Notizdetail")
                                     },
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
@@ -525,7 +542,7 @@ fun EnlargedStickyNoteDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "便签底色:" else "Background:",
+                            text = lang.pick("便签底色:", "便籤底色:", "Background:", "背景色:", "배경색:", "Fondo:", "Fond :", "Hintergrund:"),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                             color = Color.Black.copy(alpha = 0.6f)
@@ -557,7 +574,7 @@ fun EnlargedStickyNoteDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "字体颜色:" else "Font Color:",
+                            text = lang.pick("字体颜色:", "字體顏色:", "Font Color:", "文字色:", "글자색:", "Texto:", "Texte :", "Schrift:"),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                             color = Color.Black.copy(alpha = 0.6f)
@@ -608,11 +625,15 @@ fun EnlargedStickyNoteDialog(
                         // 保存按钮 (全宽、醒目)
                         Button(
                             onClick = {
-                                focusManager.clearFocus()
-                                keyboardController?.hide()
-                                onUpdate(note.copy(content = editedContent.trim(), colorHex = editedHex, textColorHex = editedTextColorHex, moodEmoji = editedEmoji))
-                                isEditing = false
+                                val cleaned = editedContent.trim()
+                                if (cleaned.isNotEmpty()) {
+                                    focusManager.clearFocus()
+                                    keyboardController?.hide()
+                                    onUpdate(note.copy(content = cleaned, colorHex = editedHex, textColorHex = editedTextColorHex, moodEmoji = editedEmoji))
+                                    isEditing = false
+                                }
                             },
+                            enabled = editedContent.isNotBlank(),
                             colors = ButtonDefaults.buttonColors(containerColor = BentoColors.NoteAmber),
                             shape = RoundedCornerShape(14.dp),
                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
@@ -620,7 +641,7 @@ fun EnlargedStickyNoteDialog(
                         ) {
                             Icon(Icons.Default.Check, contentDescription = "Save", tint = Color.White, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(if (lang == AppLanguage.CHINESE) "保存修改 ✨" else "Save Changes ✨", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text(lang.pick("保存修改 ✨", "儲存修改 ✨", "Save Changes ✨", "変更を保存 ✨", "변경사항 저장 ✨", "Guardar cambios ✨", "Enregistrer ✨", "Speichern ✨"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
                         }
                     } else {
                         // Normal view toolbar (Copy, Share, Edit, Delete)
@@ -637,7 +658,7 @@ fun EnlargedStickyNoteDialog(
                                     clipboard.setPrimaryClip(clip)
                                     Toast.makeText(
                                         context,
-                                        if (lang == AppLanguage.CHINESE) "已复制便签文本 📋" else "Copied to clipboard 📋",
+                                        lang.pick("已复制便签文本 📋", "已複製便籤文字 📋", "Copied to clipboard 📋", "コピーしました 📋", "클립보드에 복사됨 📋", "Copiado al portapapeles 📋", "Copié dans le presse-papiers 📋", "In Zwischenablage kopiert 📋"),
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 },
@@ -647,7 +668,7 @@ fun EnlargedStickyNoteDialog(
                             ) {
                                 Icon(Icons.Default.ContentCopy, contentDescription = "Copy", tint = Color.Black.copy(alpha = 0.75f), modifier = Modifier.size(15.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text(if (lang == AppLanguage.CHINESE) "复制" else "Copy", fontSize = 12.sp, color = Color.Black.copy(alpha = 0.75f))
+                                Text(lang.copyLabel, fontSize = 12.sp, color = Color.Black.copy(alpha = 0.75f))
                             }
 
                             // Share Button
@@ -659,7 +680,7 @@ fun EnlargedStickyNoteDialog(
                             ) {
                                 Icon(Icons.Default.Share, contentDescription = "Share", tint = Color.Black.copy(alpha = 0.75f), modifier = Modifier.size(15.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text(if (lang == AppLanguage.CHINESE) "分享" else "Share", fontSize = 12.sp, color = Color.Black.copy(alpha = 0.75f))
+                                Text(lang.shareLabel, fontSize = 12.sp, color = Color.Black.copy(alpha = 0.75f))
                             }
 
                             // Edit Button
@@ -671,7 +692,7 @@ fun EnlargedStickyNoteDialog(
                             ) {
                                 Icon(Icons.Default.Edit, contentDescription = "Edit", tint = Color.Black.copy(alpha = 0.75f), modifier = Modifier.size(15.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text(if (lang == AppLanguage.CHINESE) "编辑" else "Edit", fontSize = 12.sp, color = Color.Black.copy(alpha = 0.75f))
+                                Text(lang.editLabel, fontSize = 12.sp, color = Color.Black.copy(alpha = 0.75f))
                             }
 
                             // Delete Button
@@ -693,13 +714,22 @@ fun EnlargedStickyNoteDialog(
                 onDismissRequest = { showDeleteConfirm = false },
                 title = {
                     Text(
-                        text = if (lang == AppLanguage.CHINESE) "确认删除便签？" else "Delete Note?",
+                        text = lang.pick("确认删除便签？", "確認刪除便籤？", "Delete Note?", "メモを削除しますか？", "메모를 삭제할까요?", "¿Eliminar nota?", "Supprimer la note ?", "Notiz löschen?"),
                         fontWeight = FontWeight.Bold
                     )
                 },
                 text = {
                     Text(
-                        text = if (lang == AppLanguage.CHINESE) "删除后将无法恢复，确定要删除这条便签吗？" else "This action cannot be undone. Are you sure you want to delete this note?"
+                        text = lang.pick(
+    "删除后将无法恢复，确定要删除这条便签吗？",
+    "刪除後將無法恢復，確定要刪除這條便籤嗎？",
+    "This action cannot be undone. Are you sure you want to delete this note?",
+    "削除すると元に戻せません。このメモを削除しますか？",
+    "삭제하면 복구할 수 없습니다. 이 메모를 삭제할까요?",
+    "No se podrá deshacer. ¿Seguro que quieres eliminar esta nota?",
+    "Cette action est irréversible. Supprimer cette note ?",
+    "Dies kann nicht rückgängig gemacht werden. Notiz wirklich löschen?"
+)
                     )
                 },
                 confirmButton = {
@@ -710,12 +740,12 @@ fun EnlargedStickyNoteDialog(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Text(if (lang == AppLanguage.CHINESE) "删除" else "Delete", color = Color.White)
+                        Text(lang.deleteLabel, color = Color.White)
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showDeleteConfirm = false }) {
-                        Text(if (lang == AppLanguage.CHINESE) "取消" else "Cancel")
+                        Text(lang.cancelLabel)
                     }
                 }
             )

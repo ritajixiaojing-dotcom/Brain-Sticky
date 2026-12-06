@@ -45,7 +45,7 @@ struct UrgentTodoWidgetEntryView: View {
                         .font(.system(size: 12, weight: .bold))
                         .foregroundColor(.red)
                 }
-                Text("待办闪念")
+                Text(AppLanguageManager.shared.tr("待办闪念", "待辦閃念", "Quick Todo", "タスク", "할 일", "Tareas", "Tâches", "Aufgaben"))
                     .font(.system(size: 13, weight: .bold, design: .rounded))
                 Spacer()
                 Text("\(entry.remainingCount)")
@@ -65,7 +65,7 @@ struct UrgentTodoWidgetEntryView: View {
             Spacer(minLength: 0)
             
             HStack {
-                Text("即想即做，绝不遗忘")
+                Text(AppLanguageManager.shared.tr("即想即做，绝不遗忘", "即想即做，絕不遺忘", "Capture fast, never forget", "すぐ記録して忘れない", "바로 기록하고 잊지 마세요", "Captura rápido, sin olvidos", "Notez vite, n'oubliez rien", "Schnell notiert, nichts vergessen"))
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
                 Spacer()
@@ -84,8 +84,8 @@ public struct UrgentTodoWidget: Widget {
         StaticConfiguration(kind: kind, provider: UrgentTodoTimelineProvider()) { entry in
             UrgentTodoWidgetEntryView(entry: entry)
         }
-        .configurationDisplayName("待办闪念速览")
-        .description("在锁屏或桌面快速查看最近的紧急待办事项。")
+        .configurationDisplayName(AppLanguageManager.shared.tr("待办闪念速览", "待辦閃念速覽", "Quick Todos", "クイックタスク", "빠른 할 일", "Tareas rápidas", "Tâches rapides", "Schnelle Aufgaben"))
+        .description(AppLanguageManager.shared.tr("在锁屏或桌面快速查看最近的紧急待办事项。", "在鎖定畫面或桌面快速檢視緊急待辦事項。", "Quickly check urgent pending todos.", "ホーム画面で緊急タスクを確認。", "홈 화면에서 긴급 할 일을 빠르게 확인.", "Consulta tus tareas urgentes.", "Consultez vos tâches urgentes.", "Dringende Aufgaben im Blick."))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -150,8 +150,8 @@ public struct StickyNoteWidget: Widget {
         StaticConfiguration(kind: kind, provider: StickyNoteTimelineProvider()) { entry in
             StickyNoteWidgetEntryView(entry: entry)
         }
-        .configurationDisplayName("随身便利贴")
-        .description("在桌面放置随时可见的心情便签与灵感碎片。")
+        .configurationDisplayName(AppLanguageManager.shared.tr("随身便利贴", "隨身便利貼", "Sticky Notes", "ふせんメモ", "메모 위젯", "Notas rápidas", "Pense-bêtes", "Haftnotizen"))
+        .description(AppLanguageManager.shared.tr("在桌面放置随时可见的心情便签与灵感碎片。", "在桌面放置隨時可見的心情便籤與靈感碎片。", "Pin mood notes and inspiration to your screen.", "お気に入りのメモやひらめきをホーム画面に。", "기분 메모와 아이디어를 홈 화면에 고정하세요.", "Fija notas e ideas en tu pantalla.", "Épinglez vos notes et idées.", "Hefte Notizen an deinen Bildschirm."))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -192,7 +192,7 @@ struct GroceryWidgetEntryView: View {
                         .font(.system(size: 11, weight: .bold))
                         .foregroundColor(BentoColors.groceryMint)
                 }
-                Text("买菜清单")
+                Text(AppLanguageManager.shared.tr("买菜清单", "買菜清單", "Grocery List", "買い物リスト", "장보기 목록", "Compras", "Courses", "Einkauf"))
                     .font(.system(size: 13, weight: .bold, design: .rounded))
                 Spacer()
                 ProgressView(value: entry.progress)
@@ -228,8 +228,8 @@ public struct GroceryWidget: Widget {
         StaticConfiguration(kind: kind, provider: GroceryWidgetTimelineProvider()) { entry in
             GroceryWidgetEntryView(entry: entry)
         }
-        .configurationDisplayName("超市买菜清单")
-        .description("在桌面快速核对未买生鲜与百货。")
+        .configurationDisplayName(AppLanguageManager.shared.tr("超市买菜清单", "超市買菜清單", "Market & Grocery", "買い物リスト", "장보기 목록", "Lista de compras", "Liste de courses", "Einkaufsliste"))
+        .description(AppLanguageManager.shared.tr("在桌面快速核对未买生鲜与百货。", "在桌面快速核對未買生鮮與百貨。", "Check pending grocery items at a glance.", "買い忘れがないかひと目で確認。", "남은 장보기 품목을 한눈에 확인하세요.", "Revisa rápidamente tus compras pendientes.", "Vérifiez vos courses en un coup d'œil.", "Offene Einkäufe sofort im Blick."))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

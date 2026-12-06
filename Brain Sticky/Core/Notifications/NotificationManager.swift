@@ -15,14 +15,18 @@ public final class NotificationManager: NSObject, UNUserNotificationCenterDelega
     public static let shared = NotificationManager()
     @Published public var pendingRoute: String? = nil
     
+    private var notificationCenter: UNUserNotificationCenter? {
+        Bundle.main.bundleURL.pathExtension == "app" ? UNUserNotificationCenter.current() : nil
+    }
+
     private override init() {
         super.init()
-        UNUserNotificationCenter.current().delegate = self
+        notificationCenter?.delegate = self
     }
     
     /// 请求系统通知权限 (横幅 + 声音 + 角标)
     public func requestAuthorization() {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { granted, error in
+        notificationCenter?.requestAuthorization(options: [.alert, .badge, .sound]) { granted, error in
             if granted {
                 print("[Brain Sticky] 🔔 Notification authorization granted.")
             } else if let error = error {
@@ -68,19 +72,37 @@ public final class NotificationManager: NSObject, UNUserNotificationCenterDelega
     
     /// 调度待办事项定时提醒
     public func scheduleTodoReminder(item: TodoItem) {
-        guard let minutes = item.reminderMinutes, minutes > 0 else { return }
+        guard let minutes = item.reminderMinutes, minutes > 0,
+              let center = notificationCenter else { return }
         
         // 自动检查并请求通知权限
-        UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
+        center.getNotificationSettings { [weak self] settings in
             if settings.authorizationStatus == .notDetermined {
                 self?.requestAuthorization()
             }
         }
         
-        let isChinese = AppLanguageManager.shared.currentLanguage == .chinese
         let content = UNMutableNotificationContent()
-        content.title = isChinese ? "⏰ 脑雾待办提醒 · 时间到了！" : "⏰ Brain Sticky Todo Alert"
-        content.body = isChinese ? "「\(item.title)」设定时间已到，快去完成吧～" : "Time's up for \"\(item.title)\"!"
+        content.title = AppLanguageManager.shared.tr(
+            "⏰ 脑雾待办提醒 · 时间到了！",
+            "⏰ 腦霧待辦提醒 · 時間到了！",
+            "⏰ Brain Sticky Todo Alert",
+            "⏰ Brain Sticky タスク通知",
+            "⏰ Brain Sticky 할 일 알림",
+            "⏰ Alerta de tarea · Brain Sticky",
+            "⏰ Rappel Brain Sticky",
+            "⏰ Brain Sticky Aufgabenerinnerung"
+        )
+        content.body = AppLanguageManager.shared.tr(
+            "「\(item.title)」设定时间已到，快去完成吧～",
+            "「\(item.title)」設定時間已到，快去完成吧～",
+            "Time's up for \"\(item.title)\"!",
+            "「\(item.title)」の時間になりました！",
+            "\"\(item.title)\" 예정 시간이 되었습니다!",
+            "¡Se acabó el tiempo para \"\(item.title)\"!",
+            "Il est l'heure pour « \(item.title) » !",
+            "Zeit abgelaufen für „\(item.title)“!"
+        )
         content.sound = .default
         content.badge = 1
         content.userInfo = ["itemId": item.id.uuidString, "type": "todo"]
@@ -93,7 +115,7 @@ public final class NotificationManager: NSObject, UNUserNotificationCenterDelega
             trigger: trigger
         )
         
-        UNUserNotificationCenter.current().add(request) { error in
+        center.add(request) { error in
             if let error = error {
                 print("[Brain Sticky] ❌ Failed to schedule notification: \(error)")
             } else {
@@ -112,18 +134,36 @@ public final class NotificationManager: NSObject, UNUserNotificationCenterDelega
     
     /// 取消待办提醒
     public func cancelTodoReminder(id: UUID) {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["todo-\(id.uuidString)"])
+        notificationCenter?.removePendingNotificationRequests(withIdentifiers: ["todo-\(id.uuidString)"])
         print("[Brain Sticky] 🗑️ Cancelled notification for: \(id.uuidString)")
     }
     
     /// 调度心愿冷静期到期提醒
     public func scheduleWishlistCoolOffAlert(item: WishlistItem) {
-        guard item.daysRemaining > 0 && item.coolOffDaysTotal < 9999 else { return }
+        guard item.daysRemaining > 0 && item.coolOffDaysTotal < 9999,
+              let center = notificationCenter else { return }
         
-        let isChinese = AppLanguageManager.shared.currentLanguage == .chinese
         let content = UNMutableNotificationContent()
-        content.title = isChinese ? "🎁 剁手提醒" : "🎁 Cooling-Off Ended"
-        content.body = isChinese ? "「\(item.title)」的冷静期已结束，来看看现在是否依然想买？" : "Cooling-off period for \"\(item.title)\" ended. Still want to buy it?"
+        content.title = AppLanguageManager.shared.tr(
+            "🎁 剁手提醒",
+            "🎁 剁手提醒",
+            "🎁 Cooling-Off Ended",
+            "🎁 クールダウン終了",
+            "🎁 냉각 기간 종료",
+            "🎁 Fin del período de espera",
+            "🎁 Fin de réflexion",
+            "🎁 Bedenkzeit abgelaufen"
+        )
+        content.body = AppLanguageManager.shared.tr(
+            "「\(item.title)」的冷静期已结束，来看看现在是否依然想买？",
+            "「\(item.title)」的冷靜期已結束，來看看現在是否依然想買？",
+            "Cooling-off period for \"\(item.title)\" ended. Still want to buy it?",
+            "「\(item.title)」のクールダウン期間が終了しました。まだ欲しいですか？",
+            "\"\(item.title)\"의 냉각 기간이 끝났습니다. 지금도 사고 싶으신가요?",
+            "Terminó la espera de \"\(item.title)\". ¿Aún quieres comprarlo?",
+            "Le délai de réflexion pour « \(item.title) » est terminé. Toujours envie ?",
+            "Die Bedenkzeit für „\(item.title)“ ist vorbei. Noch kaufen?"
+        )
         content.sound = .default
         content.userInfo = ["itemId": item.id.uuidString, "type": "wishlist"]
         
@@ -135,7 +175,7 @@ public final class NotificationManager: NSObject, UNUserNotificationCenterDelega
             trigger: trigger
         )
         
-        UNUserNotificationCenter.current().add(request)
+        center.add(request)
     }
     
     // MARK: - UNUserNotificationCenterDelegate (确保在前台与后台均能弹出横幅与声音、触觉震动)

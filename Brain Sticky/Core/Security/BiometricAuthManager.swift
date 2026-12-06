@@ -37,7 +37,7 @@ public final class BiometricAuthManager: ObservableObject {
         case .faceID: return "Face ID"
         case .touchID: return "Touch ID"
         case .opticID: return "Optic ID"
-        default: return "密码解锁"
+        default: return AppLanguageManager.shared.tr("密码解锁", "密碼解鎖", "Passcode", "パスコード", "암호", "Código", "Code", "Code")
         }
     }
     
@@ -50,9 +50,29 @@ public final class BiometricAuthManager: ObservableObject {
         }
     }
     
-    public func authenticate(reason: String = "解锁您的健忘密码保险盒", completion: ((Bool) -> Void)? = nil) {
+    public func authenticate(reason: String? = nil, completion: ((Bool) -> Void)? = nil) {
         let context = LAContext()
-        context.localizedCancelTitle = "取消"
+        context.localizedCancelTitle = AppLanguageManager.shared.localized(.cancel)
+        let localizedReason = reason ?? AppLanguageManager.shared.tr(
+            "解锁您的健忘密码保险盒",
+            "解鎖您的健忘密碼保險盒",
+            "Unlock your password vault",
+            "パスワード保管庫のロックを解除",
+            "비밀번호 보관함 잠금 해제",
+            "Desbloquea tu bóveda de contraseñas",
+            "Déverrouillez votre coffre-fort",
+            "Passwort-Tresor entsperren"
+        )
+        let failureFallback = AppLanguageManager.shared.tr(
+            "验证未通过",
+            "驗證未通過",
+            "Authentication failed",
+            "認証に失敗しました",
+            "인증에 실패했습니다",
+            "Autenticación fallida",
+            "Échec de l'authentification",
+            "Authentifizierung fehlgeschlagen"
+        )
         
         var error: NSError?
         // Fallback to device passcode if biometrics not available or failed
@@ -60,16 +80,18 @@ public final class BiometricAuthManager: ObservableObject {
             ? .deviceOwnerAuthenticationWithBiometrics 
             : .deviceOwnerAuthentication
             
-        context.evaluatePolicy(policy, localizedReason: reason) { [weak self] success, authError in
-            Task { @MainActor in
+        context.evaluatePolicy(policy, localizedReason: localizedReason) { [weak self] success, authError in
+            let errDesc = authError?.localizedDescription ?? failureFallback
+            DispatchQueue.main.async {
+                guard let self = self else { return }
                 if success {
-                    self?.isVaultUnlocked = true
-                    self?.authErrorMessage = nil
+                    self.isVaultUnlocked = true
+                    self.authErrorMessage = nil
                     HapticManager.shared.notification(.success)
                     completion?(true)
                 } else {
-                    self?.isVaultUnlocked = false
-                    self?.authErrorMessage = authError?.localizedDescription ?? "验证未通过"
+                    self.isVaultUnlocked = false
+                    self.authErrorMessage = errDesc
                     HapticManager.shared.notification(.error)
                     completion?(false)
                 }

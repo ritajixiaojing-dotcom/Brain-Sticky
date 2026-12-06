@@ -27,6 +27,8 @@ struct Brain_StickyApp: App {
             if newPhase == .background {
                 // Auto lock password vault on backgrounding
                 authManager.lockVault()
+            } else if newPhase == .active {
+                store.refreshHabitStatesIfNeeded()
             }
         }
     }

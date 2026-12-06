@@ -1,0 +1,5 @@
+/* 日本語 App Store & ホーム画面表示名 */
+"CFBundleDisplayName" = "Brain Sticky";
+"CFBundleName" = "Brain Sticky";
+"NSFaceIDUsageDescription" = "Face ID / Touch ID を使用してパスワード保管庫を安全にロック解除します 🔐";
+"NSUserNotificationsUsageDescription" = "ウィッシュリストのクールダウン終了やタスクのリマインダー通知を受け取ります 🫧";

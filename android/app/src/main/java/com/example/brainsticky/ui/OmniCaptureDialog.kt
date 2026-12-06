@@ -61,7 +61,7 @@ fun OmniCaptureDialog(
                             .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "日常便签" else "Daily Note",
+                            text = lang.pick("日常便签", "日常便籤", "Daily Note", "メモ", "일상 메모", "Nota diaria", "Note quotidienne", "Tagesnotiz"),
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
@@ -69,7 +69,7 @@ fun OmniCaptureDialog(
                     }
 
                     TextButton(onClick = onDismiss) {
-                        Text(if (lang == AppLanguage.CHINESE) "取消" else "Cancel")
+                        Text(lang.cancelLabel)
                     }
                 }
 
@@ -87,7 +87,16 @@ fun OmniCaptureDialog(
                         onValueChange = { contentText = it },
                         placeholder = {
                             Text(
-                                if (lang == AppLanguage.CHINESE) "写下此刻的想法与日常碎碎念..." else "Write down thoughts & moments...",
+                                lang.pick(
+                                    "写下此刻的想法与日常碎碎念...",
+                                    "寫下此刻的想法與日常碎碎念...",
+                                    "Write down thoughts & moments...",
+                                    "今の思いやメモを書き留めましょう...",
+                                    "지금 떠오르는 생각과 일상을 적어보세요...",
+                                    "Escribe tus pensamientos y momentos...",
+                                    "Notez vos pensées et moments du jour...",
+                                    "Schreibe Gedanken und Momente auf..."
+                                ),
                                 color = BentoColors.colorForHex(selectedTextColorHex).copy(alpha = 0.55f),
                                 fontSize = 14.sp
                             )
@@ -106,7 +115,7 @@ fun OmniCaptureDialog(
 
                 // Pastel Colors Picker
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "便签底色" else "Background",
+                    text = lang.pick("便签底色", "便籤底色", "Background", "背景色", "배경색", "Fondo", "Fond", "Hintergrund"),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                 )
@@ -140,7 +149,7 @@ fun OmniCaptureDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (lang == AppLanguage.CHINESE) "字体颜色" else "Font Color",
+                        text = lang.pick("字体颜色", "字體顏色", "Font Color", "文字色", "글자색", "Color de texto", "Couleur du texte", "Textfarbe"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
@@ -157,7 +166,7 @@ fun OmniCaptureDialog(
                             .padding(horizontal = 8.dp, vertical = 2.dp)
                     ) {
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "Aa 字体预览" else "Aa Preview",
+                            text = lang.pick("Aa 字体预览", "Aa 字體預覽", "Aa Preview", "Aa プレビュー", "Aa 미리보기", "Aa Vista previa", "Aa Aperçu", "Aa Vorschau"),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = BentoColors.colorForHex(selectedTextColorHex)
@@ -189,7 +198,7 @@ fun OmniCaptureDialog(
 
                 // Mood Emojis
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "选择心情" else "Choose Mood",
+                    text = lang.pick("选择心情", "選擇心情", "Choose Mood", "気分を選ぶ", "기분 선택", "Estado de ánimo", "Humeur", "Stimmung"),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                 )
@@ -241,7 +250,7 @@ fun OmniCaptureDialog(
                     colors = ButtonDefaults.buttonColors(containerColor = BentoColors.NoteAmber)
                 ) {
                     Text(
-                        text = if (lang == AppLanguage.CHINESE) "保存" else "Save",
+                        text = lang.saveLabel,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
                         color = Color.White

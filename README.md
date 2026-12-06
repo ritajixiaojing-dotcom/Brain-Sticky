@@ -14,13 +14,14 @@
   <a href="#-ios-implementation"><img src="https://img.shields.io/badge/iOS-17.0+-pink.svg?style=flat-square&logo=apple" alt="iOS 17+" /></a>
   <img src="https://img.shields.io/badge/Swift-5.10-orange.svg?style=flat-square&logo=swift" alt="Swift 5.10" />
   <img src="https://img.shields.io/badge/SwiftUI-Native-blue.svg?style=flat-square" alt="SwiftUI" />
-  <img src="https://img.shields.io/badge/App%20Store-v1.7.9%20Updated-success.svg?style=flat-square&logo=apple" alt="App Store v1.7.9" />
+  <img src="https://img.shields.io/badge/App%20Store-v1.9.0%20Uploaded-success.svg?style=flat-square&logo=apple" alt="App Store v1.9.0" />
   <!-- Android Badges -->
   <a href="#-android-implementation"><img src="https://img.shields.io/badge/Android-14%20(API%2036)-green.svg?style=flat-square&logo=android" alt="Android 14" /></a>
   <img src="https://img.shields.io/badge/Kotlin-2.3-purple.svg?style=flat-square&logo=kotlin" alt="Kotlin 2.3" />
   <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-blue.svg?style=flat-square" alt="Jetpack Compose" />
-  <img src="https://img.shields.io/badge/Google%20Play-Closed%20Testing%20v1.3.0-yellow.svg?style=flat-square&logo=googleplay" alt="Google Play v1.3.0" />
-  <!-- Privacy Badges -->
+  <img src="https://img.shields.io/badge/Google%20Play-v1.4.0%20Ready%20(Closed%20Testing)-yellow.svg?style=flat-square&logo=googleplay" alt="Google Play v1.4.0" />
+  <!-- Privacy & i18n Badges -->
+  <img src="https://img.shields.io/badge/Languages-8%20Locales-blueviolet.svg?style=flat-square" alt="8 Languages" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20Offline-brightgreen.svg?style=flat-square" alt="100% Offline" />
   <img src="https://img.shields.io/badge/Security-Hardware%20Biometrics-red.svg?style=flat-square" alt="Hardware Biometrics" />
 </p>
@@ -33,12 +34,14 @@
 
 | Platform | Native Technology Stack | Target / SDK | Production Release Status | Current Release Track |
 | :--- | :--- | :--- | :--- | :--- |
-| 🍏 **iOS** | **Swift 5.10** + **SwiftUI** + Combine | iOS 17.0+ / iPadOS / macOS | **v1.7.9 (Build 1)** | **App Store** (Synced Parity Release, v1.7.8 Live) |
-| 🤖 **Android** | **Kotlin 2.3** + **Jetpack Compose** + Material 3 | Android 7.0 - 16 (minSdk 24, targetSdk 36) | **v1.3.0 (Build 14)** | **Google Play Console** (Closed Testing Track) |
+| 🍏 **iOS** | **Swift 5.10** + **SwiftUI** + Combine | iOS 17.0+ / iPadOS | **v1.9.0 (Build 1)** | **App Store Connect** (Uploaded via Xcode Archive) |
+| 🤖 **Android** | **Kotlin 2.3** + **Jetpack Compose** + Material 3 | Android 7.0 - 16 (minSdk 24, targetSdk 36) | **v1.4.0 (Build 15)** | **Google Play Console** (Signed AAB Ready for Closed Testing Track) |
 
-### 🔄 Latest Dual-Platform Sync (`iOS v1.7.9` & `Android v1.3.0`)
-- **🍏 iOS (`v1.7.9`)**: Fixed Frequent Items Drawer presentation (`常购库`), added Clear Bought safety confirmation dialog, enabled multiline auto-wrapping & batch paste in Focus Todo, localized reminders (EN/ZH) with notification tap-to-open deep linking, and added Settings feedback entry.
-- **🤖 Android (`v1.3.0 Build 14`)**: Synced Item Category editor (`物品品类`) & Frequent Items Drawer (`常购库`), enabled multiline Todo input, migrated away from `USE_EXACT_ALARM` with Android 12+ alarm fallback resilience, added notification deep linking & dynamic version/feedback display.
+### 🌐 Latest Dual-Platform Upgrade (`iOS v1.9.0` & `Android v1.4.0`)
+- **8-Language Native Localization**: Full UI, model enums, habit presets, sample data, notifications/widgets, and OS system permission strings localized in **简体中文**, **繁體中文**, **English**, **日本語**, **한국어**, **Español**, **Français**, and **Deutsch**.
+- **Prominent Top-Right Language Switcher & Settings Grid**: High-contrast top-right `🌐 <Lang> ⌄` switcher pill with one-tap dropdown menu on the home dashboard, plus a clean 2×4 language grid in Settings on both iOS and Android.
+- **Cloud Check-In Bug Fix (`打过卡还在云朵里`)**: Unified canonical 24-hour check-in state (`CustomEntryItem.isCheckedInActive`) and midnight/startup refresh (`refreshHabitStatesIfNeeded` / `refreshHabitCycleStates`), immediately removing checked-in habits from Clouds count and Overview while keeping them excluded across midnights and app restarts until the 24h cycle expires.
+- **Cross-Platform Hardening & Verification**: Fixed comma-decimal price parsing (`"199,50"`), OmniClassifier wishlist intent priority (`"想买"` before `"买"`), built-in habit preset deduplication across all 8 languages, non-truncating Bento dashboard header scaling (`fr`/`de`/`es`/`en`/`ja`/`ko`/`zh`/`zh-Hant`), and verified across 10 full build/UI/regression passes (`20/20` Android JUnit + `7/7` iOS Simulator core checks).
 
 ---
 
@@ -158,7 +161,7 @@ Brain-Sticky/
 │   ├── Core/                              # DataStore, BiometricAuth, NotificationManager
 │   ├── Features/                          # Feature modules (Dashboard, PasswordVault, etc.)
 │   ├── Assets.xcassets/                   # App icons, color palettes, vector assets
-│   └── zh-Hans.lproj / en.lproj           # Dual-language localization strings
+│   └── {zh-Hans,zh-Hant,en,ja,ko,es,fr,de}.lproj  # 8-language InfoPlist localization strings
 │
 ├── Brain Sticky.xcodeproj/                # 🛠️ Xcode Project Configuration
 ├── docs/screenshots/                     # 📸 Side-by-side screenshots (iOS & Android)
@@ -184,7 +187,7 @@ Both platforms maintain isolated unit test suites ensuring core business logic i
   cd android
   ./gradlew testDebugUnitTest
   ```
-- **Test Results**: All 14 JUnit test cases (24 Gradle unit test tasks) execute with **0 failures**.
+- **Test Results**: All 20 JUnit test cases execute with **0 failures** (covering 8-language cycle/persistence/seeding, Cloud check-in 24h exclusion across midnight, comma-decimal pricing, and multi-module workflows), alongside 7 iOS Core Simulator verification checks.
 
 ---
 

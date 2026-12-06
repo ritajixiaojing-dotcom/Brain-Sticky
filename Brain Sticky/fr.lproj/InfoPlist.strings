@@ -1,0 +1,5 @@
+/* Français App Store & nom affiché sur l'écran d'accueil */
+"CFBundleDisplayName" = "Brain Sticky";
+"CFBundleName" = "Brain Sticky";
+"NSFaceIDUsageDescription" = "Utilisez Face ID / Touch ID pour déverrouiller votre coffre-fort en toute sécurité 🔐";
+"NSUserNotificationsUsageDescription" = "Activez les notifications pour recevoir vos rappels de tâches et fins de réflexion 🫧";

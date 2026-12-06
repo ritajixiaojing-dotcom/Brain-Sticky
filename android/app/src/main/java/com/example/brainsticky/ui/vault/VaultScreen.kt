@@ -51,7 +51,7 @@ fun VaultScreen(
             TopAppBar(
                 title = {
                     Text(
-                        if (lang == AppLanguage.CHINESE) "密码钥匙盒" else "Password Box",
+                        lang.pick("密码钥匙盒", "密碼鑰匙盒", "Password Box", "パスワード金庫", "비밀번호 보관함", "Bóveda de claves", "Coffre de mots de passe", "Passwort-Tresor"),
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -101,7 +101,7 @@ fun VaultScreen(
                         ) {
                             Text(text = "🔐", fontSize = 18.sp)
                             Text(
-                                text = if (lang == AppLanguage.CHINESE) "✨ 新建钥匙与密码账号..." else "✨ Add new secret or password...",
+                                text = lang.pick("✨ 新建钥匙与密码账号...", "✨ 新增鑰匙與密碼帳號...", "✨ Add new secret or password...", "✨ 新しいパスワードを追加...", "✨ 새 비밀번호 또는 키 추가...", "✨ Añadir nueva clave o secreto...", "✨ Ajouter un mot de passe...", "✨ Neues Passwort hinzufügen..."),
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 14.sp,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -155,13 +155,22 @@ fun VaultScreen(
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                text = if (lang == AppLanguage.CHINESE) "新建钥匙与密码" else "Add New Password",
+                                text = lang.pick("新建钥匙与密码", "新增鑰匙與密碼", "Add New Password", "新規パスワード", "새 비밀번호 추가", "Nueva contraseña", "Nouveau mot de passe", "Neues Passwort"),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = if (lang == AppLanguage.CHINESE) "轻点卡片，安全记录您的账号与密码 ✨" else "Tap card to securely store your passwords ✨",
+                                text = lang.pick(
+                                    "轻点卡片，安全记录您的账号与密码 ✨",
+                                    "輕點卡片，安全記錄您的帳號與密碼 ✨",
+                                    "Tap card to securely store your passwords ✨",
+                                    "タップしてパスワードを安全に保存 ✨",
+                                    "카드를 눌러 비밀번호를 안전하게 보관하세요 ✨",
+                                    "Toca la tarjeta para guardar tus claves ✨",
+                                    "Touchez pour enregistrer vos accès en sécurité ✨",
+                                    "Tippe hier, um Zugänge sicher zu speichern ✨"
+                                ),
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -177,7 +186,7 @@ fun VaultScreen(
                     items(dataStore.vaultItems, key = { it.id }) { item ->
                         com.example.brainsticky.ui.components.SwipeToDeleteContainer(
                             onDelete = { vaultToDelete = item },
-                            deleteLabel = if (lang == AppLanguage.CHINESE) "删除" else "Delete"
+                            deleteLabel = lang.deleteLabel
                         ) {
                             VaultCardRow(
                                 item = item,
@@ -200,13 +209,22 @@ fun VaultScreen(
             onDismissRequest = { vaultToDelete = null },
             title = {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "确认删除此密码记录？" else "Delete Password Item?",
+                    text = lang.pick("确认删除此密码记录？", "確認刪除此密碼記錄？", "Delete Password Item?", "このパスワードを削除しますか？", "이 비밀번호를 삭제할까요?", "¿Eliminar esta clave?", "Supprimer ce mot de passe ?", "Passwort löschen?"),
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "确定要删除「${item.title}」的密码记录吗？" else "Are you sure you want to delete \"${item.title}\"?"
+                    text = lang.pick(
+                        "确定要删除「${item.title}」的密码记录吗？",
+                        "確定要刪除「${item.title}」的密碼記錄嗎？",
+                        "Are you sure you want to delete \"${item.title}\"?",
+                        "「${item.title}」を削除してもよろしいですか？",
+                        "\"${item.title}\" 항목을 삭제할까요?",
+                        "¿Seguro que quieres eliminar \"${item.title}\"?",
+                        "Voulez-vous vraiment supprimer « ${item.title} » ?",
+                        "\"${item.title}\" wirklich löschen?"
+                    )
                 )
             },
             confirmButton = {
@@ -217,12 +235,12 @@ fun VaultScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text(if (lang == AppLanguage.CHINESE) "删除" else "Delete")
+                    Text(lang.deleteLabel)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { vaultToDelete = null }) {
-                    Text(if (lang == AppLanguage.CHINESE) "取消" else "Cancel")
+                    Text(lang.cancelLabel)
                 }
             }
         )
@@ -374,14 +392,14 @@ fun VaultCardRow(
                             clipboardManager.setText(AnnotatedString(item.secretValue))
                             Toast.makeText(
                                 context,
-                                if (lang == AppLanguage.CHINESE) "已复制密码到剪贴板 ✨" else "Password copied ✨",
+                                lang.pick("已复制密码到剪贴板 ✨", "已複製密碼到剪貼簿 ✨", "Password copied ✨", "パスワードをコピーしました ✨", "비밀번호가 복사되었습니다 ✨", "Clave copiada ✨", "Mot de passe copié ✨", "Passwort kopiert ✨"),
                                 Toast.LENGTH_SHORT
                             ).show()
                         },
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                     ) {
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "复制" else "Copy",
+                            text = lang.copyLabel,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = BentoColors.VaultViolet
@@ -428,9 +446,9 @@ fun AddVaultDialog(
             ) {
                 Text(
                     text = if (initialItem != null) {
-                        if (lang == AppLanguage.CHINESE) "修改密码钥匙" else "Edit Vault Entry"
+                        lang.pick("修改密码钥匙", "修改密碼鑰匙", "Edit Vault Entry", "パスワードを編集", "비밀번호 수정", "Editar clave", "Modifier le mot de passe", "Eintrag bearbeiten")
                     } else {
-                        if (lang == AppLanguage.CHINESE) "新建密码钥匙" else "New Vault Entry"
+                        lang.pick("新建密码钥匙", "新增密碼鑰匙", "New Vault Entry", "新規パスワード", "새 비밀번호", "Nueva clave", "Nouveau mot de passe", "Neuer Eintrag")
                     },
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp
@@ -440,7 +458,7 @@ fun AddVaultDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text(if (lang == AppLanguage.CHINESE) "主题 (如: 门锁 / WiFi / 证件)" else "Subject (e.g. Door Lock / WiFi / ID)") },
+                    label = { Text(lang.pick("主题 (如: 门锁 / WiFi / 证件)", "主題 (如: 門鎖 / WiFi / 證件)", "Subject (e.g. Door Lock / WiFi / ID)", "件名 (例: 玄関キー / WiFi / ID)", "제목 (예: 도어락 / WiFi / 신분증)", "Tema (ej. Portal / WiFi / DNI)", "Objet (ex. Code / Wi-Fi / ID)", "Betreff (z. B. Tür / WLAN / Ausweis)")) },
                     singleLine = false,
                     minLines = 1,
                     maxLines = 4,
@@ -451,7 +469,7 @@ fun AddVaultDialog(
                 OutlinedTextField(
                     value = secret,
                     onValueChange = { secret = it },
-                    label = { Text(if (lang == AppLanguage.CHINESE) "密码 / 密钥" else "Password / Secret") },
+                    label = { Text(lang.pick("密码 / 密钥", "密碼 / 金鑰", "Password / Secret", "パスワード / キー", "비밀번호 / 키", "Contraseña / Clave", "Mot de passe / Clé", "Passwort / Schlüssel")) },
                     singleLine = false,
                     minLines = 1,
                     maxLines = 4,
@@ -462,8 +480,8 @@ fun AddVaultDialog(
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = { Text(if (lang == AppLanguage.CHINESE) "备注 (选填)" else "Notes / Remarks (Optional)") },
-                    placeholder = { Text(if (lang == AppLanguage.CHINESE) "记录补充说明、使用提示或备忘..." else "Additional remarks, usage hints...") },
+                    label = { Text(lang.pick("备注 (选填)", "備註 (選填)", "Notes / Remarks (Optional)", "メモ (任意)", "메모 (선택 사항)", "Notas (opcional)", "Notes (facultatif)", "Notizen (optional)")) },
+                    placeholder = { Text(lang.pick("记录补充说明、使用提示或备忘...", "記錄補充說明、使用提示或備忘...", "Additional remarks, usage hints...", "補足説明やヒントを入力...", "추가 설명이나 참고 사항 입력...", "Detalles o recordatorios...", "Précisions ou rappels...", "Zusätzliche Hinweise...")) },
                     singleLine = false,
                     minLines = 2,
                     maxLines = 5,
@@ -476,7 +494,7 @@ fun AddVaultDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text(if (lang == AppLanguage.CHINESE) "取消" else "Cancel")
+                        Text(lang.cancelLabel)
                     }
 
                     Spacer(modifier = Modifier.width(8.dp))
@@ -508,7 +526,7 @@ fun AddVaultDialog(
                         enabled = title.isNotBlank() && secret.isNotBlank(),
                         colors = ButtonDefaults.buttonColors(containerColor = BentoColors.VaultViolet)
                     ) {
-                        Text(if (lang == AppLanguage.CHINESE) "保存" else "Save")
+                        Text(lang.saveLabel)
                     }
                 }
             }
@@ -587,7 +605,7 @@ fun ZoomVaultDialog(
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = BentoColors.VaultViolet)
                 ) {
-                    Text(if (lang == AppLanguage.CHINESE) "完成" else "Done")
+                    Text(lang.pick("完成", "完成", "Done", "完了", "완료", "Listo", "Terminé", "Fertig"))
                 }
             }
         }

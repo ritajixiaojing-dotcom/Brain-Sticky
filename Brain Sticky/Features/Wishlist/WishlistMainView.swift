@@ -80,9 +80,9 @@ public struct WishlistMainView: View {
     
     var displayedBudgetLabel: String {
         if viewTab == .abandoned {
-            return langManager.currentLanguage == .chinese ? "已省下" : "Saved"
+            return langManager.tr("已省下", "已省下", "Saved", "節約額", "절약액", "Ahorrado", "Économisé", "Gespart")
         } else {
-            return langManager.currentLanguage == .chinese ? "总额" : "Total"
+            return langManager.tr("总额", "總額", "Total", "合計", "총액", "Total", "Total", "Gesamt")
         }
     }
     
@@ -96,9 +96,9 @@ public struct WishlistMainView: View {
     
     var displayedCountLabel: String {
         switch viewTab {
-        case .cooling: return langManager.currentLanguage == .chinese ? "剁手" : "Wishlist"
-        case .achieved: return langManager.currentLanguage == .chinese ? "已买" : "Bought"
-        case .abandoned: return langManager.currentLanguage == .chinese ? "放弃" : "Passed"
+        case .cooling: return langManager.tr("剁手", "購物欲", "Wishlist", "欲しい物", "위시리스트", "Deseos", "Envies", "Wünsche")
+        case .achieved: return langManager.tr("已买", "已買", "Bought", "購入済", "구매 완료", "Comprado", "Acheté", "Gekauft")
+        case .abandoned: return langManager.tr("放弃", "放棄", "Passed", "見送り", "포기", "Pasado", "Abandonné", "Verzichtet")
         }
     }
     
@@ -204,7 +204,7 @@ public struct WishlistMainView: View {
                                 .font(.system(size: isCountZoomed ? 34 : 19, weight: .heavy, design: .rounded))
                                 .foregroundColor(isCountZoomed ? (viewTab == .abandoned ? BentoColors.groceryMint : BentoColors.wishlistRuby) : .primary)
                                 .contentTransition(.numericText())
-                            Text(langManager.currentLanguage == .chinese ? "件" : " items")
+                            Text(langManager.tr("件", "件", " items", " 点", "개", " art.", " art.", " Art."))
                                 .font(.system(size: isCountZoomed ? 14 : 12, weight: .bold, design: .rounded))
                                 .foregroundColor(.secondary)
                         }
@@ -284,13 +284,13 @@ public struct WishlistMainView: View {
                                 Button(role: .destructive) {
                                     itemToDelete = item
                                 } label: {
-                                    Label(langManager.currentLanguage == .chinese ? "彻底删除" : "Delete", systemImage: "trash.slash.fill")
+                                    Label(langManager.tr("彻底删除", "徹底刪除", "Delete", "完全削除", "완전 삭제", "Eliminar", "Supprimer", "Endgültig löschen"), systemImage: "trash.slash.fill")
                                 }
                             } else {
                                 Button(role: .destructive) {
                                     itemToDelete = item
                                 } label: {
-                                    Label(langManager.currentLanguage == .chinese ? "放弃" : "Pass", systemImage: "trash.fill")
+                                    Label(langManager.tr("放弃", "放棄", "Pass", "見送る", "포기", "Pasar", "Passer", "Verzichten"), systemImage: "trash.fill")
                                 }
                             }
                         }
@@ -301,7 +301,7 @@ public struct WishlistMainView: View {
                                         store.restoreWishlistItem(id: item.id)
                                     }
                                 } label: {
-                                    Label(langManager.currentLanguage == .chinese ? "恢复" : "Restore", systemImage: "arrow.uturn.backward")
+                                    Label(langManager.tr("恢复", "恢復", "Restore", "戻す", "복원", "Restaurar", "Restaurer", "Wiederherstellen"), systemImage: "arrow.uturn.backward")
                                 }
                                 .tint(BentoColors.wishlistRuby)
                             }
@@ -326,14 +326,14 @@ public struct WishlistMainView: View {
             }
         }
         .alert(
-            langManager.currentLanguage == .chinese ? "确认删除此心愿？" : "Delete Wishlist Item?",
+            langManager.tr("确认删除此心愿？", "確認刪除此心願？", "Delete Wishlist Item?", "この欲しい物を削除しますか？", "이 위시리스트를 삭제할까요?", "¿Eliminar artículo?", "Supprimer cet article ?", "Wunsch löschen?"),
             isPresented: Binding(
                 get: { itemToDelete != nil },
                 set: { if !$0 { itemToDelete = nil } }
             ),
             presenting: itemToDelete
         ) { item in
-            Button(langManager.currentLanguage == .chinese ? "确认删除" : "Delete", role: .destructive) {
+            Button(langManager.tr("确认删除", "確認刪除", "Delete", "削除", "삭제", "Eliminar", "Supprimer", "Löschen"), role: .destructive) {
                 withAnimation(.spring()) {
                     if item.isAbandoned {
                         store.deleteWishlistItem(id: item.id)
@@ -347,7 +347,7 @@ public struct WishlistMainView: View {
                 itemToDelete = nil
             }
         } message: { item in
-            Text(langManager.currentLanguage == .chinese ? "确定要删除「\(item.title)」吗？此操作无法撤销。" : "Are you sure you want to delete \"\(item.title)\"?")
+            Text(langManager.tr("确定要删除「\(item.title)」吗？此操作无法撤销。", "確定要刪除「\(item.title)」嗎？此操作無法復原。", "Are you sure you want to delete \"\(item.title)\"?", "「\(item.title)」を削除しますか？元に戻せません。", "\"\(item.title)\" 항목을 삭제할까요? 되돌릴 수 없습니다.", "¿Seguro que quieres eliminar \"\(item.title)\"?", "Voulez-vous vraiment supprimer « \(item.title) » ?", "„\(item.title)“ wirklich löschen?"))
         }
         .sheet(isPresented: $isShowingAddSheet) {
             AddWishlistSheet()
@@ -359,9 +359,9 @@ public struct WishlistMainView: View {
     
     private var emptyStateText: String {
         switch viewTab {
-        case .cooling: return langManager.currentLanguage == .chinese ? "无剁手清单 🌿" : "No Wishlist Items 🌿"
-        case .achieved: return langManager.currentLanguage == .chinese ? "无已买项 ✨" : "No Purchased Items ✨"
-        case .abandoned: return langManager.currentLanguage == .chinese ? "暂无已放弃物品，每一笔都超理智 🍃" : "No passed items, stay mindful 🍃"
+        case .cooling: return langManager.tr("无剁手清单 🌿", "無購物欲清單 🌿", "No Wishlist Items 🌿", "欲しい物リストは空です 🌿", "위시리스트가 비어 있어요 🌿", "Sin deseos 🌿", "Aucune envie 🌿", "Keine Wünsche 🌿")
+        case .achieved: return langManager.tr("无已买项 ✨", "無已買項 ✨", "No Purchased Items ✨", "購入済アイテムはありません ✨", "구매한 항목이 없어요 ✨", "Sin compras ✨", "Aucun achat ✨", "Keine Käufe ✨")
+        case .abandoned: return langManager.tr("暂无已放弃物品，每一笔都超理智 🍃", "暫無已放棄物品，每一筆都超理智 🍃", "No passed items, stay mindful 🍃", "見送った物はありません 🍃", "포기한 항목 없음, 현명한 소비 중 🍃", "Sin descartes, compra consciente 🍃", "Aucun article abandonné, bravo 🍃", "Keine verzichteten Wünsche 🍃")
         }
     }
 }
@@ -389,12 +389,12 @@ struct AddWishlistSheet: View {
                     VStack(alignment: .leading, spacing: 14) {
                         // 剁手物品
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(langManager.currentLanguage == .chinese ? "剁手物品" : "Wishlist Item")
+                            Text(langManager.tr("剁手物品", "心願物品", "Wishlist Item", "欲しい物", "위시 아이템", "Artículo", "Article souhaité", "Wunschartikel"))
                                 .font(.system(size: 12, weight: .bold, design: .rounded))
                                 .foregroundColor(.secondary)
                             
                             TextField(
-                                langManager.currentLanguage == .chinese ? "如: 索尼相机 / 降噪耳机 / 跑鞋" : "e.g. Sony Camera / Headphones / Shoes",
+                                langManager.tr("如: 索尼相机 / 降噪耳机 / 跑鞋", "如: 索尼相機 / 降噪耳機 / 跑鞋", "e.g. Sony Camera / Headphones / Shoes", "例: ソニーカメラ / ヘッドホン / ランニングシューズ", "예: 소니 카메라 / 노캔 이어폰 / 러닝화", "ej. Cámara Sony / Auriculares / Zapatillas", "ex. Appareil Sony / Casque / Baskets", "z. B. Sony Kamera / Kopfhörer / Schuhe"),
                                 text: $title
                             )
                             .font(.system(size: 15, weight: .medium, design: .rounded))
@@ -405,7 +405,7 @@ struct AddWishlistSheet: View {
                         
                         // 预算金额与货币单位 (¥ 元 / $ 美元 / 円 日币 / € 欧元)
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(langManager.currentLanguage == .chinese ? "预算与货币" : "Budget & Currency")
+                            Text(langManager.tr("预算与货币", "預算與貨幣", "Budget & Currency", "予算と通貨", "예산 및 통화", "Presupuesto y moneda", "Budget et devise", "Budget & Währung"))
                                 .font(.system(size: 12, weight: .bold, design: .rounded))
                                 .foregroundColor(.secondary)
                             
@@ -458,7 +458,7 @@ struct AddWishlistSheet: View {
                                 .buttonStyle(.plain)
                                 
                                 TextField(
-                                    langManager.currentLanguage == .chinese ? "输入金额 (支持负数如: -200)" : "Amount (e.g. -200)",
+                                    langManager.tr("输入金额 (支持负数如: -200)", "輸入金額 (支援負數如: -200)", "Amount (e.g. -200)", "金額を入力 (例: -200)", "금액 입력 (예: -200)", "Importe (ej. -200)", "Montant (ex. -200)", "Betrag (z. B. -200)"),
                                     text: $priceString
                                 )
                                 .keyboardType(.numbersAndPunctuation)
@@ -472,13 +472,16 @@ struct AddWishlistSheet: View {
                         
                         // 冷静期设置
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(langManager.currentLanguage == .chinese ? "冷静期" : "Cool-off Period")
+                            Text(langManager.tr("冷静期", "冷靜期", "Cool-off Period", "クールダウン期間", "숙려 기간", "Período de espera", "Délai de réflexion", "Bedenkzeit"))
                                 .font(.system(size: 12, weight: .bold, design: .rounded))
                                 .foregroundColor(.secondary)
                             
-                            let options: [(Int, String)] = langManager.currentLanguage == .chinese ?
-                                [(7, "7天"), (14, "14天"), (30, "30天"), (9999, "∞")] :
-                                [(7, "7 Days"), (14, "14 Days"), (30, "30 Days"), (9999, "∞")]
+                            let options: [(Int, String)] = [
+                                (7, langManager.tr("7天", "7天", "7 Days", "7日", "7일", "7 días", "7 jours", "7 Tage")),
+                                (14, langManager.tr("14天", "14天", "14 Days", "14日", "14일", "14 días", "14 jours", "14 Tage")),
+                                (30, langManager.tr("30天", "30天", "30 Days", "30日", "30일", "30 días", "30 jours", "30 Tage")),
+                                (9999, "∞")
+                            ]
                             
                             HStack(spacing: 8) {
                                 ForEach(options, id: \.0) { option in
@@ -501,12 +504,12 @@ struct AddWishlistSheet: View {
                         
                         // 备注 / 种草理由
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(langManager.currentLanguage == .chinese ? "理由 / 备注 (选填)" : "Reason / Notes (Optional)")
+                            Text(langManager.tr("理由 / 备注 (选填)", "理由 / 備註 (選填)", "Reason / Notes (Optional)", "理由・メモ（任意）", "이유 / 메모 (선택)", "Motivo / notas (opcional)", "Raison / Notes (optionnel)", "Grund / Notizen (optional)"))
                                 .font(.system(size: 12, weight: .bold, design: .rounded))
                                 .foregroundColor(.secondary)
                             
                             TextField(
-                                langManager.currentLanguage == .chinese ? "记录为什么想买，或者降价预期..." : "Why do you want this, or discount expectation...",
+                                langManager.tr("记录为什么想买，或者降价预期...", "記錄為什麼想買，或降價預期...", "Why do you want this, or discount expectation...", "欲しい理由や値下げ待ちなどを記録...", "사고 싶은 이유나 할인 예상가를 적어보세요...", "¿Por qué lo quieres o qué precio esperas?...", "Pourquoi l'acheter ou quel prix attendre...", "Warum willst du es oder welcher Preis passt..."),
                                 text: $notes,
                                 axis: .vertical
                             )
@@ -525,14 +528,16 @@ struct AddWishlistSheet: View {
                     
                     // 保存按键
                     Button(action: {
-                        let parsedPrice = Double(priceString) ?? 0.0
+                        let parsedPrice = WishlistCurrency.parsePrice(priceString)
+                        let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !cleanTitle.isEmpty else { return }
                         let item = WishlistItem(
-                            title: title.trimmingCharacters(in: .whitespacesAndNewlines),
+                            title: cleanTitle,
                             targetPrice: parsedPrice,
                             currency: selectedCurrency.symbol,
                             coolOffDaysTotal: coolOffDays,
                             coolOffStartDate: Date(),
-                            notes: notes
+                            notes: notes.trimmingCharacters(in: .whitespacesAndNewlines)
                         )
                         store.addWishlistItem(item)
                         HapticManager.shared.notification(.success)
@@ -559,7 +564,7 @@ struct AddWishlistSheet: View {
             .scrollDismissesKeyboard(.interactively)
             .dismissKeyboardOnTap()
             .background(BentoColors.bgPrimary.ignoresSafeArea())
-            .navigationTitle(langManager.currentLanguage == .chinese ? "新建剁手" : "New Wishlist Item")
+            .navigationTitle(langManager.tr("新建剁手", "新增心願", "New Wishlist Item", "欲しい物を追加", "새 위시리스트", "Nuevo deseo", "Nouvelle envie", "Neuer Wunsch"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -610,7 +615,7 @@ struct WishlistCard: View {
                     HStack(spacing: 4) {
                         Image(systemName: "trash.fill")
                             .font(.system(size: 10))
-                        Text(langManager.currentLanguage == .chinese ? "已放弃拔草 · 省钱成功 🍃" : "Passed · Money Saved 🍃")
+                        Text(langManager.tr("已放弃拔草 · 省钱成功 🍃", "已放棄拔草 · 省錢成功 🍃", "Passed · Money Saved 🍃", "見送り完了 · 節約成功 🍃", "구매 포기 · 절약 성공 🍃", "Descartado · ¡Dinero ahorrado! 🍃", "Abandonné · Économisé 🍃", "Verzichtet · Geld gespart 🍃"))
                             .font(.system(size: 11, weight: .bold, design: .rounded))
                     }
                     .foregroundColor(BentoColors.groceryMint)
@@ -620,14 +625,14 @@ struct WishlistCard: View {
             } else if !item.isPurchased {
                 if item.coolOffDaysTotal >= 9999 {
                     HStack {
-                        Text(langManager.currentLanguage == .chinese ? "冷静 ∞" : "Cool-off ∞")
+                        Text(langManager.tr("冷静 ∞", "冷靜 ∞", "Cool-off ∞", "冷却 ∞", "숙려 ∞", "Espera ∞", "Réflexion ∞", "Bedenkzeit ∞"))
                             .font(.system(size: 11, weight: .bold, design: .rounded))
                             .foregroundColor(BentoColors.wishlistRuby)
                         Spacer()
                     }
                 } else {
                     HStack {
-                        Text(langManager.currentLanguage == .chinese ? "冷静还剩 \(item.daysRemaining) 天" : "\(item.daysRemaining) days left")
+                        Text(langManager.tr("冷静还剩 \(item.daysRemaining) 天", "冷靜還剩 \(item.daysRemaining) 天", "\(item.daysRemaining) days left", "あと \(item.daysRemaining) 日", "\(item.daysRemaining)일 남음", "Faltan \(item.daysRemaining) días", "\(item.daysRemaining) j restants", "Noch \(item.daysRemaining) T."))
                             .font(.system(size: 10, weight: .bold, design: .rounded))
                             .foregroundColor(BentoColors.wishlistRuby)
                         Spacer()
@@ -649,7 +654,7 @@ struct WishlistCard: View {
                         HStack(spacing: 4) {
                             Image(systemName: "arrow.uturn.backward.circle.fill")
                                 .font(.system(size: 11))
-                            Text(langManager.currentLanguage == .chinese ? "放回冷静 ♻️" : "Back to Cooling ♻️")
+                            Text(langManager.tr("放回冷静 ♻️", "放回冷靜 ♻️", "Back to Cooling ♻️", "検討中に戻す ♻️", "보류로 복원 ♻️", "Volver a espera ♻️", "Remettre en attente ♻️", "Zurück auf Bedenkzeit ♻️"))
                                 .font(.system(size: 11, weight: .bold, design: .rounded))
                         }
                         .padding(.horizontal, 11)
@@ -666,7 +671,7 @@ struct WishlistCard: View {
                         Image(systemName: "trash.circle.fill")
                             .font(.system(size: 12))
                             .foregroundColor(Color.secondary)
-                        Text(langManager.currentLanguage == .chinese ? "已放弃" : "Passed")
+                        Text(langManager.tr("已放弃", "已放棄", "Passed", "見送り", "포기함", "Descartado", "Abandonné", "Verzichtet"))
                             .font(.system(size: 11, weight: .bold, design: .rounded))
                             .foregroundColor(.secondary)
                     }
@@ -682,7 +687,7 @@ struct WishlistCard: View {
                         HStack(spacing: 4) {
                             Image(systemName: "arrow.uturn.backward")
                                 .font(.system(size: 10))
-                            Text(langManager.currentLanguage == .chinese ? "放回冷静" : "Back to Cooling")
+                            Text(langManager.tr("放回冷静", "放回冷靜", "Back to Cooling", "検討中に戻す", "보류로 복원", "Volver a espera", "Remettre en attente", "Erneut prüfen"))
                                 .font(.system(size: 11, weight: .bold, design: .rounded))
                         }
                         .padding(.horizontal, 11)
@@ -699,7 +704,7 @@ struct WishlistCard: View {
                         Image(systemName: "checkmark.seal.fill")
                             .font(.system(size: 11))
                             .foregroundColor(BentoColors.wishlistRuby)
-                        Text(langManager.currentLanguage == .chinese ? "已拥有 ✨" : "Owned ✨")
+                        Text(langManager.tr("已拥有 ✨", "已擁有 ✨", "Owned ✨", "購入済 ✨", "소유함 ✨", "Comprado ✨", "Acheté ✨", "Gekauft ✨"))
                             .font(.system(size: 11, weight: .bold, design: .rounded))
                             .foregroundColor(.secondary)
                     }
@@ -715,7 +720,7 @@ struct WishlistCard: View {
                         HStack(spacing: 4) {
                             Image(systemName: "bag.fill")
                                 .font(.system(size: 10))
-                            Text(langManager.currentLanguage == .chinese ? "买下 ✨" : "Buy ✨")
+                            Text(langManager.tr("买下 ✨", "買下 ✨", "Buy ✨", "買う ✨", "구매하기 ✨", "Comprar ✨", "Acheter ✨", "Kaufen ✨"))
                                 .font(.system(size: 11, weight: .bold, design: .rounded))
                         }
                         .padding(.horizontal, 11)
@@ -736,7 +741,7 @@ struct WishlistCard: View {
                         HStack(spacing: 4) {
                             Image(systemName: "trash.fill")
                                 .font(.system(size: 11))
-                            Text(langManager.currentLanguage == .chinese ? "放弃 🗑️" : "Pass 🗑️")
+                            Text(langManager.tr("放弃 🗑️", "放棄 🗑️", "Pass 🗑️", "見送る 🗑️", "포기 🗑️", "Pasar 🗑️", "Passer 🗑️", "Verzichten 🗑️"))
                                 .font(.system(size: 11, weight: .bold, design: .rounded))
                         }
                         .padding(.horizontal, 11)
@@ -771,30 +776,30 @@ struct EditWishlistSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section(header: Text(langManager.currentLanguage == .chinese ? "剁手详情" : "Details").font(.system(size: 11, weight: .bold, design: .rounded))) {
-                    TextField(langManager.currentLanguage == .chinese ? "物品名称" : "Item Name", text: $item.title)
+                Section(header: Text(langManager.tr("剁手详情", "心願詳情", "Details", "詳細", "세부 정보", "Detalles", "Détails", "Details")).font(.system(size: 11, weight: .bold, design: .rounded))) {
+                    TextField(langManager.tr("物品名称", "物品名稱", "Item Name", "商品名", "품목명", "Nombre del artículo", "Nom de l'article", "Artikelname"), text: $item.title)
                     
-                    Picker(langManager.currentLanguage == .chinese ? "货币单位" : "Currency", selection: $selectedCurrency) {
+                    Picker(langManager.tr("货币单位", "貨幣單位", "Currency", "通貨", "통화", "Moneda", "Devise", "Währung"), selection: $selectedCurrency) {
                         ForEach(WishlistCurrency.allCases) { curr in
                             Text("\(curr.symbol) \(curr.name)").tag(curr)
                         }
                     }
                     
-                    TextField(langManager.currentLanguage == .chinese ? "预算价格 (支持负数)" : "Budget Price", text: $priceString)
+                    TextField(langManager.tr("预算价格 (支持负数)", "預算價格 (支援負數)", "Budget Price", "予算価格", "예산 가격", "Presupuesto", "Prix estimé", "Budgetpreis"), text: $priceString)
                         .keyboardType(.numbersAndPunctuation)
                 }
                 
-                Section(header: Text(langManager.currentLanguage == .chinese ? "剁手冷静" : "Cool-off Period").font(.system(size: 11, weight: .bold, design: .rounded))) {
-                    Picker(langManager.currentLanguage == .chinese ? "冷静周期" : "Period", selection: $item.coolOffDaysTotal) {
-                        Text(langManager.currentLanguage == .chinese ? "7天" : "7 Days").tag(7)
-                        Text(langManager.currentLanguage == .chinese ? "14天" : "14 Days").tag(14)
-                        Text(langManager.currentLanguage == .chinese ? "30天" : "30 Days").tag(30)
-                        Text(langManager.currentLanguage == .chinese ? "∞ 无限" : "∞ Infinite").tag(9999)
+                Section(header: Text(langManager.tr("剁手冷静", "購買冷靜", "Cool-off Period", "クールダウン", "숙려 기간", "Período de espera", "Délai de réflexion", "Bedenkzeit")).font(.system(size: 11, weight: .bold, design: .rounded))) {
+                    Picker(langManager.tr("冷静周期", "冷靜週期", "Period", "期間", "기간", "Período", "Durée", "Zeitraum"), selection: $item.coolOffDaysTotal) {
+                        Text(langManager.tr("7天", "7天", "7 Days", "7日", "7일", "7 días", "7 jours", "7 Tage")).tag(7)
+                        Text(langManager.tr("14天", "14天", "14 Days", "14日", "14일", "14 días", "14 jours", "14 Tage")).tag(14)
+                        Text(langManager.tr("30天", "30天", "30 Days", "30日", "30일", "30 días", "30 jours", "30 Tage")).tag(30)
+                        Text(langManager.tr("∞ 无限", "∞ 無限", "∞ Infinite", "∞ 無期限", "∞ 무제한", "∞ Sin límite", "∞ Illimité", "∞ Unbegrenzt")).tag(9999)
                     }
                 }
                 
-                Section(header: Text(langManager.currentLanguage == .chinese ? "备注" : "Notes").font(.system(size: 11, weight: .bold, design: .rounded))) {
-                    TextField(langManager.currentLanguage == .chinese ? "购买理由/备注" : "Reason / Notes", text: $item.notes, axis: .vertical)
+                Section(header: Text(langManager.tr("备注", "備註", "Notes", "メモ", "메모", "Notas", "Notes", "Notizen")).font(.system(size: 11, weight: .bold, design: .rounded))) {
+                    TextField(langManager.tr("购买理由/备注", "購買理由/備註", "Reason / Notes", "理由・メモ", "이유 / 메모", "Motivo / notas", "Raison / Notes", "Grund / Notizen"), text: $item.notes, axis: .vertical)
                 }
                 
                 Section {
@@ -804,7 +809,7 @@ struct EditWishlistSheet: View {
                     } label: {
                         HStack {
                             Spacer()
-                            Text(langManager.currentLanguage == .chinese ? "删除此剁手记录" : "Delete Item")
+                            Text(langManager.tr("删除此剁手记录", "刪除此心願記錄", "Delete Item", "アイテムを削除", "항목 삭제", "Eliminar artículo", "Supprimer l'article", "Wunsch löschen"))
                             Spacer()
                         }
                     }
@@ -812,10 +817,10 @@ struct EditWishlistSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .dismissKeyboardOnTap()
-            .navigationTitle(langManager.currentLanguage == .chinese ? "修改剁手" : "Edit Wishlist Item")
+            .navigationTitle(langManager.tr("修改剁手", "修改心願", "Edit Wishlist Item", "欲しい物を編集", "위시리스트 수정", "Editar deseo", "Modifier l'envie", "Wunsch bearbeiten"))
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
-                priceString = String(format: "%.0f", item.targetPrice)
+                priceString = WishlistCurrency.formatEditablePrice(item.targetPrice)
                 selectedCurrency = WishlistCurrency.fromSymbol(item.currency)
             }
             .toolbar {
@@ -824,12 +829,17 @@ struct EditWishlistSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(langManager.localized(.save)) {
-                        if let p = Double(priceString) { item.targetPrice = p }
+                        let cleanTitle = item.title.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !cleanTitle.isEmpty else { return }
+                        item.title = cleanTitle
+                        item.notes = item.notes.trimmingCharacters(in: .whitespacesAndNewlines)
+                        item.targetPrice = WishlistCurrency.parsePrice(priceString)
                         item.currency = selectedCurrency.symbol
                         store.updateWishlistItem(item)
                         HapticManager.shared.notification(.success)
                         dismiss()
                     }
+                    .disabled(item.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
         }

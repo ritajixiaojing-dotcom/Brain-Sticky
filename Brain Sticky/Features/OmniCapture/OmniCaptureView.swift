@@ -51,7 +51,7 @@ public struct OmniCaptureView: View {
                     VStack(alignment: .leading, spacing: 14) {
                         ZStack(alignment: .topLeading) {
                             if contentText.isEmpty {
-                                Text(langManager.currentLanguage == .chinese ? "写下此刻的想法与日常碎碎念..." : "Write down thoughts & moments...")
+                                Text(langManager.tr("写下此刻的想法与日常碎碎念...", "寫下此刻的想法與日常碎碎念...", "Write down thoughts & moments...", "今の考えや日常のメモを書く...", "지금 떠오른 생각과 일상을 적어보세요...", "Escribe tus pensamientos y momentos...", "Notez vos pensées et moments...", "Schreib Gedanken & Alltagsmomente auf..."))
                                     .font(.system(size: 16, weight: .medium, design: .rounded))
                                     .foregroundColor(BentoColors.colorForHex(selectedTextColorHex).opacity(0.55))
                                     .padding(.top, 2)
@@ -75,7 +75,7 @@ public struct OmniCaptureView: View {
                         
                         // 柔和底色点选
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(langManager.currentLanguage == .chinese ? "便签底色" : "Background")
+                            Text(langManager.tr("便签底色", "便籤底色", "Background", "背景色", "배경색", "Fondo", "Couleur de fond", "Hintergrund"))
                                 .font(.system(size: 12, weight: .bold, design: .rounded))
                                 .foregroundColor(.secondary)
                             
@@ -99,14 +99,14 @@ public struct OmniCaptureView: View {
                         // 字体颜色点选 (带实时字体颜色预览)
                         VStack(alignment: .leading, spacing: 6) {
                             HStack(spacing: 8) {
-                                Text(langManager.currentLanguage == .chinese ? "字体颜色" : "Font Color")
+                                Text(langManager.tr("字体颜色", "字體顏色", "Font Color", "文字色", "글자색", "Color de texto", "Couleur du texte", "Textfarbe"))
                                     .font(.system(size: 12, weight: .bold, design: .rounded))
                                     .foregroundColor(.secondary)
                                 
                                 HStack(spacing: 4) {
                                     Text("Aa")
                                         .font(.system(size: 12, weight: .heavy, design: .rounded))
-                                    Text(langManager.currentLanguage == .chinese ? "字体预览" : "Preview")
+                                    Text(langManager.tr("字体预览", "字體預覽", "Preview", "プレビュー", "미리보기", "Vista previa", "Aperçu", "Vorschau"))
                                         .font(.system(size: 11, weight: .bold, design: .rounded))
                                 }
                                 .foregroundColor(BentoColors.colorForHex(selectedTextColorHex))
@@ -143,7 +143,7 @@ public struct OmniCaptureView: View {
                     
                     // MARK: - 极简情绪与图标点选
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(langManager.currentLanguage == .chinese ? "选择心情" : "Choose Mood")
+                        Text(langManager.tr("选择心情", "選擇心情", "Choose Mood", "気分を選ぶ", "기분 선택", "Estado de ánimo", "Choisir l'humeur", "Stimmung wählen"))
                             .font(.system(size: 12, weight: .bold, design: .rounded))
                             .foregroundColor(.secondary)
                             .padding(.horizontal, 18)

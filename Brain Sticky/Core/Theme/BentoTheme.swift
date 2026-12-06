@@ -289,6 +289,8 @@ public struct CuteHollowTitleView: View {
             ForEach(0..<circularOffsets.count, id: \.self) { idx in
                 Text(text)
                     .font(.system(size: fontSize, weight: .black, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.58)
                     .foregroundColor(strokeColor)
                     .offset(x: circularOffsets[idx].0, y: circularOffsets[idx].1)
             }
@@ -296,6 +298,8 @@ public struct CuteHollowTitleView: View {
             // 内部纯白空心填充
             Text(text)
                 .font(.system(size: fontSize, weight: .black, design: .rounded))
+                .lineLimit(1)
+                .minimumScaleFactor(0.72)
                 .foregroundColor(fillColor)
         }
         .shadow(color: strokeColor.opacity(0.18), radius: 4, y: 2)

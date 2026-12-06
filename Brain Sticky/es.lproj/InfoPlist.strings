@@ -1,0 +1,5 @@
+/* Spanish App Store and iOS Home Screen Display Name */
+"CFBundleDisplayName" = "Brain Sticky";
+"CFBundleName" = "Brain Sticky";
+"NSFaceIDUsageDescription" = "Usa Face ID / Touch ID para desbloquear de forma segura tu bóveda de contraseñas 🔐";
+"NSUserNotificationsUsageDescription" = "Activa las notificaciones para recordatorios de tareas y enfriamiento de compras 🫧";

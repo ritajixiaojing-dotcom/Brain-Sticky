@@ -67,7 +67,7 @@ fun TodoScreen(
             TopAppBar(
                 title = {
                     Text(
-                        if (lang == AppLanguage.CHINESE) "待办清单" else "Todo List",
+                        lang.pick("待办清单", "待辦清單", "Todo List", "タスクリスト", "할 일 목록", "Lista de tareas", "Liste de tâches", "Aufgabenliste"),
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -128,7 +128,7 @@ fun TodoScreen(
                         },
                         placeholder = {
                             Text(
-                                if (lang == AppLanguage.CHINESE) "输入待办事项 (支持换行与回车添加)..." else "Add a new todo...",
+                                lang.pick("输入待办事项 (支持换行与回车添加)...", "輸入待辦事項 (支援換行與 Enter 新增)...", "Add a new todo...", "新しいタスクを入力...", "새 할 일을 입력하세요...", "Añadir nueva tarea...", "Ajouter une tâche...", "Neue Aufgabe hinzufügen..."),
                                 fontSize = 14.sp
                             )
                         },
@@ -176,21 +176,21 @@ fun TodoScreen(
 
                     // Time / Reminder Selector Row
                     Text(
-                        text = if (lang == AppLanguage.CHINESE) "⏰ 提醒时间" else "⏰ Reminder Time",
+                        text = lang.pick("⏰ 提醒时间", "⏰ 提醒時間", "⏰ Reminder Time", "⏰ リマインダー", "⏰ 알림 시간", "⏰ Recordatorio", "⏰ Rappel", "⏰ Erinnerung"),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
 
                     val timeOptions = listOf(
-                        Pair(null, if (lang == AppLanguage.CHINESE) "无提醒" else "None"),
-                        Pair(5, if (lang == AppLanguage.CHINESE) "5 分钟" else "5m"),
-                        Pair(15, if (lang == AppLanguage.CHINESE) "15 分钟" else "15m"),
-                        Pair(30, if (lang == AppLanguage.CHINESE) "30 分钟" else "30m"),
-                        Pair(60, if (lang == AppLanguage.CHINESE) "1 小时" else "1h"),
-                        Pair(120, if (lang == AppLanguage.CHINESE) "2 小时" else "2h"),
-                        Pair(480, if (lang == AppLanguage.CHINESE) "今晚" else "Tonight"),
-                        Pair(1440, if (lang == AppLanguage.CHINESE) "明天" else "Tomorrow")
+                        Pair(null, lang.pick("无提醒", "無提醒", "None", "なし", "없음", "Sin aviso", "Aucun", "Keine")),
+                        Pair(5, lang.pick("5 分钟", "5 分鐘", "5m", "5分", "5분", "5 min", "5 min", "5 Min.")),
+                        Pair(15, lang.pick("15 分钟", "15 分鐘", "15m", "15分", "15분", "15 min", "15 min", "15 Min.")),
+                        Pair(30, lang.pick("30 分钟", "30 分鐘", "30m", "30分", "30분", "30 min", "30 min", "30 Min.")),
+                        Pair(60, lang.pick("1 小时", "1 小時", "1h", "1時間", "1시간", "1 h", "1 h", "1 Std.")),
+                        Pair(120, lang.pick("2 小时", "2 小時", "2h", "2時間", "2시간", "2 h", "2 h", "2 Std.")),
+                        Pair(480, lang.pick("今晚", "今晚", "Tonight", "今夜", "오늘 밤", "Esta noche", "Ce soir", "Heute Abend")),
+                        Pair(1440, lang.pick("明天", "明天", "Tomorrow", "明日", "내일", "Mañana", "Demain", "Morgen"))
                     )
 
                     LazyRow(
@@ -232,7 +232,7 @@ fun TodoScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "添加待办" else "Add Todo",
+                            text = lang.pick("添加待办", "新增待辦", "Add Todo", "タスク追加", "할 일 추가", "Añadir tarea", "Ajouter", "Hinzufügen"),
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
@@ -254,7 +254,7 @@ fun TodoScreen(
                     ) {
                         Text(text = "✨", fontSize = 36.sp)
                         Text(
-                            text = if (lang == AppLanguage.CHINESE) "脑袋放空，今天超棒 ✨" else "Mind is clear, having a great day ✨",
+                            text = lang.pick("脑袋放空，今天超棒 ✨", "腦袋放空，今天超棒 ✨", "Mind is clear, having a great day ✨", "タスク完了、素晴らしい一日を ✨", "모든 일 완료! 멋진 하루예요 ✨", "¡Sin tareas pendientes hoy! ✨", "Esprit libre, aucune tâche en attente ✨", "Kopf frei, alles erledigt ✨"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
@@ -268,7 +268,7 @@ fun TodoScreen(
                     items(dataStore.todos, key = { it.id }) { item ->
                         com.example.brainsticky.ui.components.SwipeToDeleteContainer(
                             onDelete = { todoToDelete = item },
-                            deleteLabel = if (lang == AppLanguage.CHINESE) "删除" else "Delete"
+                            deleteLabel = lang.deleteLabel
                         ) {
                             TodoCardRow(
                                 item = item,
@@ -279,7 +279,7 @@ fun TodoScreen(
                                     com.example.brainsticky.util.ShareHelper.shareText(
                                         context = context,
                                         text = "⚡【请你帮我办件事】\n${item.title}\n\n拜托啦！谢谢你～\n— 来自 脑雾收集站 (Brain Sticky)",
-                                        title = if (lang == AppLanguage.CHINESE) "⚡ 分享给朋友帮办" else "Share Todo"
+                                        title = lang.pick("⚡ 分享给朋友帮办", "⚡ 分享給朋友代辦", "Share Todo", "タスクを共有", "할 일 공유", "Compartir tarea", "Partager la tâche", "Aufgabe teilen")
                                     )
                                 },
                                 onDelete = { todoToDelete = item }
@@ -301,7 +301,7 @@ fun TodoScreen(
             onDismissRequest = { todoToEdit = null },
             title = {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "修改待办" else "Edit Todo",
+                    text = lang.pick("修改待办", "修改待辦", "Edit Todo", "タスクを編集", "할 일 수정", "Editar tarea", "Modifier la tâche", "Aufgabe bearbeiten"),
                     fontWeight = FontWeight.Bold
                 )
             },
@@ -313,7 +313,7 @@ fun TodoScreen(
                     TextField(
                         value = editTitle,
                         onValueChange = { editTitle = it.replace("\n", " ") },
-                        placeholder = { Text(if (lang == AppLanguage.CHINESE) "待办内容..." else "Todo text...") },
+                        placeholder = { Text(lang.pick("待办内容...", "待辦內容...", "Todo text...", "タスク内容...", "할 일 내용...", "Texto de la tarea...", "Texte de la tâche...", "Aufgabentext...")) },
                         singleLine = false,
                         minLines = 1,
                         maxLines = 4,
@@ -328,7 +328,7 @@ fun TodoScreen(
                     )
 
                     Text(
-                        text = if (lang == AppLanguage.CHINESE) "优先级" else "Priority",
+                        text = lang.pick("优先级", "優先順序", "Priority", "優先度", "우선순위", "Prioridad", "Priorité", "Priorität"),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
@@ -361,21 +361,21 @@ fun TodoScreen(
                     }
 
                     Text(
-                        text = if (lang == AppLanguage.CHINESE) "⏰ 提醒时间" else "⏰ Reminder",
+                        text = lang.pick("⏰ 提醒时间", "⏰ 提醒時間", "⏰ Reminder", "⏰ 通知", "⏰ 알림", "⏰ Recordatorio", "⏰ Rappel", "⏰ Erinnerung"),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
 
                     val timeOptions = listOf(
-                        Pair(null, if (lang == AppLanguage.CHINESE) "无提醒" else "None"),
-                        Pair(5, if (lang == AppLanguage.CHINESE) "5分" else "5m"),
-                        Pair(15, if (lang == AppLanguage.CHINESE) "15分" else "15m"),
-                        Pair(30, if (lang == AppLanguage.CHINESE) "30分" else "30m"),
-                        Pair(60, if (lang == AppLanguage.CHINESE) "1小时" else "1h"),
-                        Pair(120, if (lang == AppLanguage.CHINESE) "2小时" else "2h"),
-                        Pair(480, if (lang == AppLanguage.CHINESE) "今晚" else "Tonight"),
-                        Pair(1440, if (lang == AppLanguage.CHINESE) "明天" else "Tomorrow")
+                        Pair(null, lang.pick("无提醒", "無提醒", "None", "なし", "없음", "Sin aviso", "Aucun", "Keine")),
+                        Pair(5, lang.pick("5分", "5分", "5m", "5分", "5분", "5m", "5m", "5m")),
+                        Pair(15, lang.pick("15分", "15分", "15m", "15分", "15분", "15m", "15m", "15m")),
+                        Pair(30, lang.pick("30分", "30分", "30m", "30分", "30분", "30m", "30m", "30m")),
+                        Pair(60, lang.pick("1小时", "1小時", "1h", "1時間", "1시간", "1h", "1h", "1h")),
+                        Pair(120, lang.pick("2小时", "2小時", "2h", "2時間", "2시간", "2h", "2h", "2h")),
+                        Pair(480, lang.pick("今晚", "今晚", "Tonight", "今夜", "오늘 밤", "Noche", "Ce soir", "Heute Abend")),
+                        Pair(1440, lang.pick("明天", "明天", "Tomorrow", "明日", "내일", "Mañana", "Demain", "Morgen"))
                     )
 
                     LazyRow(
@@ -425,12 +425,12 @@ fun TodoScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = BentoColors.UrgentCoral)
                 ) {
-                    Text(if (lang == AppLanguage.CHINESE) "保存" else "Save")
+                    Text(lang.saveLabel)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { todoToEdit = null }) {
-                    Text(if (lang == AppLanguage.CHINESE) "取消" else "Cancel")
+                    Text(lang.cancelLabel)
                 }
             }
         )
@@ -442,13 +442,13 @@ fun TodoScreen(
             onDismissRequest = { todoToDelete = null },
             title = {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "确认删除待办？" else "Delete Todo?",
+                    text = lang.pick("确认删除待办？", "確認刪除待辦？", "Delete Todo?", "タスクを削除しますか？", "할 일을 삭제할까요?", "¿Eliminar tarea?", "Supprimer la tâche ?", "Aufgabe löschen?"),
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
-                    text = if (lang == AppLanguage.CHINESE) "确定要删除「${item.title}」吗？" else "Are you sure you want to delete \"${item.title}\"?"
+                    text = lang.pick("确定要删除「${item.title}」吗？", "確定要刪除「${item.title}」嗎？", "Are you sure you want to delete \"${item.title}\"?", "「${item.title}」を削除しますか？", "\"${item.title}\" 항목을 삭제할까요?", "¿Seguro que quieres eliminar \"${item.title}\"?", "Supprimer « ${item.title} » ?", "\"${item.title}\" wirklich löschen?")
                 )
             },
             confirmButton = {
@@ -459,12 +459,12 @@ fun TodoScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text(if (lang == AppLanguage.CHINESE) "删除" else "Delete")
+                    Text(lang.deleteLabel)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { todoToDelete = null }) {
-                    Text(if (lang == AppLanguage.CHINESE) "取消" else "Cancel")
+                    Text(lang.cancelLabel)
                 }
             }
         )
@@ -553,13 +553,13 @@ fun TodoCardRow(
 
                     if (item.reminderMinutes != null) {
                         val timeLabel = when (item.reminderMinutes) {
-                            5 -> if (lang == AppLanguage.CHINESE) "5分钟" else "5m"
-                            15 -> if (lang == AppLanguage.CHINESE) "15分钟" else "15m"
-                            30 -> if (lang == AppLanguage.CHINESE) "30分钟" else "30m"
-                            60 -> if (lang == AppLanguage.CHINESE) "1小时" else "1h"
-                            120 -> if (lang == AppLanguage.CHINESE) "2小时" else "2h"
-                            480 -> if (lang == AppLanguage.CHINESE) "今晚" else "Tonight"
-                            1440 -> if (lang == AppLanguage.CHINESE) "明天" else "Tomorrow"
+                            5 -> lang.pick("5分钟", "5分鐘", "5m", "5分", "5분", "5m", "5m", "5m")
+                            15 -> lang.pick("15分钟", "15分鐘", "15m", "15分", "15분", "15m", "15m", "15m")
+                            30 -> lang.pick("30分钟", "30分鐘", "30m", "30分", "30분", "30m", "30m", "30m")
+                            60 -> lang.pick("1小时", "1小時", "1h", "1時間", "1시간", "1h", "1h", "1h")
+                            120 -> lang.pick("2小时", "2小時", "2h", "2時間", "2시간", "2h", "2h", "2h")
+                            480 -> lang.pick("今晚", "今晚", "Tonight", "今夜", "오늘 밤", "Noche", "Ce soir", "Heute Abend")
+                            1440 -> lang.pick("明天", "明天", "Tomorrow", "明日", "내일", "Mañana", "Demain", "Morgen")
                             else -> "${item.reminderMinutes}m"
                         }
                         Box(

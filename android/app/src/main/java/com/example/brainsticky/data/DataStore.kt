@@ -53,6 +53,34 @@ class DataStore private constructor(context: Context) {
         prefs.edit().putString("app_lang", lang.code).apply()
     }
 
+    fun toggleLanguage() {
+        setAppLanguage(language.next())
+    }
+
+    // MARK: - Canonical Dashboard & Clouds State
+    val pendingTodos: List<TodoItem>
+        get() = todos.filter { !it.isCompleted }
+
+    val pendingGroceryItems: List<GroceryItem>
+        get() = groceryItems.filter { !it.isBought }
+
+    val activeWishlistItems: List<WishlistItem>
+        get() = wishlistItems.filter { !it.isPurchased && !it.isAbandoned }
+
+    fun activePendingHabits(nowMillis: Long = System.currentTimeMillis()): List<CustomEntryItem> {
+        val todayStr = getTodayDateString(nowMillis)
+        return customModules.flatMap { mod ->
+            mod.entries.filter { !it.isCheckedInActive(nowMillis, todayStr) }
+        }
+    }
+
+    fun totalCloudsCount(nowMillis: Long = System.currentTimeMillis()): Int {
+        return pendingTodos.size +
+            pendingGroceryItems.size +
+            activeWishlistItems.size +
+            activePendingHabits(nowMillis).size
+    }
+
     // MARK: - Haptics (触觉震动)
     fun setHapticsEnabled(enabled: Boolean) {
         enableHaptics = enabled
@@ -62,7 +90,7 @@ class DataStore private constructor(context: Context) {
     // MARK: - Persistence
     private fun loadAll() {
         val langCode = prefs.getString("app_lang", "zh") ?: "zh"
-        language = if (langCode == "en") AppLanguage.ENGLISH else AppLanguage.CHINESE
+        language = AppLanguage.fromCode(langCode)
         enableHaptics = prefs.getBoolean("enable_haptics", true)
 
         val todosJson = prefs.getString("todos", null)
@@ -90,24 +118,22 @@ class DataStore private constructor(context: Context) {
             customModules = listOf(
                 CustomModule(
                     id = "habit_module",
-                    title = if (language == AppLanguage.ENGLISH) "Check-in" else "打卡",
-                    subtitle = if (language == AppLanguage.ENGLISH) "Small daily habits, compounding over time ✨" else "坚持微小日常，日积月累 ✨",
+                    title = language.pick("打卡", "打卡", "Habits", "習慣", "습관", "Hábitos", "Habitudes", "Gewohnheiten"),
+                    subtitle = language.pick(
+                        "坚持微小日常，日积月累 ✨",
+                        "堅持微小日常，日積月累 ✨",
+                        "Small daily habits, compounding over time ✨",
+                        "小さな毎日の習慣をコツコツ積み重ねよう ✨",
+                        "작은 일상을 꾸준히 쌓아가요 ✨",
+                        "Pequeños hábitos diarios que suman ✨",
+                        "De petites habitudes quotidiennes qui s'accumulent ✨",
+                        "Kleine tägliche Gewohnheiten, die sich summieren ✨"
+                    ),
                     icon = "target",
                     themeColorHex = "#4D88FF",
                     entries = emptyList()
                 )
             )
-        } else {
-            // Auto-refresh daily check-in state for the new day
-            val todayStr = getTodayDateString()
-            customModules = customModules.map { mod ->
-                mod.copy(
-                    entries = mod.entries.map { entry ->
-                        val isCheckedToday = entry.lastCompletedDate == todayStr
-                        entry.copy(isCompleted = isCheckedToday)
-                    }
-                )
-            }
         }
 
         // Deduplicate any duplicate habit entries with identical title
@@ -137,6 +163,35 @@ class DataStore private constructor(context: Context) {
             mod.copy(entries = unique)
         }
         if (hadDuplicates) {
+            saveCustomModules()
+        }
+        refreshHabitCycleStates()
+    }
+
+    /**
+     * Synchronizes each habit entry's `isCompleted` and `count` with its active check-in cycle so
+     * HabitsScreen, Dashboard BentoCard, and CloudsOverview always stay 100% consistent.
+     */
+    fun refreshHabitCycleStates(nowMillis: Long = System.currentTimeMillis()) {
+        val todayStr = getTodayDateString(nowMillis)
+        var changed = false
+        val updated = customModules.map { mod ->
+            val refreshedEntries = mod.entries.map { entry ->
+                val active = entry.isCheckedInActive(nowMillis, todayStr)
+                if (active && (!entry.isCompleted || entry.count < 1)) {
+                    changed = true
+                    entry.copy(isCompleted = true, count = entry.count.coerceAtLeast(1))
+                } else if (!active && (entry.isCompleted || entry.count != 0)) {
+                    changed = true
+                    entry.copy(isCompleted = false, count = 0)
+                } else {
+                    entry
+                }
+            }
+            mod.copy(entries = refreshedEntries)
+        }
+        if (changed) {
+            customModules = updated
             saveCustomModules()
         }
     }
@@ -300,62 +355,76 @@ class DataStore private constructor(context: Context) {
         saveWishlist()
     }
 
-    private fun getTodayDateString(): String {
-        val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
-        return sdf.format(java.util.Date())
+    private fun getTodayDateString(nowMillis: Long = System.currentTimeMillis()): String {
+        val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+        return sdf.format(java.util.Date(nowMillis))
     }
-    private fun getYesterdayDateString(): String {
+
+    private fun getYesterdayDateString(nowMillis: Long = System.currentTimeMillis()): String {
         val cal = java.util.Calendar.getInstance()
+        cal.timeInMillis = nowMillis
         cal.add(java.util.Calendar.DAY_OF_YEAR, -1)
-        val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
+        val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
         return sdf.format(cal.time)
     }
 
-    // MARK: - Custom Habits (Cumulative Daily Count & Streak Calculation)
-    fun incrementHabitEntry(moduleId: String, entryId: String) {
-        val todayStr = getTodayDateString()
-        val yesterdayStr = getYesterdayDateString()
+    // MARK: - Custom Habits (Daily Check-in & Streak Calculation)
+    fun incrementHabitEntry(
+        moduleId: String,
+        entryId: String,
+        nowMillis: Long = System.currentTimeMillis()
+    ): Boolean {
+        val todayStr = getTodayDateString(nowMillis)
+        val yesterdayStr = getYesterdayDateString(nowMillis)
+        var didCheckIn = false
 
         customModules = customModules.map { mod ->
             if (mod.id == moduleId) {
                 val updatedEntries = mod.entries.map { entry ->
                     if (entry.id == entryId) {
-                        val isFirstToday = entry.lastCompletedDate != todayStr || (entry.lastCheckedInTimestamp > 0 && System.currentTimeMillis() - entry.lastCheckedInTimestamp >= 24 * 3600 * 1000)
-                        if (!isFirstToday && entry.count >= 2) {
-                            // 今日/24小时内已满2次，禁止再次增加
+                        if (entry.isCheckedInActive(nowMillis, todayStr)) {
                             return@map entry
                         }
-                        val newCount = if (isFirstToday) 1 else entry.count + 1
-                        val newStreak = when (entry.lastCompletedDate) {
-                            yesterdayStr -> entry.streakDays + 1
-                            todayStr -> entry.streakDays.coerceAtLeast(1)
-                            else -> if (entry.streakDays > 0 && entry.lastCompletedDate.isNotBlank()) 1 else (entry.streakDays + 1).coerceAtLeast(1)
+                        didCheckIn = true
+                        val newStreak = when {
+                            entry.historyDates.contains(yesterdayStr) || entry.lastCompletedDate == yesterdayStr ->
+                                entry.streakDays + 1
+                            entry.lastCompletedDate == todayStr ->
+                                entry.streakDays.coerceAtLeast(1)
+                            else -> 1
                         }
                         val updatedHistory = (entry.historyDates + todayStr).distinct()
                         entry.copy(
                             isCompleted = true,
-                            count = newCount,
+                            count = 1,
                             streakDays = newStreak,
                             lastCompletedDate = todayStr,
                             historyDates = updatedHistory,
-                            lastCheckedInTimestamp = System.currentTimeMillis()
+                            lastCheckedInTimestamp = nowMillis
                         )
                     } else entry
                 }
-                
-                // 1. 模块级别按自然日去重累计总打卡天数（每满 30 天自动奖励一颗星）
-                val isNewCheckInDay = !mod.checkInHistoryDates.contains(todayStr)
-                val updatedModuleDates = if (isNewCheckInDay) (mod.checkInHistoryDates + todayStr).distinct() else mod.checkInHistoryDates
-                val updatedTotalDays = if (isNewCheckInDay) mod.totalCheckInDays + 1 else mod.totalCheckInDays
 
-                mod.copy(
-                    entries = updatedEntries,
-                    totalCheckInDays = updatedTotalDays,
-                    checkInHistoryDates = updatedModuleDates
-                )
+                if (!didCheckIn) {
+                    mod
+                } else {
+                    // 模块级别按自然日去重累计总打卡天数（每满 30 天自动奖励一颗星）
+                    val isNewCheckInDay = !mod.checkInHistoryDates.contains(todayStr)
+                    val updatedModuleDates = if (isNewCheckInDay) (mod.checkInHistoryDates + todayStr).distinct() else mod.checkInHistoryDates
+                    val updatedTotalDays = if (isNewCheckInDay) mod.totalCheckInDays + 1 else mod.totalCheckInDays
+
+                    mod.copy(
+                        entries = updatedEntries,
+                        totalCheckInDays = updatedTotalDays,
+                        checkInHistoryDates = updatedModuleDates
+                    )
+                }
             } else mod
         }
-        saveCustomModules()
+        if (didCheckIn) {
+            saveCustomModules()
+        }
+        return didCheckIn
     }
 
     /// 测试与模拟专用：设置打卡天数以验证 30 天里程碑与星星展示
@@ -378,7 +447,9 @@ class DataStore private constructor(context: Context) {
                 val updatedEntries = mod.entries.map { entry ->
                     entry.copy(
                         isCompleted = false,
-                        count = 0
+                        count = 0,
+                        lastCompletedDate = "",
+                        lastCheckedInTimestamp = 0L
                     )
                 }
                 mod.copy(entries = updatedEntries)
@@ -435,117 +506,133 @@ class DataStore private constructor(context: Context) {
 
     // MARK: - Sample Data & Reset
     fun seedSampleData(lang: AppLanguage = language) {
-        if (lang == AppLanguage.ENGLISH) {
-            todos = listOf(
-                TodoItem(title = "Turn off kitchen stove & lights before leaving", priority = TodoPriority.URGENT, reminderMinutes = 15),
-                TodoItem(title = "Pick up packages from parcel locker", priority = TodoPriority.NORMAL, reminderMinutes = 30),
-                TodoItem(title = "Pack hiking & outdoor gear for weekend", priority = TodoPriority.SOMEDAY)
-            )
-            stickyNotes = listOf(
-                StickyNoteItem(content = "Gorgeous sunset today, looks like fizzy peach soda spilled across the sky 🌇", moodEmoji = "✨", colorHex = "#FFF7D1"),
-                StickyNoteItem(content = "Idea: A minimal second brain to clear all brain fog & mental clutter 💡", moodEmoji = "💡", colorHex = "#E8F5E9")
-            )
-            vaultItems = listOf(
-                VaultItem(title = "Home Gate & Entry Code", accountOrKey = "Front Door", secretValue = "9527#"),
-                VaultItem(title = "Home Wi-Fi Password", accountOrKey = "5G-Home-Ultra", secretValue = "SuperBrain2026!")
-            )
-            groceryItems = listOf(
-                GroceryItem(name = "Organic Kale & Romaine Lettuce", aisle = GroceryAisle.PRODUCE),
-                GroceryItem(name = "High Calcium Oat Milk 1L", aisle = GroceryAisle.DAIRY),
-                GroceryItem(name = "Prime Ribeye Steak", aisle = GroceryAisle.MEAT)
-            )
-            frequentGroceryList = listOf(
-                GroceryItem(name = "Fresh Organic Eggs 10-pack", aisle = GroceryAisle.PRODUCE, isFrequent = true),
-                GroceryItem(name = "Zero Calorie Sparkling Soda", aisle = GroceryAisle.SNACKS, isFrequent = true)
-            )
-            wishlistItems = listOf(
-                WishlistItem(
-                    title = "Noise-Canceling Wireless Headphones",
-                    targetPrice = 299.0,
-                    currency = "$",
-                    coolOffDaysTotal = 14,
-                    coolOffStartDate = System.currentTimeMillis() - (1000L * 60 * 60 * 24 * 3),
-                    notes = "Wait for seasonal sale, test if truly needed"
-                ),
-                WishlistItem(
-                    title = "Ergonomic Standing Desk",
-                    targetPrice = 399.0,
-                    currency = "$",
-                    coolOffDaysTotal = 30,
-                    coolOffStartDate = System.currentTimeMillis() - (1000L * 60 * 60 * 24 * 12),
-                    notes = "Relieve neck and back strain"
-                )
-            )
-            customModules = listOf(
-                CustomModule(
-                    id = "habit_module",
-                    title = "Check-in",
-                    subtitle = "Small daily habits, compounding over time ✨",
-                    icon = "target",
-                    themeColorHex = "#4D88FF",
-                    entries = listOf(
-                        CustomEntryItem(icon = "🏃", title = "Morning Run", detail = "20 mins cardio", streakDays = 7, isCompleted = true),
-                        CustomEntryItem(icon = "💧", title = "Drink Water", detail = "8 cups of water daily", streakDays = 12, isCompleted = true),
-                        CustomEntryItem(icon = "📖", title = "Daily Reading", detail = "Read 10 pages of a good book", streakDays = 5, isCompleted = false)
-                    )
-                )
-            )
-        } else {
-            todos = listOf(
-                TodoItem(title = "出门关掉厨房燃气与电源", priority = TodoPriority.URGENT, reminderMinutes = 15),
-                TodoItem(title = "去菜鸟驿站取快件包裹", priority = TodoPriority.NORMAL, reminderMinutes = 30),
-                TodoItem(title = "整理周末徒步装备清单", priority = TodoPriority.SOMEDAY)
-            )
-            stickyNotes = listOf(
-                StickyNoteItem(content = "今天晚霞特别美，像打翻了粉橙色的气泡水 🌇", moodEmoji = "✨", colorHex = "#FFF7D1"),
-                StickyNoteItem(content = "想法：做一个极简的双语个人第二大脑，清空所有脑雾与琐事 💡", moodEmoji = "💡", colorHex = "#E8F5E9")
-            )
-            vaultItems = listOf(
-                VaultItem(title = "门禁与入户密码", accountOrKey = "入户大门", secretValue = "9527#"),
-                VaultItem(title = "家庭 Wi-Fi 口令", accountOrKey = "5G-Home-Ultra", secretValue = "SuperBrain2026!")
-            )
-            groceryItems = listOf(
-                GroceryItem(name = "羽衣甘蓝 & 罗马生菜", aisle = GroceryAisle.PRODUCE),
-                GroceryItem(name = "高钙燕麦奶 1L", aisle = GroceryAisle.DAIRY),
-                GroceryItem(name = "原切牛眼肉牛排", aisle = GroceryAisle.MEAT)
-            )
-            frequentGroceryList = listOf(
-                GroceryItem(name = "无抗鲜鸡蛋 10枚", aisle = GroceryAisle.PRODUCE, isFrequent = true),
-                GroceryItem(name = "零卡气泡苏打水", aisle = GroceryAisle.SNACKS, isFrequent = true)
-            )
-            wishlistItems = listOf(
-                WishlistItem(
-                    title = "降噪头戴式无线耳机",
-                    targetPrice = 2299.0,
-                    currency = "¥",
-                    coolOffDaysTotal = 14,
-                    coolOffStartDate = System.currentTimeMillis() - (1000L * 60 * 60 * 24 * 3),
-                    notes = "等大促降价，先冷静两周看是否真需降噪"
-                ),
-                WishlistItem(
-                    title = "人体工学电脑升降桌",
-                    targetPrice = 1699.0,
-                    currency = "¥",
-                    coolOffDaysTotal = 30,
-                    coolOffStartDate = System.currentTimeMillis() - (1000L * 60 * 60 * 24 * 12),
-                    notes = "缓解颈椎酸痛"
-                )
-            )
-            customModules = listOf(
-                CustomModule(
-                    id = "habit_module",
-                    title = "打卡",
-                    subtitle = "坚持微小日常，日积月累 ✨",
-                    icon = "target",
-                    themeColorHex = "#4D88FF",
-                    entries = listOf(
-                        CustomEntryItem(icon = "🏃", title = "晨跑锻炼", detail = "有氧 20 分钟", streakDays = 7, isCompleted = true),
-                        CustomEntryItem(icon = "💧", title = "多喝水", detail = "每天 8 杯温水", streakDays = 12, isCompleted = true),
-                        CustomEntryItem(icon = "📖", title = "每日阅读", detail = "读 10 页好书", streakDays = 5, isCompleted = false)
-                    )
-                )
-            )
+        val todayStr = getTodayDateString()
+        val now = System.currentTimeMillis()
+        val currencySym = when (lang) {
+            AppLanguage.CHINESE, AppLanguage.TRADITIONAL_CHINESE -> "¥"
+            AppLanguage.JAPANESE -> "円"
+            AppLanguage.SPANISH, AppLanguage.FRENCH, AppLanguage.GERMAN -> "€"
+            AppLanguage.ENGLISH, AppLanguage.KOREAN -> "$"
         }
+        todos = listOf(
+            TodoItem(
+                title = lang.pick(
+                    "出门关掉厨房燃气与电源", "出門關掉廚房瓦斯與電源",
+                    "Turn off kitchen stove & lights before leaving", "外出前にコンロと照明を消す",
+                    "외출 전 가스레인지와 전원 끄기", "Apagar la estufa y luces antes de salir",
+                    "Éteindre le gaz et les lumières avant de partir", "Herd und Licht vor dem Gehen ausschalten"
+                ),
+                priority = TodoPriority.URGENT,
+                reminderMinutes = 15
+            ),
+            TodoItem(
+                title = lang.pick(
+                    "去菜鸟驿站取快件包裹", "去超商領取快遞包裹",
+                    "Pick up packages from parcel locker", "宅配ボックスから荷物を受け取る",
+                    "무인 택배함에서 택배 찾기", "Recoger paquetes del casillero",
+                    "Récupérer les colis en point relais", "Pakete aus der Packstation abholen"
+                ),
+                priority = TodoPriority.NORMAL,
+                reminderMinutes = 30
+            ),
+            TodoItem(
+                title = lang.pick(
+                    "整理周末徒步装备清单", "整理週末健行裝備清單",
+                    "Pack hiking & outdoor gear for weekend", "週末のハイキング装備を準備する",
+                    "주말 등산 및 야외 장비 챙기기", "Preparar equipo de senderismo para el finde",
+                    "Préparer l'équipement de randonnée du week-end", "Wanderausrüstung fürs Wochenende packen"
+                ),
+                priority = TodoPriority.SOMEDAY
+            )
+        )
+        stickyNotes = listOf(
+            StickyNoteItem(
+                content = lang.pick(
+                    "今天晚霞特别美，像打翻了粉橙色的气泡水 🌇",
+                    "今天晚霞特別美，像打翻了粉橙色的氣泡水 🌇",
+                    "Gorgeous sunset today, looks like fizzy peach soda spilled across the sky 🌇",
+                    "今日の夕焼けがピーチソーダみたいにきれいだった 🌇",
+                    "오늘 노을이 복숭아 소다를 엎지른 것처럼 예쁘다 🌇",
+                    "Qué atardecer tan bonito hoy, el cielo parece refresco de durazno 🌇",
+                    "Superbe coucher de soleil ce soir, comme un soda à la pêche dans le ciel 🌇",
+                    "Wunderschöner Sonnenuntergang heute, wie Pfirsichlimo am Himmel 🌇"
+                ),
+                moodEmoji = "✨",
+                colorHex = "#FFF7D1"
+            ),
+            StickyNoteItem(
+                content = lang.pick(
+                    "想法：做一个极简的多语言个人第二大脑，清空所有脑雾与琐事 💡",
+                    "想法：做一個極簡的多語言個人第二大腦，清空所有腦霧與瑣事 💡",
+                    "Idea: A minimal second brain to clear all brain fog & mental clutter 💡",
+                    "アイデア：ブレインフォグと雑事をすべて整理するミニマルな第2の脳 💡",
+                    "아이디어: 브레인 포그와 잡념을 비우는 미니멀한 세컨드 브레인 💡",
+                    "Idea: Un segundo cerebro minimalista para despejar toda la niebla mental 💡",
+                    "Idée : Un second cerveau minimaliste pour dissiper le brouillard mental 💡",
+                    "Idee: Ein minimalistisches zweites Gehirn gegen Brain Fog 💡"
+                ),
+                moodEmoji = "💡",
+                colorHex = "#E8F5E9"
+            )
+        )
+        vaultItems = listOf(
+            VaultItem(
+                title = lang.pick("门禁与入户密码", "門禁與大門密碼", "Home Gate & Entry Code", "玄関オートロック暗証番号", "현관 공동현관 비밀번호", "Código de entrada", "Code d'entrée immeuble", "Hauseingangscode"),
+                accountOrKey = lang.pick("入户大门", "大門", "Front Door", "玄関ドア", "정문", "Puerta principal", "Porte principale", "Haustür"),
+                secretValue = "9527#"
+            ),
+            VaultItem(
+                title = lang.pick("家庭 Wi-Fi 口令", "家中 Wi-Fi 密碼", "Home Wi-Fi Password", "自宅 Wi-Fi パスワード", "우리 집 와이파이 비밀번호", "Contraseña Wi-Fi de casa", "Mot de passe Wi-Fi maison", "WLAN-Passwort zu Hause"),
+                accountOrKey = "5G-Home-Ultra",
+                secretValue = "SuperBrain2026!"
+            )
+        )
+        groceryItems = listOf(
+            GroceryItem(name = lang.pick("羽衣甘蓝 & 罗马生菜", "羽衣甘藍 & 蘿蔓生菜", "Organic Kale & Romaine Lettuce", "ケール & ロメインレタス", "유기농 케일 & 로메인", "Col rizada orgánica y lechuga", "Chou kale bio & laitue romaine", "Bio-Grünkohl & Römersalat"), aisle = GroceryAisle.PRODUCE),
+            GroceryItem(name = lang.pick("高钙燕麦奶 1L", "高鈣燕麥奶 1L", "High Calcium Oat Milk 1L", "カルシウム入りオーツミルク 1L", "고칼슘 귀리우유 1L", "Leche de avena con calcio 1L", "Lait d'avoine enrichi 1L", "Haferdrink mit Kalzium 1L"), aisle = GroceryAisle.DAIRY),
+            GroceryItem(name = lang.pick("原切牛眼肉牛排", "原切肋眼牛排", "Prime Ribeye Steak", "特選リブロースステーキ", "프라임 등심 스테이크", "Filete Ribeye selecto", "Entrecôte de bœuf", "Ribeye-Steak"), aisle = GroceryAisle.MEAT)
+        )
+        frequentGroceryList = listOf(
+            GroceryItem(name = lang.pick("无抗鲜鸡蛋 10枚", "新鮮放牧雞蛋 10顆", "Fresh Organic Eggs 10-pack", "新鮮たまご 10個パック", "유기농 계란 10구", "Huevos orgánicos frescos (10 u.)", "Œufs bio frais (boîte de 10)", "Bio-Eier (10er-Pack)"), aisle = GroceryAisle.PRODUCE, isFrequent = true),
+            GroceryItem(name = lang.pick("零卡气泡苏打水", "零卡氣泡蘇打水", "Zero Calorie Sparkling Soda", "ゼロカロリー炭酸水", "제로 칼로리 탄산수", "Agua con gas sin calorías", "Eau pétillante zéro calorie", "Sprudelwasser ohne Kalorien"), aisle = GroceryAisle.SNACKS, isFrequent = true)
+        )
+        wishlistItems = listOf(
+            WishlistItem(
+                title = lang.pick("降噪头戴式无线耳机", "降噪耳罩式無線耳機", "Noise-Canceling Wireless Headphones", "ノイズキャンセリングヘッドホン", "노이즈 캔슬링 무선 헤드폰", "Auriculares con cancelación de ruido", "Casque sans fil à réduction de bruit", "Noise-Cancelling-Kopfhörer"),
+                targetPrice = if (lang == AppLanguage.JAPANESE) 39800.0 else if (lang == AppLanguage.CHINESE || lang == AppLanguage.TRADITIONAL_CHINESE) 2299.0 else 299.0,
+                currency = currencySym,
+                coolOffDaysTotal = 14,
+                coolOffStartDate = now - (1000L * 60 * 60 * 24 * 3),
+                notes = lang.pick("等大促降价，先冷静两周看是否真需降噪", "等特價再看，先冷靜兩週確認需求", "Wait for seasonal sale, test if truly needed", "セール待ち・本当に必要か2週間様子見", "할인 시즌까지 2주 냉각기 갖고 고민하기", "Esperar oferta y evaluar si hace falta", "Attendre les promos et réfléchir 2 semaines", "Auf Angebot warten und 2 Wochen überlegen")
+            ),
+            WishlistItem(
+                title = lang.pick("人体工学电脑升降桌", "人體工學電動升降桌", "Ergonomic Standing Desk", "昇降式エルゴノミクスデスク", "모션 데스크 스탠딩 책상", "Escritorio ergonómico elevable", "Bureau assis-debout ergonomique", "Ergonomischer Stehschreibtisch"),
+                targetPrice = if (lang == AppLanguage.JAPANESE) 54000.0 else if (lang == AppLanguage.CHINESE || lang == AppLanguage.TRADITIONAL_CHINESE) 1699.0 else 399.0,
+                currency = currencySym,
+                coolOffDaysTotal = 30,
+                coolOffStartDate = now - (1000L * 60 * 60 * 24 * 12),
+                notes = lang.pick("缓解颈椎酸痛", "舒緩肩頸痠痛", "Relieve neck and back strain", "首や肩の負担を軽減", "목과 허리 피로 완화", "Aliviar tensión de cuello y espalda", "Soulager les tensions du dos", "Nacken und Rücken entlasten")
+            )
+        )
+        customModules = listOf(
+            CustomModule(
+                id = "habit_module",
+                title = BentoCategory.HABIT.getTitle(lang),
+                subtitle = lang.pick(
+                    "坚持微小日常，日积月累 ✨", "堅持微小日常，日積月累 ✨",
+                    "Small daily habits, compounding over time ✨", "小さな習慣の積み重ね ✨",
+                    "작은 습관이 모여 큰 변화로 ✨", "Pequeños hábitos diarios, gran progreso ✨",
+                    "De petits gestes quotidiens pour durer ✨", "Kleine tägliche Schritte zählen ✨"
+                ),
+                icon = "target",
+                themeColorHex = "#4D88FF",
+                entries = listOf(
+                    CustomEntryItem(icon = "🏃", title = BuiltinHabitPreset.ALL[0].getTitle(lang), detail = BuiltinHabitPreset.ALL[0].getDetail(lang), streakDays = 7, count = 1, isCompleted = true, lastCompletedDate = todayStr, historyDates = listOf(todayStr), lastCheckedInTimestamp = now),
+                    CustomEntryItem(icon = "💧", title = BuiltinHabitPreset.ALL[1].getTitle(lang), detail = BuiltinHabitPreset.ALL[1].getDetail(lang), streakDays = 12, count = 1, isCompleted = true, lastCompletedDate = todayStr, historyDates = listOf(todayStr), lastCheckedInTimestamp = now),
+                    CustomEntryItem(icon = "📖", title = BuiltinHabitPreset.ALL[3].getTitle(lang), detail = BuiltinHabitPreset.ALL[3].getDetail(lang), streakDays = 5, isCompleted = false)
+                )
+            )
+        )
 
         saveTodos()
         saveNotes()
@@ -566,8 +653,17 @@ class DataStore private constructor(context: Context) {
         customModules = listOf(
             CustomModule(
                 id = "habit_module",
-                title = if (language == AppLanguage.ENGLISH) "Check-in" else "打卡",
-                subtitle = if (language == AppLanguage.ENGLISH) "Small daily habits, compounding over time ✨" else "坚持微小日常，日积月累 ✨",
+                title = language.pick("打卡", "打卡", "Check-in", "習慣", "습관", "Hábitos", "Habitudes", "Gewohnheiten"),
+                subtitle = language.pick(
+                    "坚持微小日常，日积月累 ✨",
+                    "堅持微小日常，日積月累 ✨",
+                    "Small daily habits, compounding over time ✨",
+                    "小さな習慣の積み重ね ✨",
+                    "작은 습관이 모여 큰 변화로 ✨",
+                    "Pequeños hábitos diarios, gran progreso ✨",
+                    "De petits gestes quotidiens pour durer ✨",
+                    "Kleine tägliche Schritte zählen ✨"
+                ),
                 icon = "target",
                 themeColorHex = "#4D88FF",
                 entries = emptyList()
@@ -592,5 +688,7 @@ class DataStore private constructor(context: Context) {
                 instance ?: DataStore(context.applicationContext).also { instance = it }
             }
         }
+
+        internal fun createForTest(context: Context): DataStore = DataStore(context)
     }
 }

@@ -21,9 +21,9 @@ public struct TodoListView: View {
     
     private var customButtonTitle: String {
         if let custom = customMinutes, quickMinutes == custom {
-            return langManager.currentLanguage == .chinese ? "自定义(\(custom)分)" : "Custom(\(custom)m)"
+            return langManager.tr("自定义(\(custom)分)", "自訂(\(custom)分)", "Custom(\(custom)m)", "カスタム(\(custom)分)", "직접(\(custom)분)", "Pers.(\(custom)m)", "Perso(\(custom)m)", "Eigen(\(custom)m)")
         }
-        return langManager.currentLanguage == .chinese ? "自定义" : "Custom"
+        return langManager.tr("自定义", "自訂", "Custom", "カスタム", "직접 입력", "Personalizado", "Perso", "Eigene")
     }
     
     enum TodoFilter: String, CaseIterable {
@@ -66,7 +66,7 @@ public struct TodoListView: View {
                         .font(.system(size: 14, weight: .bold))
                     
                     TextField(
-                        langManager.currentLanguage == .chinese ? "待办 (如: 关火、取快递，支持换行)..." : "Todo (e.g. Turn off stove, parcel)...",
+                        langManager.tr("待办 (如: 关火、取快递，支持换行)...", "待辦 (如: 關火、取快遞，支援換行)...", "Todo (e.g. Turn off stove, parcel)...", "Todo（例: 火を止める、荷物受取）...", "할 일 (예: 불 끄기, 택배 찾기)...", "Tarea (ej. apagar estufa, recoger paquete)...", "Tâche (ex. éteindre gaz, colis)...", "Aufgabe (z. B. Herd aus, Paket abholen)..."),
                         text: $newTodoText,
                         axis: .vertical
                     )
@@ -116,11 +116,11 @@ public struct TodoListView: View {
                 
                 // 定时预设 (5分 15分 30分 60分 无限 自定义) 与 优先级选择 (紧急 日常 随缘 保留) - 13pt 不加粗
                 let minuteLabels: [(Int?, String)] = [
-                    (5, langManager.currentLanguage == .chinese ? "5分" : "5m"),
-                    (15, langManager.currentLanguage == .chinese ? "15分" : "15m"),
-                    (30, langManager.currentLanguage == .chinese ? "30分" : "30m"),
-                    (60, langManager.currentLanguage == .chinese ? "60分" : "60m"),
-                    (nil as Int?, langManager.currentLanguage == .chinese ? "无限" : "No Limit")
+                    (5, langManager.tr("5分", "5分", "5m", "5分", "5분", "5m", "5m", "5m")),
+                    (15, langManager.tr("15分", "15分", "15m", "15分", "15분", "15m", "15m", "15m")),
+                    (30, langManager.tr("30分", "30分", "30m", "30分", "30분", "30m", "30m", "30m")),
+                    (60, langManager.tr("60分", "60分", "60m", "60分", "60분", "60m", "60m", "60m")),
+                    (nil as Int?, langManager.tr("无限", "無限", "No Limit", "無制限", "무제한", "Sin límite", "Illimité", "Ohne Limit"))
                 ]
                 
                 HStack(spacing: 8) {
@@ -226,7 +226,7 @@ public struct TodoListView: View {
                             .font(.system(size: 32))
                             .foregroundColor(BentoColors.urgentCoral)
                             .padding(.top, 30)
-                        Text(langManager.currentLanguage == .chinese ? "无待办 🎈" : "No Todos 🎈")
+                        Text(langManager.tr("无待办 🎈", "無待辦 🎈", "No Todos 🎈", "Todo はありません 🎈", "할 일 없음 🎈", "Sin tareas 🎈", "Aucune tâche 🎈", "Keine Aufgaben 🎈"))
                             .font(.system(size: 13, weight: .medium, design: .rounded))
                             .foregroundColor(.secondary)
                     }
@@ -258,10 +258,10 @@ public struct TodoListView: View {
         .navigationTitle(langManager.localized(.todoTitle))
         .navigationBarTitleDisplayMode(.inline)
         .alert(
-            langManager.currentLanguage == .chinese ? "确认删除待办？" : "Delete Todo?",
+            langManager.tr("确认删除待办？", "確認刪除待辦？", "Delete Todo?", "Todo を削除しますか？", "할 일을 삭제할까요?", "¿Eliminar tarea?", "Supprimer la tâche ?", "Aufgabe löschen?"),
             isPresented: $isShowingDeleteAlert
         ) {
-            Button(langManager.currentLanguage == .chinese ? "删除" : "Delete", role: .destructive) {
+            Button(langManager.tr("删除", "刪除", "Delete", "削除", "삭제", "Eliminar", "Supprimer", "Löschen"), role: .destructive) {
                 if let item = itemToDelete {
                     withAnimation {
                         store.deleteTodo(id: item.id)
@@ -274,19 +274,19 @@ public struct TodoListView: View {
             }
         } message: {
             if let item = itemToDelete {
-                Text(langManager.currentLanguage == .chinese ? "确定要删除待办「\(item.title)」吗？" : "Are you sure you want to delete \"\(item.title)\"?")
+                Text(langManager.tr("确定要删除待办「\(item.title)」吗？", "確定要刪除待辦「\(item.title)」嗎？", "Are you sure you want to delete \"\(item.title)\"?", "「\(item.title)」を削除してもよろしいですか？", "\"\(item.title)\" 할 일을 삭제할까요?", "¿Seguro que quieres eliminar \"\(item.title)\"?", "Voulez-vous vraiment supprimer « \(item.title) » ?", "Möchtest du „\(item.title)“ wirklich löschen?"))
             }
         }
         .alert(
-            langManager.currentLanguage == .chinese ? "自定义提醒时间" : "Custom Reminder Time",
+            langManager.tr("自定义提醒时间", "自訂提醒時間", "Custom Reminder Time", "カスタム通知時間", "사용자 지정 알림 시간", "Recordatorio personalizado", "Rappel personnalisé", "Benutzerdefinierter Timer"),
             isPresented: $isShowingCustomMinutesAlert
         ) {
             TextField(
-                langManager.currentLanguage == .chinese ? "输入分钟数 (如 45, 90, 120)" : "Enter minutes (e.g. 45, 90)",
+                langManager.tr("输入分钟数 (如 45, 90, 120)", "輸入分鐘數 (如 45, 90, 120)", "Enter minutes (e.g. 45, 90)", "分数を入力 (例: 45, 90)", "분 입력 (예: 45, 90)", "Ingresa minutos (ej. 45, 90)", "Entrez les minutes (ex. 45, 90)", "Minuten eingeben (z. B. 45, 90)"),
                 text: $customMinutesInput
             )
             .keyboardType(.numberPad)
-            Button(langManager.currentLanguage == .chinese ? "确定" : "OK") {
+            Button(langManager.tr("确定", "確定", "OK", "決定", "확인", "Aceptar", "OK", "OK")) {
                 let clean = customMinutesInput.trimmingCharacters(in: .whitespacesAndNewlines)
                 if let mins = Int(clean), mins > 0 {
                     customMinutes = mins
@@ -296,7 +296,7 @@ public struct TodoListView: View {
             }
             Button(langManager.localized(.cancel), role: .cancel) {}
         } message: {
-            Text(langManager.currentLanguage == .chinese ? "请输入多少分钟后通过通知提醒您" : "Please enter the number of minutes until you are reminded")
+            Text(langManager.tr("请输入多少分钟后通过通知提醒您", "請輸入多少分鐘後透過通知提醒您", "Please enter the number of minutes until you are reminded", "何分後に通知で知らせるか入力してください", "몇 분 후에 알림을 받을지 입력하세요", "Ingresa los minutos para recibir la notificación", "Indiquez dans combien de minutes vous rappeler", "Bitte gib an, in wie vielen Minuten erinnert wird"))
         }
         .sheet(item: $editingItem) { item in
             EditTodoSheet(item: item)
@@ -353,7 +353,7 @@ struct TodoItemRow: View {
                     HStack(spacing: 3) {
                         Image(systemName: isExpired ? "bell.badge.fill" : "alarm.fill")
                             .font(.system(size: 9))
-                        Text(isExpired ? (langManager.currentLanguage == .chinese ? "已到期 📳" : "Time's up 📳") : (langManager.currentLanguage == .chinese ? "\(mins)分后 📳" : "\(mins)m 📳"))
+                        Text(isExpired ? langManager.tr("已到期 📳", "已到期 📳", "Time's up 📳", "時間です 📳", "시간 만료 📳", "Tiempo cumplido 📳", "Temps écoulé 📳", "Zeit abgelaufen 📳") : langManager.tr("\(mins)分后 📳", "\(mins)分後 📳", "\(mins)m 📳", "\(mins)分後 📳", "\(mins)분 후 📳", "En \(mins)m 📳", "Dans \(mins)m 📳", "In \(mins)m 📳"))
                             .font(.system(size: 10, weight: .bold, design: .rounded))
                     }
                     .foregroundColor(isExpired ? BentoColors.urgentCoral : .orange)
@@ -394,7 +394,7 @@ struct TodoItemRow: View {
             Button(role: .destructive) {
                 onDeleteRequest()
             } label: {
-                Label(langManager.currentLanguage == .chinese ? "删除" : "Delete", systemImage: "trash")
+                Label(langManager.tr("删除", "刪除", "Delete", "削除", "삭제", "Eliminar", "Supprimer", "Löschen"), systemImage: "trash")
             }
         }
     }
@@ -415,9 +415,9 @@ struct AddTodoSheet: View {
     
     private var customButtonTitle: String {
         if let custom = customMinutes, reminderMinutes == custom {
-            return langManager.currentLanguage == .chinese ? "自定义(\(custom)分)" : "Custom(\(custom)m)"
+            return langManager.tr("自定义(\(custom)分)", "自訂(\(custom)分)", "Custom(\(custom)m)", "カスタム(\(custom)分)", "직접(\(custom)분)", "Pers.(\(custom)m)", "Perso(\(custom)m)", "Eigen(\(custom)m)")
         }
-        return langManager.currentLanguage == .chinese ? "自定义" : "Custom"
+        return langManager.tr("自定义", "自訂", "Custom", "カスタム", "직접 입력", "Personalizado", "Perso", "Eigene")
     }
     
     var isSubmitDisabled: Bool {
@@ -431,12 +431,12 @@ struct AddTodoSheet: View {
                     VStack(alignment: .leading, spacing: 14) {
                         // 待办内容
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(langManager.currentLanguage == .chinese ? "待办内容" : "Todo Details")
+                            Text(langManager.tr("待办内容", "待辦內容", "Todo Details", "Todo の詳細", "할 일 내용", "Detalles de la tarea", "Détails de la tâche", "Aufgabendetails"))
                                 .font(.system(size: 13, weight: .bold, design: .rounded))
                                 .foregroundColor(.secondary)
                             
                             TextField(
-                                langManager.currentLanguage == .chinese ? "如: 关火、取快递、提交方案..." : "e.g. Turn off stove, pick up parcel...",
+                                langManager.tr("如: 关火、取快递、提交方案...", "如: 關火、取快遞、提交方案...", "e.g. Turn off stove, pick up parcel...", "例: 火を止める、荷物受取、資料提出...", "예: 가스불 끄기, 택배 수령, 보고서 제출...", "ej. Apagar estufa, recoger paquete...", "ex. Éteindre le feu, récupérer un colis...", "z. B. Herd ausmachen, Paket abholen..."),
                                 text: $title,
                                 axis: .vertical
                             )
@@ -455,7 +455,7 @@ struct AddTodoSheet: View {
                         
                         // 优先级 (紧急 | 日常 | 随缘) - 字体变大
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(langManager.currentLanguage == .chinese ? "优先级" : "Priority")
+                            Text(langManager.tr("优先级", "優先級", "Priority", "優先度", "우선순위", "Prioridad", "Priorité", "Priorität"))
                                 .font(.system(size: 13, weight: .bold, design: .rounded))
                                 .foregroundColor(.secondary)
                             
@@ -480,16 +480,16 @@ struct AddTodoSheet: View {
                         
                         // 提醒定时 (5分 15分 30分 60分 无限 自定义) - 字体变大
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(langManager.currentLanguage == .chinese ? "提醒定时" : "Reminder Timer")
+                            Text(langManager.tr("提醒定时", "提醒定時", "Reminder Timer", "タイマー通知", "알림 타이머", "Temporizador", "Minuteur de rappel", "Erinnerungs-Timer"))
                                 .font(.system(size: 13, weight: .bold, design: .rounded))
                                 .foregroundColor(.secondary)
                             
                             let minuteOptions: [(Int?, String)] = [
-                                (5, langManager.currentLanguage == .chinese ? "5分" : "5m"),
-                                (15, langManager.currentLanguage == .chinese ? "15分" : "15m"),
-                                (30, langManager.currentLanguage == .chinese ? "30分" : "30m"),
-                                (60, langManager.currentLanguage == .chinese ? "60分" : "60m"),
-                                (nil as Int?, langManager.currentLanguage == .chinese ? "无限" : "No Limit")
+                                (5, langManager.tr("5分", "5分", "5m", "5分", "5분", "5m", "5m", "5m")),
+                                (15, langManager.tr("15分", "15分", "15m", "15分", "15분", "15m", "15m", "15m")),
+                                (30, langManager.tr("30分", "30分", "30m", "30分", "30분", "30m", "30m", "30m")),
+                                (60, langManager.tr("60分", "60分", "60m", "60分", "60분", "60m", "60m", "60m")),
+                                (nil as Int?, langManager.tr("无限", "無限", "No Limit", "無制限", "무제한", "Sin límite", "Illimité", "Ohne Limit"))
                             ]
                             
                             ScrollView(.horizontal, showsIndicators: false) {
@@ -577,7 +577,7 @@ struct AddTodoSheet: View {
             .scrollDismissesKeyboard(.interactively)
             .dismissKeyboardOnTap()
             .background(BentoColors.bgPrimary.ignoresSafeArea())
-            .navigationTitle(langManager.currentLanguage == .chinese ? "新建待办" : "New Todo")
+            .navigationTitle(langManager.tr("新建待办", "新增待辦", "New Todo", "新規 Todo", "새 할 일", "Nueva tarea", "Nouvelle tâche", "Neue Aufgabe"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -586,15 +586,15 @@ struct AddTodoSheet: View {
                 }
             }
             .alert(
-                langManager.currentLanguage == .chinese ? "自定义提醒时间" : "Custom Reminder Time",
+                langManager.tr("自定义提醒时间", "自訂提醒時間", "Custom Reminder Time", "カスタム通知時間", "사용자 지정 알림 시간", "Recordatorio personalizado", "Rappel personnalisé", "Benutzerdefinierter Timer"),
                 isPresented: $isShowingCustomMinutesAlert
             ) {
                 TextField(
-                    langManager.currentLanguage == .chinese ? "输入分钟数 (如 45, 90, 120)" : "Enter minutes (e.g. 45, 90)",
+                    langManager.tr("输入分钟数 (如 45, 90, 120)", "輸入分鐘數 (如 45, 90, 120)", "Enter minutes (e.g. 45, 90)", "分数を入力 (例: 45, 90)", "분 입력 (예: 45, 90)", "Ingresa minutos (ej. 45, 90)", "Entrez les minutes (ex. 45, 90)", "Minuten eingeben (z. B. 45, 90)"),
                     text: $customMinutesInput
                 )
                 .keyboardType(.numberPad)
-                Button(langManager.currentLanguage == .chinese ? "确定" : "OK") {
+                Button(langManager.tr("确定", "確定", "OK", "決定", "확인", "Aceptar", "OK", "OK")) {
                     let clean = customMinutesInput.trimmingCharacters(in: .whitespacesAndNewlines)
                     if let mins = Int(clean), mins > 0 {
                         customMinutes = mins
@@ -604,7 +604,7 @@ struct AddTodoSheet: View {
                 }
                 Button(langManager.localized(.cancel), role: .cancel) {}
             } message: {
-                Text(langManager.currentLanguage == .chinese ? "请输入多少分钟后通过通知提醒您" : "Please enter the number of minutes until you are reminded")
+                Text(langManager.tr("请输入多少分钟后通过通知提醒您", "請輸入多少分鐘後透過通知提醒您", "Please enter the number of minutes until you are reminded", "何分後に通知で知らせるか入力してください", "몇 분 후에 알림을 받을지 입력하세요", "Ingresa los minutos para recibir la notificación", "Indiquez dans combien de minutes vous rappeler", "Bitte gib an, in wie vielen Minuten erinnert wird"))
             }
         }
     }
@@ -620,17 +620,17 @@ struct EditTodoSheet: View {
     
     private func reminderText(for mins: Int?) -> String {
         guard let mins = mins else {
-            return langManager.currentLanguage == .chinese ? "无提醒" : "No reminder"
+            return langManager.tr("无提醒", "無提醒", "No reminder", "通知なし", "알림 없음", "Sin recordatorio", "Aucun rappel", "Keine Erinnerung")
         }
         switch mins {
-        case 5: return langManager.currentLanguage == .chinese ? "5分钟后" : "In 5 min"
-        case 15: return langManager.currentLanguage == .chinese ? "15分钟后" : "In 15 min"
-        case 30: return langManager.currentLanguage == .chinese ? "30分钟后" : "In 30 min"
-        case 60: return langManager.currentLanguage == .chinese ? "1小时后" : "In 1 hour"
-        case 120: return langManager.currentLanguage == .chinese ? "2小时后" : "In 2 hours"
-        case 480: return langManager.currentLanguage == .chinese ? "今晚" : "Tonight"
-        case 1440: return langManager.currentLanguage == .chinese ? "明天" : "Tomorrow"
-        default: return langManager.currentLanguage == .chinese ? "\(mins)分钟后" : "In \(mins) min"
+        case 5: return langManager.tr("5分钟后", "5分鐘後", "In 5 min", "5分後", "5분 후", "En 5 min", "Dans 5 min", "In 5 Min.")
+        case 15: return langManager.tr("15分钟后", "15分鐘後", "In 15 min", "15分後", "15분 후", "En 15 min", "Dans 15 min", "In 15 Min.")
+        case 30: return langManager.tr("30分钟后", "30分鐘後", "In 30 min", "30分後", "30분 후", "En 30 min", "Dans 30 min", "In 30 Min.")
+        case 60: return langManager.tr("1小时后", "1小時後", "In 1 hour", "1時間後", "1시간 후", "En 1 h", "Dans 1 h", "In 1 Std.")
+        case 120: return langManager.tr("2小时后", "2小時後", "In 2 hours", "2時間後", "2시간 후", "En 2 h", "Dans 2 h", "In 2 Std.")
+        case 480: return langManager.tr("今晚", "今晚", "Tonight", "今夜", "오늘 밤", "Esta noche", "Ce soir", "Heute Abend")
+        case 1440: return langManager.tr("明天", "明天", "Tomorrow", "明日", "내일", "Mañana", "Demain", "Morgen")
+        default: return langManager.tr("\(mins)分钟后", "\(mins)分鐘後", "In \(mins) min", "\(mins)分後", "\(mins)분 후", "En \(mins) min", "Dans \(mins) min", "In \(mins) Min.")
         }
     }
     
@@ -640,12 +640,12 @@ struct EditTodoSheet: View {
                 VStack(spacing: 16) {
                     // 内容编辑卡片
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(langManager.currentLanguage == .chinese ? "待办内容" : "Todo text")
+                        Text(langManager.tr("待办内容", "待辦內容", "Todo text", "Todo の内容", "할 일 내용", "Contenido", "Texte de la tâche", "Aufgabentext"))
                             .font(.system(size: 12, weight: .bold, design: .rounded))
                             .foregroundColor(.secondary)
                         
                         TextField(
-                            langManager.currentLanguage == .chinese ? "待办内容..." : "Todo text...",
+                            langManager.tr("待办内容...", "待辦內容...", "Todo text...", "Todo を入力...", "할 일 입력...", "Escribe la tarea...", "Écrire la tâche...", "Aufgabe eingeben..."),
                             text: $item.title,
                             axis: .vertical
                         )
@@ -670,7 +670,7 @@ struct EditTodoSheet: View {
                         // 优先级下拉菜单
                         HStack {
                             Label(
-                                langManager.currentLanguage == .chinese ? "优先级" : "Priority",
+                                langManager.tr("优先级", "優先級", "Priority", "優先度", "우선순위", "Prioridad", "Priorité", "Priorität"),
                                 systemImage: "flag.fill"
                             )
                             .font(.system(size: 14, weight: .semibold, design: .rounded))
@@ -717,7 +717,7 @@ struct EditTodoSheet: View {
                         // 提醒时间下拉菜单
                         HStack {
                             Label(
-                                langManager.currentLanguage == .chinese ? "提醒时间" : "Reminder",
+                                langManager.tr("提醒时间", "提醒時間", "Reminder", "通知時刻", "알림 시간", "Recordatorio", "Rappel", "Erinnerung"),
                                 systemImage: "bell.fill"
                             )
                             .font(.system(size: 14, weight: .semibold, design: .rounded))
@@ -727,14 +727,14 @@ struct EditTodoSheet: View {
                             
                             Menu {
                                 let options: [(Int?, String)] = [
-                                    (nil, langManager.currentLanguage == .chinese ? "无提醒" : "No reminder"),
-                                    (5, langManager.currentLanguage == .chinese ? "5分钟后" : "In 5 min"),
-                                    (15, langManager.currentLanguage == .chinese ? "15分钟后" : "In 15 min"),
-                                    (30, langManager.currentLanguage == .chinese ? "30分钟后" : "In 30 min"),
-                                    (60, langManager.currentLanguage == .chinese ? "1小时后" : "In 1 hour"),
-                                    (120, langManager.currentLanguage == .chinese ? "2小时后" : "In 2 hours"),
-                                    (480, langManager.currentLanguage == .chinese ? "今晚" : "Tonight"),
-                                    (1440, langManager.currentLanguage == .chinese ? "明天" : "Tomorrow")
+                                    (nil, langManager.tr("无提醒", "無提醒", "No reminder", "通知なし", "알림 없음", "Sin recordatorio", "Aucun rappel", "Keine Erinnerung")),
+                                    (5, langManager.tr("5分钟后", "5分鐘後", "In 5 min", "5分後", "5분 후", "En 5 min", "Dans 5 min", "In 5 Min.")),
+                                    (15, langManager.tr("15分钟后", "15分鐘後", "In 15 min", "15分後", "15분 후", "En 15 min", "Dans 15 min", "In 15 Min.")),
+                                    (30, langManager.tr("30分钟后", "30分鐘後", "In 30 min", "30分後", "30분 후", "En 30 min", "Dans 30 min", "In 30 Min.")),
+                                    (60, langManager.tr("1小时后", "1小時後", "In 1 hour", "1時間後", "1시간 후", "En 1 h", "Dans 1 h", "In 1 Std.")),
+                                    (120, langManager.tr("2小时后", "2小時後", "In 2 hours", "2時間後", "2시간 후", "En 2 h", "Dans 2 h", "In 2 Std.")),
+                                    (480, langManager.tr("今晚", "今晚", "Tonight", "今夜", "오늘 밤", "Esta noche", "Ce soir", "Heute Abend")),
+                                    (1440, langManager.tr("明天", "明天", "Tomorrow", "明日", "내일", "Mañana", "Demain", "Morgen"))
                                 ]
                                 ForEach(options, id: \.1) { opt in
                                     Button {
@@ -778,7 +778,7 @@ struct EditTodoSheet: View {
                     }) {
                         HStack {
                             Spacer()
-                            Label(langManager.currentLanguage == .chinese ? "⚡ 分享给朋友帮办" : "⚡ Delegate Todo", systemImage: "square.and.arrow.up")
+                            Label(langManager.tr("⚡ 分享给朋友帮办", "⚡ 分享給朋友幫辦", "⚡ Delegate Todo", "⚡ 友達に共有して依頼", "⚡ 친구에게 공유하기", "⚡ Compartir tarea", "⚡ Déléguer la tâche", "⚡ Aufgabe teilen"), systemImage: "square.and.arrow.up")
                                 .font(.system(size: 14, weight: .bold, design: .rounded))
                                 .foregroundColor(BentoColors.urgentCoral)
                             Spacer()
@@ -796,7 +796,7 @@ struct EditTodoSheet: View {
                         HStack {
                             Spacer()
                             Image(systemName: "trash")
-                            Text(langManager.currentLanguage == .chinese ? "删除待办" : "Delete Todo")
+                            Text(langManager.tr("删除待办", "刪除待辦", "Delete Todo", "Todo を削除", "할 일 삭제", "Eliminar tarea", "Supprimer la tâche", "Aufgabe löschen"))
                             Spacer()
                         }
                         .font(.system(size: 14, weight: .semibold, design: .rounded))
@@ -809,19 +809,19 @@ struct EditTodoSheet: View {
                 .padding(16)
             }
             .background(BentoColors.bgPrimary.ignoresSafeArea())
-            .navigationTitle(langManager.currentLanguage == .chinese ? "修改待办" : "Edit Todo")
+            .navigationTitle(langManager.tr("修改待办", "修改待辦", "Edit Todo", "Todo を編集", "할 일 수정", "Editar tarea", "Modifier la tâche", "Aufgabe bearbeiten"))
             .navigationBarTitleDisplayMode(.inline)
             .alert(
-                langManager.currentLanguage == .chinese ? "确认删除待办？" : "Delete Todo?",
+                langManager.tr("确认删除待办？", "確認刪除待辦？", "Delete Todo?", "Todo を削除しますか？", "할 일을 삭제할까요?", "¿Eliminar tarea?", "Supprimer la tâche ?", "Aufgabe löschen?"),
                 isPresented: $isShowingDeleteConfirm
             ) {
-                Button(langManager.currentLanguage == .chinese ? "删除" : "Delete", role: .destructive) {
+                Button(langManager.tr("删除", "刪除", "Delete", "削除", "삭제", "Eliminar", "Supprimer", "Löschen"), role: .destructive) {
                     store.deleteTodo(id: item.id)
                     dismiss()
                 }
                 Button(langManager.localized(.cancel), role: .cancel) {}
             } message: {
-                Text(langManager.currentLanguage == .chinese ? "确定要删除此待办吗？" : "Are you sure you want to delete this todo?")
+                Text(langManager.tr("确定要删除此待办吗？", "確定要刪除此待辦嗎？", "Are you sure you want to delete this todo?", "この Todo を削除してもよろしいですか？", "이 할 일을 삭제할까요?", "¿Seguro que quieres eliminar esta tarea?", "Voulez-vous vraiment supprimer cette tâche ?", "Möchtest du diese Aufgabe wirklich löschen?"))
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
