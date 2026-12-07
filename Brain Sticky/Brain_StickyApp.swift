@@ -14,7 +14,7 @@ struct Brain_StickyApp: App {
     @StateObject private var authManager = BiometricAuthManager.shared
     
     init() {
-        NotificationManager.shared.requestAuthorization()
+        NotificationManager.shared.configureDelegate()
     }
 
     var body: some Scene {
@@ -22,6 +22,9 @@ struct Brain_StickyApp: App {
             ContentView()
                 .environmentObject(store)
                 .environmentObject(authManager)
+                .task {
+                    NotificationManager.shared.requestAuthorization()
+                }
         }
         .onChange(of: scenePhase) { oldPhase, newPhase in
             if newPhase == .background {

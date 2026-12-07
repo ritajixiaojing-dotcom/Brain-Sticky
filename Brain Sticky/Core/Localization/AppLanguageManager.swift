@@ -8,9 +8,8 @@
 import SwiftUI
 import Combine
 
-public enum AppLanguage: String, CaseIterable, Identifiable {
+public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     case chinese = "zh"
-    case traditionalChinese = "zh-Hant"
     case english = "en"
     case japanese = "ja"
     case korean = "ko"
@@ -18,12 +17,11 @@ public enum AppLanguage: String, CaseIterable, Identifiable {
     case french = "fr"
     case german = "de"
 
-    public var id: String { rawValue }
+    nonisolated public var id: String { rawValue }
 
-    public var displayName: String {
+    nonisolated public var displayName: String {
         switch self {
         case .chinese: return "🇨🇳 简体中文"
-        case .traditionalChinese: return "🇹🇼 繁體中文"
         case .english: return "🇺🇸 English"
         case .japanese: return "🇯🇵 日本語"
         case .korean: return "🇰🇷 한국어"
@@ -33,10 +31,9 @@ public enum AppLanguage: String, CaseIterable, Identifiable {
         }
     }
 
-    public var shortLabel: String {
+    nonisolated public var shortLabel: String {
         switch self {
         case .chinese: return "简中"
-        case .traditionalChinese: return "繁中"
         case .english: return "EN"
         case .japanese: return "日本語"
         case .korean: return "한국어"
@@ -46,7 +43,25 @@ public enum AppLanguage: String, CaseIterable, Identifiable {
         }
     }
 
-    public func pick(
+    nonisolated public static func fromCode(_ code: String) -> AppLanguage {
+        switch code.lowercased() {
+        case "en": return .english
+        case "ja": return .japanese
+        case "ko": return .korean
+        case "es": return .spanish
+        case "fr": return .french
+        case "de": return .german
+        // Legacy Traditional Chinese preference ("zh-Hant"/"zh-TW"/"zh-HK") falls back to Simplified Chinese.
+        default: return .chinese
+        }
+    }
+
+    nonisolated public static func savedFromDefaults() -> AppLanguage {
+        let saved = UserDefaults.standard.string(forKey: "app_selected_language") ?? "zh"
+        return fromCode(saved)
+    }
+
+    nonisolated public func pick(
         _ zh: String,
         _ zhHant: String,
         _ en: String,
@@ -56,9 +71,9 @@ public enum AppLanguage: String, CaseIterable, Identifiable {
         _ fr: String,
         _ de: String
     ) -> String {
+        _ = zhHant
         switch self {
         case .chinese: return zh
-        case .traditionalChinese: return zhHant
         case .english: return en
         case .japanese: return ja
         case .korean: return ko
@@ -84,16 +99,20 @@ public class AppLanguageManager: ObservableObject {
 
     private init() {
         let saved = UserDefaults.standard.string(forKey: languageKey) ?? "zh"
-        switch saved.lowercased() {
-        case "zh-hant", "zh-tw", "zh-hk": self.currentLanguage = .traditionalChinese
-        case "en": self.currentLanguage = .english
-        case "ja": self.currentLanguage = .japanese
-        case "ko": self.currentLanguage = .korean
-        case "es": self.currentLanguage = .spanish
-        case "fr": self.currentLanguage = .french
-        case "de": self.currentLanguage = .german
-        default: self.currentLanguage = .chinese
-        }
+        self.currentLanguage = AppLanguage.fromCode(saved)
+    }
+
+    nonisolated public static func trWidget(
+        _ zh: String,
+        _ zhHant: String,
+        _ en: String,
+        _ ja: String,
+        _ ko: String,
+        _ es: String,
+        _ fr: String,
+        _ de: String
+    ) -> String {
+        AppLanguage.savedFromDefaults().pick(zh, zhHant, en, ja, ko, es, fr, de)
     }
 
     public func tr(

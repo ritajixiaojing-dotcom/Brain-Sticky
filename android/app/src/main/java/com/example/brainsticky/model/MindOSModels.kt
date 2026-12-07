@@ -6,7 +6,6 @@ import java.util.UUID
 @Serializable
 enum class AppLanguage(val code: String, val displayName: String, val shortCode: String) {
     CHINESE("zh", "🇨🇳 简体中文", "简中"),
-    TRADITIONAL_CHINESE("zh-Hant", "🇹🇼 繁體中文", "繁中"),
     ENGLISH("en", "🇺🇸 English", "EN"),
     JAPANESE("ja", "🇯🇵 日本語", "日本語"),
     KOREAN("ko", "🇰🇷 한국어", "한국어"),
@@ -19,6 +18,7 @@ enum class AppLanguage(val code: String, val displayName: String, val shortCode:
         return all[(ordinal + 1) % all.size]
     }
 
+    @Suppress("UNUSED_PARAMETER")
     fun pick(
         zh: String,
         zhHant: String,
@@ -30,7 +30,6 @@ enum class AppLanguage(val code: String, val displayName: String, val shortCode:
         de: String
     ): String = when (this) {
         CHINESE -> zh
-        TRADITIONAL_CHINESE -> zhHant
         ENGLISH -> en
         JAPANESE -> ja
         KOREAN -> ko
@@ -53,7 +52,8 @@ enum class AppLanguage(val code: String, val displayName: String, val shortCode:
 
     companion object {
         fun fromCode(code: String): AppLanguage = when (code.lowercase()) {
-            "zh-hant", "zh-tw", "zh-hk" -> TRADITIONAL_CHINESE
+            // Legacy zh-Hant / zh-TW / zh-HK selections fall back to Simplified Chinese.
+            "zh-hant", "zh-tw", "zh-hk" -> CHINESE
             "en" -> ENGLISH
             "ja" -> JAPANESE
             "ko" -> KOREAN

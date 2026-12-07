@@ -509,7 +509,7 @@ class DataStore private constructor(context: Context) {
         val todayStr = getTodayDateString()
         val now = System.currentTimeMillis()
         val currencySym = when (lang) {
-            AppLanguage.CHINESE, AppLanguage.TRADITIONAL_CHINESE -> "¥"
+            AppLanguage.CHINESE -> "¥"
             AppLanguage.JAPANESE -> "円"
             AppLanguage.SPANISH, AppLanguage.FRENCH, AppLanguage.GERMAN -> "€"
             AppLanguage.ENGLISH, AppLanguage.KOREAN -> "$"
@@ -599,7 +599,7 @@ class DataStore private constructor(context: Context) {
         wishlistItems = listOf(
             WishlistItem(
                 title = lang.pick("降噪头戴式无线耳机", "降噪耳罩式無線耳機", "Noise-Canceling Wireless Headphones", "ノイズキャンセリングヘッドホン", "노이즈 캔슬링 무선 헤드폰", "Auriculares con cancelación de ruido", "Casque sans fil à réduction de bruit", "Noise-Cancelling-Kopfhörer"),
-                targetPrice = if (lang == AppLanguage.JAPANESE) 39800.0 else if (lang == AppLanguage.CHINESE || lang == AppLanguage.TRADITIONAL_CHINESE) 2299.0 else 299.0,
+                targetPrice = if (lang == AppLanguage.JAPANESE) 39800.0 else if (lang == AppLanguage.CHINESE) 2299.0 else 299.0,
                 currency = currencySym,
                 coolOffDaysTotal = 14,
                 coolOffStartDate = now - (1000L * 60 * 60 * 24 * 3),
@@ -607,7 +607,7 @@ class DataStore private constructor(context: Context) {
             ),
             WishlistItem(
                 title = lang.pick("人体工学电脑升降桌", "人體工學電動升降桌", "Ergonomic Standing Desk", "昇降式エルゴノミクスデスク", "모션 데스크 스탠딩 책상", "Escritorio ergonómico elevable", "Bureau assis-debout ergonomique", "Ergonomischer Stehschreibtisch"),
-                targetPrice = if (lang == AppLanguage.JAPANESE) 54000.0 else if (lang == AppLanguage.CHINESE || lang == AppLanguage.TRADITIONAL_CHINESE) 1699.0 else 399.0,
+                targetPrice = if (lang == AppLanguage.JAPANESE) 54000.0 else if (lang == AppLanguage.CHINESE) 1699.0 else 399.0,
                 currency = currencySym,
                 coolOffDaysTotal = 30,
                 coolOffStartDate = now - (1000L * 60 * 60 * 24 * 12),

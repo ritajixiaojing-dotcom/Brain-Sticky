@@ -14,6 +14,7 @@ import Combine
 public final class NotificationManager: NSObject, UNUserNotificationCenterDelegate, ObservableObject {
     public static let shared = NotificationManager()
     @Published public var pendingRoute: String? = nil
+    private var hasRequestedAuthorization = false
     
     private var notificationCenter: UNUserNotificationCenter? {
         Bundle.main.bundleURL.pathExtension == "app" ? UNUserNotificationCenter.current() : nil
@@ -23,14 +24,23 @@ public final class NotificationManager: NSObject, UNUserNotificationCenterDelega
         super.init()
         notificationCenter?.delegate = self
     }
+
+    public func configureDelegate() {
+        notificationCenter?.delegate = self
+    }
     
     /// 请求系统通知权限 (横幅 + 声音 + 角标)
     public func requestAuthorization() {
+        guard !hasRequestedAuthorization else { return }
+        hasRequestedAuthorization = true
         notificationCenter?.requestAuthorization(options: [.alert, .badge, .sound]) { granted, error in
-            if granted {
-                print("[Brain Sticky] 🔔 Notification authorization granted.")
-            } else if let error = error {
-                print("[Brain Sticky] ❌ Notification error: \(error.localizedDescription)")
+            let errDesc = error?.localizedDescription
+            Task { @MainActor in
+                if granted {
+                    print("[Brain Sticky] 🔔 Notification authorization granted.")
+                } else if let errDesc = errDesc {
+                    print("[Brain Sticky] ❌ Notification error: \(errDesc)")
+                }
             }
         }
     }
@@ -76,9 +86,12 @@ public final class NotificationManager: NSObject, UNUserNotificationCenterDelega
               let center = notificationCenter else { return }
         
         // 自动检查并请求通知权限
-        center.getNotificationSettings { [weak self] settings in
-            if settings.authorizationStatus == .notDetermined {
-                self?.requestAuthorization()
+        center.getNotificationSettings { settings in
+            let isNotDetermined = settings.authorizationStatus == .notDetermined
+            if isNotDetermined {
+                Task { @MainActor in
+                    NotificationManager.shared.requestAuthorization()
+                }
             }
         }
         
@@ -179,31 +192,28 @@ public final class NotificationManager: NSObject, UNUserNotificationCenterDelega
     }
     
     // MARK: - UNUserNotificationCenterDelegate (确保在前台与后台均能弹出横幅与声音、触觉震动)
-    public func userNotificationCenter(
+    nonisolated public func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        willPresent notification: UNNotification,
-        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
-    ) {
-        NotificationManager.triggerAlarmVibration()
-        DispatchQueue.main.async {
+        willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions {
+        await MainActor.run {
+            NotificationManager.triggerAlarmVibration()
             DataStore.shared.objectWillChange.send()
         }
-        completionHandler([.banner, .sound, .badge, .list])
+        return [.banner, .sound, .badge, .list]
     }
     
-    public func userNotificationCenter(
+    nonisolated public func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        didReceive response: UNNotificationResponse,
-        withCompletionHandler completionHandler: @escaping () -> Void
-    ) {
+        didReceive response: UNNotificationResponse
+    ) async {
         let routeType = response.notification.request.content.userInfo["type"] as? String
-        NotificationManager.triggerAlarmVibration()
-        DispatchQueue.main.async {
+        await MainActor.run {
+            NotificationManager.triggerAlarmVibration()
             if let routeType = routeType {
                 NotificationManager.shared.pendingRoute = routeType
             }
             DataStore.shared.objectWillChange.send()
         }
-        completionHandler()
     }
 }

@@ -50,7 +50,7 @@ public final class BiometricAuthManager: ObservableObject {
         }
     }
     
-    public func authenticate(reason: String? = nil, completion: ((Bool) -> Void)? = nil) {
+    public func authenticate(reason: String? = nil, completion: (@MainActor @Sendable (Bool) -> Void)? = nil) {
         let context = LAContext()
         context.localizedCancelTitle = AppLanguageManager.shared.localized(.cancel)
         let localizedReason = reason ?? AppLanguageManager.shared.tr(
@@ -82,7 +82,7 @@ public final class BiometricAuthManager: ObservableObject {
             
         context.evaluatePolicy(policy, localizedReason: localizedReason) { [weak self] success, authError in
             let errDesc = authError?.localizedDescription ?? failureFallback
-            DispatchQueue.main.async {
+            Task { @MainActor [weak self] in
                 guard let self = self else { return }
                 if success {
                     self.isVaultUnlocked = true

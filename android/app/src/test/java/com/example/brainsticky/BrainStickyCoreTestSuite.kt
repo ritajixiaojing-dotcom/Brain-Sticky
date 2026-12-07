@@ -498,14 +498,18 @@ class BrainStickyCoreTestSuite {
     }
 
     @Test
-    fun testAllEightLanguagesCyclePersistenceAndLocalization() {
+    fun testAllSevenLanguagesCyclePersistenceAndLocalization() {
         val prefs = InMemorySharedPreferences()
         val store = createIsolatedStore(prefs)
         assertEquals(AppLanguage.CHINESE, store.language)
-        assertEquals(8, AppLanguage.entries.size)
+        assertEquals(7, AppLanguage.entries.size)
+
+        // Legacy Traditional Chinese codes fall back to Simplified Chinese
+        assertEquals(AppLanguage.CHINESE, AppLanguage.fromCode("zh-Hant"))
+        assertEquals(AppLanguage.CHINESE, AppLanguage.fromCode("zh-TW"))
+        assertEquals(AppLanguage.CHINESE, AppLanguage.fromCode("zh-HK"))
 
         val expectedOrder = listOf(
-            AppLanguage.TRADITIONAL_CHINESE to "繁中",
             AppLanguage.ENGLISH to "EN",
             AppLanguage.JAPANESE to "日本語",
             AppLanguage.KOREAN to "한국어",
@@ -522,7 +526,7 @@ class BrainStickyCoreTestSuite {
             assertEquals(expectedLang, reloaded.language)
         }
 
-        // Verify all 8 languages provide non-blank translations across every model enum & preset & countdown
+        // Verify all 7 languages provide non-blank translations across every model enum & preset & countdown
         val sampleHabit = CustomEntryItem(title = "Test", isCompleted = true, count = 1, lastCheckedInTimestamp = System.currentTimeMillis() - 3600_000L)
         for (lang in AppLanguage.entries) {
             assertTrue(AppLanguage.fromCode(lang.code) == lang)

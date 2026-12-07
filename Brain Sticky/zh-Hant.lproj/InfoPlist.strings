@@ -1,5 +1,0 @@
-/* 繁體中文 App Store 與 iOS 桌面顯示名稱 */
-"CFBundleDisplayName" = "腦霧收集站";
-"CFBundleName" = "腦霧收集站";
-"NSFaceIDUsageDescription" = "使用 Face ID / Touch ID 解鎖您的密碼與鑰匙盒，確保隱私安全 🔐";
-"NSUserNotificationsUsageDescription" = "開啟通知以接收剁手冷靜期到期提醒與待辦事項鬧鐘 🫧";

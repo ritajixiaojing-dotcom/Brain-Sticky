@@ -11,8 +11,8 @@ android {
         applicationId = "com.ritastudio.brainsticky"
         minSdk = 24
         targetSdk = 36
-        versionCode = 15
-        versionName = "1.4.0"
+        versionCode = 16
+        versionName = "1.4.1"
     }
 
     signingConfigs {

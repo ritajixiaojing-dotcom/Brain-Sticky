@@ -84,8 +84,8 @@ public struct UrgentTodoWidget: Widget {
         StaticConfiguration(kind: kind, provider: UrgentTodoTimelineProvider()) { entry in
             UrgentTodoWidgetEntryView(entry: entry)
         }
-        .configurationDisplayName(AppLanguageManager.shared.tr("待办闪念速览", "待辦閃念速覽", "Quick Todos", "クイックタスク", "빠른 할 일", "Tareas rápidas", "Tâches rapides", "Schnelle Aufgaben"))
-        .description(AppLanguageManager.shared.tr("在锁屏或桌面快速查看最近的紧急待办事项。", "在鎖定畫面或桌面快速檢視緊急待辦事項。", "Quickly check urgent pending todos.", "ホーム画面で緊急タスクを確認。", "홈 화면에서 긴급 할 일을 빠르게 확인.", "Consulta tus tareas urgentes.", "Consultez vos tâches urgentes.", "Dringende Aufgaben im Blick."))
+        .configurationDisplayName(AppLanguageManager.trWidget("待办闪念速览", "待辦閃念速覽", "Quick Todos", "クイックタスク", "빠른 할 일", "Tareas rápidas", "Tâches rapides", "Schnelle Aufgaben"))
+        .description(AppLanguageManager.trWidget("在锁屏或桌面快速查看最近的紧急待办事项。", "在鎖定畫面或桌面快速檢視緊急待辦事項。", "Quickly check urgent pending todos.", "ホーム画面で緊急タスクを確認。", "홈 화면에서 긴급 할 일을 빠르게 확인.", "Consulta tus tareas urgentes.", "Consultez vos tâches urgentes.", "Dringende Aufgaben im Blick."))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -150,8 +150,8 @@ public struct StickyNoteWidget: Widget {
         StaticConfiguration(kind: kind, provider: StickyNoteTimelineProvider()) { entry in
             StickyNoteWidgetEntryView(entry: entry)
         }
-        .configurationDisplayName(AppLanguageManager.shared.tr("随身便利贴", "隨身便利貼", "Sticky Notes", "ふせんメモ", "메모 위젯", "Notas rápidas", "Pense-bêtes", "Haftnotizen"))
-        .description(AppLanguageManager.shared.tr("在桌面放置随时可见的心情便签与灵感碎片。", "在桌面放置隨時可見的心情便籤與靈感碎片。", "Pin mood notes and inspiration to your screen.", "お気に入りのメモやひらめきをホーム画面に。", "기분 메모와 아이디어를 홈 화면에 고정하세요.", "Fija notas e ideas en tu pantalla.", "Épinglez vos notes et idées.", "Hefte Notizen an deinen Bildschirm."))
+        .configurationDisplayName(AppLanguageManager.trWidget("随身便利贴", "隨身便利貼", "Sticky Notes", "ふせんメモ", "메모 위젯", "Notas rápidas", "Pense-bêtes", "Haftnotizen"))
+        .description(AppLanguageManager.trWidget("在桌面放置随时可见的心情便签与灵感碎片。", "在桌面放置隨時可見的心情便籤與靈感碎片。", "Pin mood notes and inspiration to your screen.", "お気に入りのメモやひらめきをホーム画面に。", "기분 메모와 아이디어를 홈 화면에 고정하세요.", "Fija notas e ideas en tu pantalla.", "Épinglez vos notes et idées.", "Hefte Notizen an deinen Bildschirm."))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -228,8 +228,8 @@ public struct GroceryWidget: Widget {
         StaticConfiguration(kind: kind, provider: GroceryWidgetTimelineProvider()) { entry in
             GroceryWidgetEntryView(entry: entry)
         }
-        .configurationDisplayName(AppLanguageManager.shared.tr("超市买菜清单", "超市買菜清單", "Market & Grocery", "買い物リスト", "장보기 목록", "Lista de compras", "Liste de courses", "Einkaufsliste"))
-        .description(AppLanguageManager.shared.tr("在桌面快速核对未买生鲜与百货。", "在桌面快速核對未買生鮮與百貨。", "Check pending grocery items at a glance.", "買い忘れがないかひと目で確認。", "남은 장보기 품목을 한눈에 확인하세요.", "Revisa rápidamente tus compras pendientes.", "Vérifiez vos courses en un coup d'œil.", "Offene Einkäufe sofort im Blick."))
+        .configurationDisplayName(AppLanguageManager.trWidget("超市买菜清单", "超市買菜清單", "Market & Grocery", "買い物リスト", "장보기 목록", "Lista de compras", "Liste de courses", "Einkaufsliste"))
+        .description(AppLanguageManager.trWidget("在桌面快速核对未买生鲜与百货。", "在桌面快速核對未買生鮮與百貨。", "Check pending grocery items at a glance.", "買い忘れがないかひと目で確認。", "남은 장보기 품목을 한눈에 확인하세요.", "Revisa rápidamente tus compras pendientes.", "Vérifiez vos courses en un coup d'œil.", "Offene Einkäufe sofort im Blick."))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

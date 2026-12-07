@@ -43,7 +43,7 @@ fun SettingsScreen(
     val versionLabel = remember(context) {
         try {
             val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            val vName = pInfo.versionName ?: "1.4.0"
+            val vName = pInfo.versionName ?: "1.4.1"
             val vCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 pInfo.longVersionCode
             } else {
@@ -52,7 +52,7 @@ fun SettingsScreen(
             }
             "$vName (Build $vCode)"
         } catch (_: Exception) {
-            "1.4.0 (Android Build)"
+            "1.4.1 (Android Build)"
         }
     }
 
@@ -144,6 +144,9 @@ fun SettingsScreen(
                                                 color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                                             )
                                         }
+                                    }
+                                    if (rowLangs.size == 1) {
+                                        Spacer(modifier = Modifier.weight(1f))
                                     }
                                 }
                             }
