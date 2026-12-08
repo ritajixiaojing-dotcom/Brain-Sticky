@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -81,18 +82,28 @@ fun BentoDashboardScreen(
     }
 
     Scaffold(
+        containerColor = Color.Transparent,
         floatingActionButton = {
             Button(
                 onClick = { isShowingCaptureDialog = true },
-                shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = BentoColors.NoteAmber),
+                shape = RoundedCornerShape(26.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                contentPadding = PaddingValues(0.dp),
                 modifier = Modifier
                     .height(48.dp)
-                    .shadow(8.dp, RoundedCornerShape(24.dp), spotColor = BentoColors.NoteAmber.copy(alpha = 0.5f))
+                    .shadow(10.dp, RoundedCornerShape(26.dp), spotColor = BentoColors.WishlistRuby.copy(alpha = 0.45f))
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                Box(
+                    modifier = Modifier
+                        .background(
+                            Brush.horizontalGradient(
+                                colors = listOf(BentoColors.CapturePinkStart, BentoColors.CapturePinkEnd)
+                            ),
+                            shape = RoundedCornerShape(26.dp)
+                        )
+                        .border(1.dp, Color.White.copy(alpha = 0.45f), RoundedCornerShape(26.dp))
+                        .padding(horizontal = 24.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = lang.pick("✨ 收集点滴 🫧", "✨ 收集點滴 🫧", "✨ Quick Capture 🫧", "✨ クイック記録 🫧", "✨ 빠른 기록 🫧", "✨ Captura rápida 🫧", "✨ Capture rapide 🫧", "✨ Schnellerfassung 🫧"),
@@ -109,7 +120,6 @@ fun BentoDashboardScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .background(MaterialTheme.colorScheme.background)
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -147,10 +157,11 @@ fun BentoDashboardScreen(
                             Box(
                                 modifier = Modifier
                                     .align(Alignment.CenterVertically)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(BentoColors.OmniElectric.copy(alpha = 0.15f))
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(Color(0xFFFFF0D4).copy(alpha = 0.92f))
+                                    .border(1.dp, Color.White.copy(alpha = 0.9f), RoundedCornerShape(14.dp))
                                     .clickable { isShowingCloudsOverview = true }
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                                    .padding(horizontal = 9.dp, vertical = 4.dp)
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -166,12 +177,12 @@ fun BentoDashboardScreen(
                                         maxLines = 1,
                                         softWrap = false,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = BentoColors.OmniElectric
+                                        color = Color(0xFFD47B00)
                                     )
                                     Icon(
                                         Icons.Default.Info,
                                         contentDescription = "Overview",
-                                        tint = BentoColors.OmniElectric.copy(alpha = 0.7f),
+                                        tint = Color(0xFFD47B00).copy(alpha = 0.75f),
                                         modifier = Modifier.size(12.dp)
                                     )
                                 }
@@ -205,8 +216,8 @@ fun BentoDashboardScreen(
                             Surface(
                                 onClick = { showLangMenu = true },
                                 shape = RoundedCornerShape(19.dp),
-                                color = BentoColors.OmniElectric.copy(alpha = 0.14f),
-                                border = BorderStroke(1.5.dp, BentoColors.OmniElectric.copy(alpha = 0.65f))
+                                color = Color.White.copy(alpha = 0.88f),
+                                border = BorderStroke(1.2.dp, BentoColors.WishlistRuby.copy(alpha = 0.45f))
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
@@ -270,8 +281,10 @@ fun BentoDashboardScreen(
                             onClick = { onNavigate(ScreenRoute.SETTINGS) },
                             modifier = Modifier
                                 .size(38.dp)
+                                .shadow(4.dp, CircleShape, spotColor = BentoColors.ShadowPink)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surface)
+                                .background(Color.White.copy(alpha = 0.92f))
+                                .border(1.dp, Color.White, CircleShape)
                         ) {
                             Icon(
                                 Icons.Default.Settings,
@@ -313,14 +326,15 @@ fun BentoDashboardScreen(
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
                     colors = TextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surface,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedContainerColor = Color.White.copy(alpha = 0.94f),
+                        unfocusedContainerColor = Color.White.copy(alpha = 0.88f),
                         focusedIndicatorColor = Color.Transparent,
                         unfocusedIndicatorColor = Color.Transparent
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .shadow(2.dp, RoundedCornerShape(16.dp))
+                        .shadow(4.dp, RoundedCornerShape(16.dp), spotColor = BentoColors.ShadowPink)
+                        .border(1.dp, Color.White.copy(alpha = 0.95f), RoundedCornerShape(16.dp))
                 )
             }
 
@@ -1045,10 +1059,11 @@ fun BentoCard(
 ) {
     Card(
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.88f)),
+        border = BorderStroke(1.2.dp, Color.White.copy(alpha = 0.96f)),
         modifier = modifier
             .height(134.dp)
-            .shadow(3.dp, RoundedCornerShape(22.dp), spotColor = themeColor.copy(alpha = 0.2f))
+            .shadow(6.dp, RoundedCornerShape(22.dp), spotColor = themeColor.copy(alpha = 0.16f))
             .clickable { onClick() }
     ) {
         Column(

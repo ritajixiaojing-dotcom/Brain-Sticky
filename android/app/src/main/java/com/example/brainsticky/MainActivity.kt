@@ -1,18 +1,27 @@
 package com.example.brainsticky
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color as AndroidColor
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.*
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import com.example.brainsticky.data.DataStore
 import com.example.brainsticky.theme.BrainStickyTheme
+import com.example.brainsticky.theme.CuteAmbientBackground
 import com.example.brainsticky.ui.*
 import com.example.brainsticky.ui.drops.DropsScreen
 import com.example.brainsticky.ui.grocery.GroceryScreen
@@ -21,12 +30,6 @@ import com.example.brainsticky.ui.settings.SettingsScreen
 import com.example.brainsticky.ui.todo.TodoScreen
 import com.example.brainsticky.ui.vault.VaultScreen
 import com.example.brainsticky.ui.wishlist.WishlistScreen
-
-import androidx.compose.runtime.saveable.rememberSaveable
-import android.content.Intent
-import android.os.Build
-import android.content.pm.PackageManager
-import android.Manifest
 
 class MainActivity : ComponentActivity() {
     private var pendingRoute by mutableStateOf<ScreenRoute?>(null)
@@ -56,7 +59,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+        )
         pendingRoute = parseRouteFromIntent(intent)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -70,11 +76,13 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             BrainStickyTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    var currentRoute by rememberSaveable { mutableStateOf(pendingRoute ?: ScreenRoute.DASHBOARD) }
+                Box(modifier = Modifier.fillMaxSize()) {
+                    CuteAmbientBackground()
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = Color.Transparent
+                    ) {
+                        var currentRoute by rememberSaveable { mutableStateOf(pendingRoute ?: ScreenRoute.DASHBOARD) }
 
                     LaunchedEffect(pendingRoute) {
                         pendingRoute?.let {
@@ -134,6 +142,7 @@ class MainActivity : ComponentActivity() {
                                 onBack = navigateToHome
                             )
                         }
+                    }
                     }
                 }
             }
