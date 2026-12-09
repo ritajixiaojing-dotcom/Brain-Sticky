@@ -2,14 +2,28 @@ package com.example.brainsticky.theme
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 object BentoColors {
     // Bright pastel pink-cream surfaces matching the pink brain icon and iOS CuteAmbientBackground
@@ -190,4 +204,95 @@ fun BrainStickyTheme(
         colorScheme = PastelColorScheme,
         content = content
     )
+}
+
+/**
+ * Renders hollow white rounded display text surrounded by a soft misty-gray outline & glow,
+ * matching iOS CuteHollowTitleView.
+ */
+@Composable
+fun CuteHollowTitle(
+    text: String,
+    modifier: Modifier = Modifier,
+    fontSize: TextUnit = 21.sp,
+    letterSpacing: TextUnit = 0.6.sp,
+    strokeColor: Color = Color(0xFF787087),
+    strokeWidth: Dp = 1.4.dp,
+    fillColor: Color = Color.White,
+    shadowBlur: Dp = strokeWidth * 6f
+) {
+    val density = LocalDensity.current
+    val mainStrokePx = with(density) { (strokeWidth * 2f).toPx() }
+    val mistInnerStrokePx = with(density) { (strokeWidth * 3.0f).toPx() }
+    val mistOuterStrokePx = with(density) { (strokeWidth * 4.4f).toPx() }
+    val shadowOffsetY = with(density) { 2.dp.toPx() }
+    val shadowBlurPx = with(density) { shadowBlur.toPx() }
+
+    val baseStyle = TextStyle(
+        fontSize = fontSize,
+        fontWeight = FontWeight.Black,
+        letterSpacing = letterSpacing
+    )
+
+    Box(modifier = modifier.padding(horizontal = 3.dp, vertical = 2.dp)) {
+        // Wide misty-gray outer fog halo
+        Text(
+            text = text,
+            maxLines = 1,
+            softWrap = false,
+            style = baseStyle.copy(
+                color = strokeColor.copy(alpha = 0.16f),
+                drawStyle = Stroke(
+                    width = mistOuterStrokePx,
+                    join = StrokeJoin.Round,
+                    cap = StrokeCap.Round
+                ),
+                shadow = Shadow(
+                    color = strokeColor.copy(alpha = 0.58f),
+                    offset = Offset(0f, shadowOffsetY),
+                    blurRadius = shadowBlurPx
+                )
+            )
+        )
+
+        // Mid misty feather layer
+        Text(
+            text = text,
+            maxLines = 1,
+            softWrap = false,
+            style = baseStyle.copy(
+                color = strokeColor.copy(alpha = 0.34f),
+                drawStyle = Stroke(
+                    width = mistInnerStrokePx,
+                    join = StrokeJoin.Round,
+                    cap = StrokeCap.Round
+                )
+            )
+        )
+
+        // Primary rounded slate-gray contour
+        Text(
+            text = text,
+            maxLines = 1,
+            softWrap = false,
+            style = baseStyle.copy(
+                color = strokeColor.copy(alpha = 0.90f),
+                drawStyle = Stroke(
+                    width = mainStrokePx,
+                    join = StrokeJoin.Round,
+                    cap = StrokeCap.Round
+                )
+            )
+        )
+
+        // Pure white hollow interior fill
+        Text(
+            text = text,
+            maxLines = 1,
+            softWrap = false,
+            style = baseStyle.copy(
+                color = fillColor
+            )
+        )
+    }
 }

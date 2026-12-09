@@ -45,6 +45,7 @@ import com.example.brainsticky.data.DataStore
 import com.example.brainsticky.model.AppLanguage
 import com.example.brainsticky.model.WishlistCurrency
 import com.example.brainsticky.theme.BentoColors
+import com.example.brainsticky.theme.CuteHollowTitle
 
 enum class ScreenRoute {
     DASHBOARD,
@@ -140,16 +141,20 @@ fun BentoDashboardScreen(
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
-                                text = lang.pick("脑雾收集站 🫧", "腦霧收集站 🫧", "Brain Sticky 🫧", "Brain Sticky 🫧", "Brain Sticky 🫧", "Brain Sticky 🫧", "Brain Sticky 🫧", "Brain Sticky 🫧"),
-                                fontSize = 20.sp,
-                                maxLines = 1,
-                                softWrap = false,
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = 0.2.sp,
-                                color = MaterialTheme.colorScheme.onBackground,
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 modifier = Modifier.align(Alignment.CenterVertically)
-                            )
+                            ) {
+                                CuteHollowTitle(
+                                    text = lang.pick("脑雾收集站", "腦霧收集站", "Brain Sticky", "Brain Sticky", "Brain Sticky", "Brain Sticky", "Brain Sticky", "Brain Sticky"),
+                                    fontSize = 21.sp
+                                )
+                                Text(
+                                    text = "🫧",
+                                    fontSize = 15.sp
+                                )
+                            }
 
                             Box(
                                 modifier = Modifier
@@ -1115,8 +1120,9 @@ fun BentoCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
+                    modifier = Modifier.weight(1f, fill = false),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     Box(
                         modifier = Modifier
@@ -1128,12 +1134,11 @@ fun BentoCard(
                         Icon(icon, contentDescription = null, tint = themeColor, modifier = Modifier.size(15.dp))
                     }
 
-                    Text(
+                    CuteHollowTitle(
                         text = title,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 15.sp,
-                        letterSpacing = 0.3.sp,
-                        color = MaterialTheme.colorScheme.onSurface
+                        fontSize = 15.5.sp,
+                        letterSpacing = 0.4.sp,
+                        strokeWidth = 1.15.dp
                     )
                 }
 

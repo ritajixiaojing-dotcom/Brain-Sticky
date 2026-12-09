@@ -16,6 +16,8 @@ public struct BentoDashboardView: View {
     @State private var isShowingCloudsOverview: Bool = false
     @State private var deepLinkToTodo: Bool = false
     @State private var deepLinkToWishlist: Bool = false
+    @State private var gridBottomGlobalY: CGFloat = 0
+    @State private var capturePillHeight: CGFloat = 50
     @FocusState private var isSearchFocused: Bool
     
     private func exitSearch() {
@@ -36,8 +38,23 @@ public struct BentoDashboardView: View {
     
     public var body: some View {
         NavigationStack {
-            ZStack(alignment: .bottom) {
-                CuteAmbientBackground()
+            GeometryReader { rootGeo in
+                let totalScreenHeight = rootGeo.size.height + rootGeo.safeAreaInsets.top + rootGeo.safeAreaInsets.bottom
+                let safeBottomGlobalY = rootGeo.frame(in: .global).maxY
+                let buttonBottomPadding: CGFloat = {
+                    guard !isSearchFocused && store.searchText.isEmpty else { return 14 }
+                    let desiredCenterFraction: CGFloat = 0.75 + (1.0 / 20.0)
+                    let desiredTopGlobalY = totalScreenHeight * desiredCenterFraction - capturePillHeight / 2.0
+                    let safeTopGlobalY = gridBottomGlobalY > 0
+                        ? max(desiredTopGlobalY, gridBottomGlobalY + 14)
+                        : desiredTopGlobalY
+                    let maxAllowedTopGlobalY = max(safeTopGlobalY, safeBottomGlobalY - 14 - capturePillHeight)
+                    let finalTopGlobalY = min(safeTopGlobalY, maxAllowedTopGlobalY)
+                    return max(14, safeBottomGlobalY - capturePillHeight - finalTopGlobalY)
+                }()
+
+                ZStack(alignment: .bottom) {
+                    CuteAmbientBackground()
                 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 12) {
@@ -140,7 +157,7 @@ public struct BentoDashboardView: View {
                             .bouncyTap()
                         }
                         .padding(.horizontal, 16)
-                        .padding(.top, 18)
+                        .padding(.top, (!isSearchFocused && store.searchText.isEmpty) ? (18 + totalScreenHeight * (1.0 / 144.0 + 1.0 / 19.0 - 1.0 / 20.0)) : 12)
                         
                         // MARK: - 极简搜索条 (Minimalist Search)
                         HStack(spacing: 8) {
@@ -233,10 +250,15 @@ public struct BentoDashboardView: View {
                                 .bouncyTap()
                             }
                             .padding(.horizontal, 18)
+                            .onGeometryChange(for: CGFloat.self) { proxy in
+                                proxy.frame(in: .global).maxY
+                            } action: { newBottom in
+                                gridBottomGlobalY = newBottom
+                            }
                         }
                         
-                        // 底部留白紧凑恰当，让六大卡片刚好饱满落在收集日常按键正上方
-                        Spacer(minLength: 70)
+                        // 底部留白紧凑恰当，防止小屏滚动时卡片被收集按键遮挡
+                        Spacer(minLength: 130)
                     }
                     .padding(.top, 4)
                 }
@@ -271,21 +293,25 @@ public struct BentoDashboardView: View {
                     .padding(.horizontal, 24)
                     .padding(.vertical, 13)
                     .background(
-                        LinearGradient(
-                            colors: [Color(red: 255/255, green: 142/255, blue: 130/255), Color(red: 255/255, green: 110/255, blue: 168/255)],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
+                        GeometryReader { pillProxy in
+                            LinearGradient(
+                                colors: [Color(red: 255/255, green: 142/255, blue: 130/255), Color(red: 255/255, green: 110/255, blue: 168/255)],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                            .onAppear { capturePillHeight = pillProxy.size.height }
+                        }
                     )
                     .clipShape(Capsule())
                     .shadow(color: Color(red: 255/255, green: 110/255, blue: 168/255).opacity(0.45), radius: 14, x: 0, y: 6)
                     .shadow(color: Color.black.opacity(0.06), radius: 4, x: 0, y: 2)
-                    .padding(.bottom, 14)
+                    .padding(.bottom, buttonBottomPadding)
                 }
                 .bouncyTap(scale: 0.94)
             }
             .dismissKeyboardOnTap()
             .background(BentoColors.bgPrimary.ignoresSafeArea())
+            }
             .sheet(isPresented: $isShowingOmni) {
                 OmniCaptureView()
             }
