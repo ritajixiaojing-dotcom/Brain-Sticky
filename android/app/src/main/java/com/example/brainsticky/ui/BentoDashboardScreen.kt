@@ -97,7 +97,7 @@ fun BentoDashboardScreen(
             val bottomPx = if (isSearching) {
                 defaultBottomPx
             } else {
-                val targetTopY = fullHeightPx * 0.75f
+                val targetTopY = fullHeightPx * 0.80f - capturePillHeightPx / 2f
                 val safeTopY = if (gridBottomRootY > 0f) {
                     maxOf(targetTopY, gridBottomRootY + with(density) { 20.dp.toPx() })
                 } else {
