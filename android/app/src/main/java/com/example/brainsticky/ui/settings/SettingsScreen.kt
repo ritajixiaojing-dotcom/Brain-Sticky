@@ -43,7 +43,7 @@ fun SettingsScreen(
     val versionLabel = remember(context) {
         try {
             val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            val vName = pInfo.versionName ?: "1.4.2"
+            val vName = pInfo.versionName ?: "1.4.3"
             val vCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 pInfo.longVersionCode
             } else {
@@ -52,7 +52,7 @@ fun SettingsScreen(
             }
             "$vName (Build $vCode)"
         } catch (_: Exception) {
-            "1.4.2 (Android Build)"
+            "1.4.3 (Android Build)"
         }
     }
 

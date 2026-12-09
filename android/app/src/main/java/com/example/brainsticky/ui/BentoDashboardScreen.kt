@@ -28,6 +28,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -81,40 +84,34 @@ fun BentoDashboardScreen(
         dataStore.searchText = ""
     }
 
-    Scaffold(
-        containerColor = Color.Transparent,
-        floatingActionButton = {
-            Button(
-                onClick = { isShowingCaptureDialog = true },
-                shape = RoundedCornerShape(26.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-                contentPadding = PaddingValues(0.dp),
-                modifier = Modifier
-                    .height(48.dp)
-                    .shadow(10.dp, RoundedCornerShape(26.dp), spotColor = BentoColors.WishlistRuby.copy(alpha = 0.45f))
-            ) {
-                Box(
-                    modifier = Modifier
-                        .background(
-                            Brush.horizontalGradient(
-                                colors = listOf(BentoColors.CapturePinkStart, BentoColors.CapturePinkEnd)
-                            ),
-                            shape = RoundedCornerShape(26.dp)
-                        )
-                        .border(1.dp, Color.White.copy(alpha = 0.45f), RoundedCornerShape(26.dp))
-                        .padding(horizontal = 24.dp, vertical = 12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = lang.pick("✨ 收集点滴 🫧", "✨ 收集點滴 🫧", "✨ Quick Capture 🫧", "✨ クイック記録 🫧", "✨ 빠른 기록 🫧", "✨ Captura rápida 🫧", "✨ Capture rapide 🫧", "✨ Schnellerfassung 🫧"),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        color = Color.White
-                    )
+    val density = LocalDensity.current
+    var gridBottomRootY by remember { mutableFloatStateOf(0f) }
+    var capturePillHeightPx by remember { mutableFloatStateOf(with(density) { 48.dp.toPx() }) }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val fullHeightPx = with(density) { maxHeight.toPx() }
+        val navBottomPx = WindowInsets.navigationBars.getBottom(density).toFloat()
+        val defaultBottomPx = navBottomPx + with(density) { 16.dp.toPx() }
+
+        val pillBottomPaddingDp = remember(isSearching, gridBottomRootY, fullHeightPx, navBottomPx, capturePillHeightPx) {
+            val bottomPx = if (isSearching) {
+                defaultBottomPx
+            } else {
+                val targetTopY = fullHeightPx * 0.75f
+                val safeTopY = if (gridBottomRootY > 0f) {
+                    maxOf(targetTopY, gridBottomRootY + with(density) { 20.dp.toPx() })
+                } else {
+                    targetTopY
                 }
+                val maxTopY = (fullHeightPx - defaultBottomPx - capturePillHeightPx).coerceAtLeast(safeTopY)
+                val finalTopY = safeTopY.coerceAtMost(maxTopY)
+                (fullHeightPx - finalTopY - capturePillHeightPx).coerceAtLeast(defaultBottomPx)
             }
-        },
-        floatingActionButtonPosition = FabPosition.Center
+            with(density) { bottomPx.toDp() }
+        }
+
+    Scaffold(
+        containerColor = Color.Transparent
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -490,7 +487,11 @@ fun BentoDashboardScreen(
                 // Row 3: Wishlist & Habits
                 item {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .onGloballyPositioned { coords ->
+                                gridBottomRootY = coords.positionInRoot().y + coords.size.height
+                            },
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         BentoCard(
@@ -709,7 +710,43 @@ fun BentoDashboardScreen(
                 }
             }
 
-            item { Spacer(modifier = Modifier.height(70.dp)) }
+            item { Spacer(modifier = Modifier.height(140.dp)) }
+        }
+    }
+
+        Button(
+            onClick = { isShowingCaptureDialog = true },
+            shape = RoundedCornerShape(26.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+            contentPadding = PaddingValues(0.dp),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = pillBottomPaddingDp)
+                .height(48.dp)
+                .onGloballyPositioned { coords ->
+                    capturePillHeightPx = coords.size.height.toFloat()
+                }
+                .shadow(10.dp, RoundedCornerShape(26.dp), spotColor = BentoColors.WishlistRuby.copy(alpha = 0.45f))
+        ) {
+            Box(
+                modifier = Modifier
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(BentoColors.CapturePinkStart, BentoColors.CapturePinkEnd)
+                        ),
+                        shape = RoundedCornerShape(26.dp)
+                    )
+                    .border(1.dp, Color.White.copy(alpha = 0.45f), RoundedCornerShape(26.dp))
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = lang.pick("✨ 收集点滴 🫧", "✨ 收集點滴 🫧", "✨ Quick Capture 🫧", "✨ クイック記録 🫧", "✨ 빠른 기록 🫧", "✨ Captura rápida 🫧", "✨ Capture rapide 🫧", "✨ Schnellerfassung 🫧"),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    color = Color.White
+                )
+            }
         }
     }
 
