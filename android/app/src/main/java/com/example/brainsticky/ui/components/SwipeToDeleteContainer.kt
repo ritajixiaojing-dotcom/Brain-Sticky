@@ -47,36 +47,38 @@ fun SwipeToDeleteContainer(
             .fillMaxWidth()
             .clip(RoundedCornerShape(cornerRadius.dp))
     ) {
-        // Red background with delete action
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(Color(0xFFEF4444))
-                .clickable {
-                    coroutineScope.launch {
-                        offsetX.animateTo(0f, tween(180, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        // Red background with delete action (only rendered while actively swiping left)
+        if (offsetX.value < -1f) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(Color(0xFFEF4444))
+                    .clickable {
+                        coroutineScope.launch {
+                            offsetX.animateTo(0f, tween(180, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+                        }
+                        currentOnDelete()
                     }
-                    currentOnDelete()
-                }
-                .padding(end = 18.dp),
-            contentAlignment = Alignment.CenterEnd
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    .padding(end = 18.dp),
+                contentAlignment = Alignment.CenterEnd
             ) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete",
-                    tint = Color.White,
-                    modifier = Modifier.size(20.dp)
-                )
-                Text(
-                    text = deleteLabel,
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Delete",
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = deleteLabel,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    )
+                }
             }
         }
 

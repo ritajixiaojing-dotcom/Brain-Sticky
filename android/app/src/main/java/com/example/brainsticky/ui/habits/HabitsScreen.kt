@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import kotlinx.coroutines.launch
 import com.example.brainsticky.data.DataStore
 import com.example.brainsticky.model.AppLanguage
 import com.example.brainsticky.model.BuiltinHabitPreset
@@ -104,6 +105,307 @@ fun HabitsScreen(
             val starCount = habitModule?.starCount ?: 0
             val completedCount = habitModule?.entries?.count { it.isCheckedInActive() } ?: 0
             val totalEntries = habitModule?.entries?.size ?: 0
+            val habitCtx = androidx.compose.ui.platform.LocalContext.current
+            var reminderEnabled by remember { mutableStateOf(com.example.brainsticky.notifications.TodoReminderManager.isHabitReminderEnabled(habitCtx)) }
+            var reminderTime by remember { mutableStateOf(com.example.brainsticky.notifications.TodoReminderManager.getHabitReminderTime(habitCtx)) }
+            var showHourMinPicker by remember { mutableStateOf(false) }
+
+            Card(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(if (reminderEnabled) "✨" else "💤", fontSize = 15.sp)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = lang.pick("打卡临期提醒", "打卡臨期提醒", "Daily Reminder", "毎日のリマインダー", "매일 체크인 알림", "Recordatorio diario", "Rappel quotidien", "Tägliche Erinnerung"),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = lang.pick("每日提醒未完成打卡", "每日提醒未完成打卡", "Alerts when habits are unchecked", "未完了の習慣を通知", "미완료 습관이 있을 때 알림", "Avisa si quedan hábitos pendientes", "Alerte si des habitudes restent", "Erinnert bei offenen Gewohnheiten"),
+                            fontSize = 10.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                            maxLines = 1
+                        )
+                    }
+                    if (reminderEnabled) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(BentoColors.OmniElectric.copy(alpha = 0.12f))
+                                .clickable { showHourMinPicker = true }
+                                .padding(horizontal = 10.dp, vertical = 5.dp)
+                        ) {
+                            Text(
+                                text = String.format(java.util.Locale.US, "%02d:%02d", reminderTime.first, reminderTime.second),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = BentoColors.OmniElectric
+                            )
+                        }
+                    }
+                    Switch(
+                        checked = reminderEnabled,
+                        onCheckedChange = { checked ->
+                            reminderEnabled = checked
+                            com.example.brainsticky.notifications.TodoReminderManager.saveHabitReminderSettings(
+                                habitCtx,
+                                checked,
+                                reminderTime.first,
+                                reminderTime.second
+                            )
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = BentoColors.OmniElectric
+                        )
+                    )
+                }
+            }
+
+            if (showHourMinPicker) {
+                var pickedHour by remember(showHourMinPicker) { mutableIntStateOf(reminderTime.first) }
+                var pickedMin by remember(showHourMinPicker) { mutableIntStateOf(reminderTime.second) }
+                val hourCycles = 100
+                val minCycles = 100
+                val hourListState = androidx.compose.foundation.lazy.rememberLazyListState(
+                    initialFirstVisibleItemIndex = 24 * (hourCycles / 2) + (pickedHour - 1)
+                )
+                val minListState = androidx.compose.foundation.lazy.rememberLazyListState(
+                    initialFirstVisibleItemIndex = 60 * (minCycles / 2) + (pickedMin - 1)
+                )
+                val pickerScope = rememberCoroutineScope()
+                Dialog(onDismissRequest = { showHourMinPicker = false }) {
+                    Surface(
+                        shape = RoundedCornerShape(22.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = lang.pick("打卡临期提醒", "打卡臨期提醒", "Daily Reminder", "毎日のリマインダー", "매일 체크인 알림", "Recordatorio diario", "Rappel quotidien", "Tägliche Erinnerung"),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = String.format(java.util.Locale.US, "%02d:%02d", pickedHour, pickedMin),
+                                fontSize = 26.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = BentoColors.OmniElectric
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(
+                                        text = lang.pick("时", "時", "Hour", "時", "시", "Hora", "Heure", "Std"),
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(BentoColors.OmniElectric.copy(alpha = 0.12f))
+                                            .clickable {
+                                                pickedHour = (pickedHour + 23) % 24
+                                                pickerScope.launch {
+                                                    hourListState.animateScrollToItem(
+                                                        (hourListState.firstVisibleItemIndex - 1).coerceAtLeast(0)
+                                                    )
+                                                }
+                                            }
+                                            .padding(vertical = 4.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text("▲", fontSize = 12.sp, color = BentoColors.OmniElectric, fontWeight = FontWeight.Bold)
+                                    }
+                                    LazyColumn(
+                                        state = hourListState,
+                                        modifier = Modifier
+                                            .height(140.dp)
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .background(BentoColors.OmniElectric.copy(alpha = 0.06f)),
+                                        contentPadding = PaddingValues(vertical = 6.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        items(24 * hourCycles) { idx ->
+                                            val h = idx % 24
+                                            val selected = h == pickedHour
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 8.dp, vertical = 2.dp)
+                                                    .clip(RoundedCornerShape(10.dp))
+                                                    .background(if (selected) BentoColors.OmniElectric else Color.Transparent)
+                                                    .clickable { pickedHour = h }
+                                                    .padding(vertical = 8.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(
+                                                    text = String.format(java.util.Locale.US, "%02d", h),
+                                                    fontSize = if (selected) 16.sp else 14.sp,
+                                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                                    color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
+                                                )
+                                            }
+                                        }
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(BentoColors.OmniElectric.copy(alpha = 0.12f))
+                                            .clickable {
+                                                pickedHour = (pickedHour + 1) % 24
+                                                pickerScope.launch {
+                                                    hourListState.animateScrollToItem(
+                                                        (hourListState.firstVisibleItemIndex + 1).coerceAtMost(24 * hourCycles - 1)
+                                                    )
+                                                }
+                                            }
+                                            .padding(vertical = 4.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text("▼", fontSize = 12.sp, color = BentoColors.OmniElectric, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                                Text(":", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = BentoColors.OmniElectric)
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(
+                                        text = lang.pick("分", "分", "Min", "分", "분", "Min", "Min", "Min"),
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(BentoColors.OmniElectric.copy(alpha = 0.12f))
+                                            .clickable {
+                                                pickedMin = (pickedMin + 59) % 60
+                                                pickerScope.launch {
+                                                    minListState.animateScrollToItem(
+                                                        (minListState.firstVisibleItemIndex - 1).coerceAtLeast(0)
+                                                    )
+                                                }
+                                            }
+                                            .padding(vertical = 4.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text("▲", fontSize = 12.sp, color = BentoColors.OmniElectric, fontWeight = FontWeight.Bold)
+                                    }
+                                    LazyColumn(
+                                        state = minListState,
+                                        modifier = Modifier
+                                            .height(140.dp)
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .background(BentoColors.OmniElectric.copy(alpha = 0.06f)),
+                                        contentPadding = PaddingValues(vertical = 6.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        items(60 * minCycles) { idx ->
+                                            val m = idx % 60
+                                            val selected = m == pickedMin
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 8.dp, vertical = 2.dp)
+                                                    .clip(RoundedCornerShape(10.dp))
+                                                    .background(if (selected) BentoColors.OmniElectric else Color.Transparent)
+                                                    .clickable { pickedMin = m }
+                                                    .padding(vertical = 8.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(
+                                                    text = String.format(java.util.Locale.US, "%02d", m),
+                                                    fontSize = if (selected) 16.sp else 14.sp,
+                                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                                    color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
+                                                )
+                                            }
+                                        }
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(BentoColors.OmniElectric.copy(alpha = 0.12f))
+                                            .clickable {
+                                                pickedMin = (pickedMin + 1) % 60
+                                                pickerScope.launch {
+                                                    minListState.animateScrollToItem(
+                                                        (minListState.firstVisibleItemIndex + 1).coerceAtMost(60 * minCycles - 1)
+                                                    )
+                                                }
+                                            }
+                                            .padding(vertical = 4.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text("▼", fontSize = 12.sp, color = BentoColors.OmniElectric, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                TextButton(
+                                    onClick = { showHourMinPicker = false },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(lang.pick("取消", "取消", "Cancel", "キャンセル", "취소", "Cancelar", "Annuler", "Abbrechen"))
+                                }
+                                Button(
+                                    onClick = {
+                                        reminderTime = pickedHour to pickedMin
+                                        com.example.brainsticky.notifications.TodoReminderManager.saveHabitReminderSettings(
+                                            habitCtx,
+                                            true,
+                                            pickedHour,
+                                            pickedMin
+                                        )
+                                        showHourMinPicker = false
+                                    },
+                                    colors = ButtonDefaults.buttonColors(containerColor = BentoColors.OmniElectric),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(lang.pick("确定", "確定", "OK", "OK", "확인", "Aceptar", "OK", "OK"), color = Color.White, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
             if (habitModule != null && habitModule.entries.isNotEmpty()) {
                 Card(

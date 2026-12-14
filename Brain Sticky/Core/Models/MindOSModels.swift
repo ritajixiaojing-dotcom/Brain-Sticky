@@ -56,7 +56,7 @@ public enum TodoPriority: String, Codable, CaseIterable {
     public func localized(lang: AppLanguage = AppLanguageManager.shared.currentLanguage) -> String {
         switch self {
         case .urgent: return lang.pick("紧急", "緊急", "Urgent", "緊急", "긴급", "Urgente", "Urgent", "Dringend")
-        case .normal: return lang.pick("日常", "日常", "Normal", "通常", "보통", "Normal", "Normal", "Normal")
+        case .normal: return lang == .chinese ? "日常" : lang.pick("普通", "普通", "Normal", "通常", "보통", "Normal", "Normal", "Normal")
         case .someday: return lang.pick("随缘", "隨緣", "Someday", "いつか", "언젠가", "Algún día", "Un jour", "Irgendwann")
         }
     }

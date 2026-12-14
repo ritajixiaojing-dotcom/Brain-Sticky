@@ -26,6 +26,13 @@ struct Brain_StickyApp: App {
                 .environment(\.layoutDirection, langManager.currentLanguage.isRTL ? .rightToLeft : .leftToRight)
                 .task {
                     NotificationManager.shared.requestAuthorization()
+                    WidgetSync.applyPendingActionsAndSync()
+                    NotificationManager.shared.rescheduleHabitReminders()
+                }
+                .onOpenURL { url in
+                    if url.scheme == "brainsticky", let host = url.host?.lowercased() {
+                        NotificationManager.shared.pendingRoute = host
+                    }
                 }
         }
         .onChange(of: scenePhase) { oldPhase, newPhase in
@@ -37,6 +44,9 @@ struct Brain_StickyApp: App {
             } else if newPhase == .active {
                 langManager.refreshSystemLanguageIfUnset()
                 store.refreshHabitStatesIfNeeded()
+                WidgetSync.applyPendingActionsAndSync()
+                NotificationManager.shared.refreshAuthorizationStatus()
+                NotificationManager.shared.rescheduleHabitReminders()
             }
         }
     }

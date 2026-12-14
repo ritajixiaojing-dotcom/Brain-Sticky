@@ -75,7 +75,9 @@ public enum ExtraTranslations {
             ("checked_in_toast", #"^(.+)【(.+)】今日已打卡！✨$"#),
             ("todo_time_up", #"^「(.+)」设定时间已到，快去完成吧～$"#),
             ("wishlist_cool_ended", #"^「(.+)」的冷静期已结束，来看看现在是否依然想买？$"#),
-            ("biometric_guard", #"^(.+)\s*硬件守护$"#)
+            ("biometric_guard", #"^(.+)\s*硬件守护$"#),
+            ("todo_due_soon", #"^「(.+)」还有\s*(\d+)\s*分钟到期$"#),
+            ("habit_pending_alert", #"^今日还有\s*(\d+)\s*项习惯未打卡，别忘记完成哦\s*✨$"#)
         ]
         return patterns.compactMap { id, pat in
             guard let rx = try? NSRegularExpression(pattern: pat, options: [.dotMatchesLineSeparators]) else { return nil }

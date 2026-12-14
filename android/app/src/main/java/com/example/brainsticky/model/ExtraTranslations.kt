@@ -62,7 +62,9 @@ object ExtraTranslations {
         TemplateRule("checked_in_toast", Regex("""^(.+)【(.+)】今日已打卡！✨$""", RegexOption.DOT_MATCHES_ALL)),
         TemplateRule("todo_time_up", Regex("""^「(.+)」设定时间已到，快去完成吧～$""", RegexOption.DOT_MATCHES_ALL)),
         TemplateRule("wishlist_cool_ended", Regex("""^「(.+)」的冷静期已结束，来看看现在是否依然想买？$""", RegexOption.DOT_MATCHES_ALL)),
-        TemplateRule("biometric_guard", Regex("""^(.+)\s*硬件守护$""", RegexOption.DOT_MATCHES_ALL))
+        TemplateRule("biometric_guard", Regex("""^(.+)\s*硬件守护$""", RegexOption.DOT_MATCHES_ALL)),
+        TemplateRule("todo_due_soon", Regex("""^「(.+)」还有\s*(\d+)\s*分钟到期$""", RegexOption.DOT_MATCHES_ALL)),
+        TemplateRule("habit_pending_alert", Regex("""^今日还有\s*(\d+)\s*项习惯未打卡，别忘记完成哦\s*✨$""", RegexOption.DOT_MATCHES_ALL))
     )
 
     fun init(context: Context) {

@@ -6,19 +6,85 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		B1E7000C3034387900FBB49C /* BrainStickyWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B1E700013034387900FBB49C /* BrainStickyWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B1E7000A3034387900FBB49C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A2E4A37E3034387900FBB49C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B1E700063034387900FBB49C;
+			remoteInfo = BrainStickyWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		B1E7000D3034387900FBB49C /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B1E7000C3034387900FBB49C /* BrainStickyWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		A2E4A3863034387900FBB49C /* Brain Sticky.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Brain Sticky.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1E700013034387900FBB49C /* BrainStickyWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BrainStickyWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		B1E7000F3034387900FBB49C /* Exceptions for "Brain Sticky" folder in "Brain Sticky" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				"Brain Sticky.entitlements",
+			);
+			target = A2E4A3853034387900FBB49C /* Brain Sticky */;
+		};
+		B1E7000E3034387900FBB49C /* Exceptions for "BrainStickyWidgets" folder in "BrainStickyWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				BrainStickyWidgets.entitlements,
+			);
+			target = B1E700063034387900FBB49C /* BrainStickyWidgets */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		B1E700023034387900FBB49C /* BrainStickyWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				B1E7000E3034387900FBB49C /* Exceptions for "BrainStickyWidgets" folder in "BrainStickyWidgets" target */,
+			);
+			path = BrainStickyWidgets;
+			sourceTree = "<group>";
+		};
 		A2E4A3883034387900FBB49C /* Brain Sticky */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				B1E7000F3034387900FBB49C /* Exceptions for "Brain Sticky" folder in "Brain Sticky" target */,
+			);
 			path = "Brain Sticky";
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		B1E700043034387900FBB49C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A2E4A3833034387900FBB49C /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -33,6 +99,7 @@
 			isa = PBXGroup;
 			children = (
 				A2E4A3883034387900FBB49C /* Brain Sticky */,
+				B1E700023034387900FBB49C /* BrainStickyWidgets */,
 				A2E4A3873034387900FBB49C /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +108,7 @@
 			isa = PBXGroup;
 			children = (
 				A2E4A3863034387900FBB49C /* Brain Sticky.app */,
+				B1E700013034387900FBB49C /* BrainStickyWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -48,6 +116,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		B1E700063034387900FBB49C /* BrainStickyWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1E700073034387900FBB49C /* Build configuration list for PBXNativeTarget "BrainStickyWidgets" */;
+			buildPhases = (
+				B1E700033034387900FBB49C /* Sources */,
+				B1E700043034387900FBB49C /* Frameworks */,
+				B1E700053034387900FBB49C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B1E700023034387900FBB49C /* BrainStickyWidgets */,
+			);
+			name = BrainStickyWidgets;
+			packageProductDependencies = (
+			);
+			productName = BrainStickyWidgets;
+			productReference = B1E700013034387900FBB49C /* BrainStickyWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		A2E4A3853034387900FBB49C /* Brain Sticky */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A2E4A3933034387B00FBB49C /* Build configuration list for PBXNativeTarget "Brain Sticky" */;
@@ -55,10 +145,12 @@
 				A2E4A3823034387900FBB49C /* Sources */,
 				A2E4A3833034387900FBB49C /* Frameworks */,
 				A2E4A3843034387900FBB49C /* Resources */,
+				B1E7000D3034387900FBB49C /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				B1E7000B3034387900FBB49C /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A2E4A3883034387900FBB49C /* Brain Sticky */,
@@ -83,6 +175,9 @@
 					A2E4A3853034387900FBB49C = {
 						CreatedOnToolsVersion = 26.6;
 					};
+					B1E700063034387900FBB49C = {
+						CreatedOnToolsVersion = 26.6;
+					};
 				};
 			};
 			buildConfigurationList = A2E4A3813034387900FBB49C /* Build configuration list for PBXProject "Brain Sticky" */;
@@ -105,12 +200,20 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				B1E700063034387900FBB49C /* BrainStickyWidgets */,
 				A2E4A3853034387900FBB49C /* Brain Sticky */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		B1E700053034387900FBB49C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A2E4A3843034387900FBB49C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -121,6 +224,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		B1E700033034387900FBB49C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A2E4A3823034387900FBB49C /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -129,6 +239,14 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B1E7000B3034387900FBB49C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B1E700063034387900FBB49C /* BrainStickyWidgets */;
+			targetProxy = B1E7000A3034387900FBB49C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A2E4A3913034387B00FBB49C /* Debug */ = {
@@ -252,14 +370,16 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "Brain Sticky/Brain Sticky.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = V3QV75PFRT;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Brain Sticky/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Brain Sticky";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationQueriesSchemes = "weixin wechat";
@@ -301,14 +421,16 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "Brain Sticky/Brain Sticky.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = V3QV75PFRT;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Brain Sticky/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Brain Sticky";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationQueriesSchemes = "weixin wechat";
@@ -345,6 +467,64 @@
 			};
 			name = Release;
 		};
+		B1E700083034387900FBB49C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = BrainStickyWidgets/BrainStickyWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = V3QV75PFRT;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BrainStickyWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Brain Sticky";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.9.4;
+				PRODUCT_BUNDLE_IDENTIFIER = "xj.Brain-Sticky.Widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B1E700093034387900FBB49C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = BrainStickyWidgets/BrainStickyWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = V3QV75PFRT;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BrainStickyWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Brain Sticky";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.9.4;
+				PRODUCT_BUNDLE_IDENTIFIER = "xj.Brain-Sticky.Widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -362,6 +542,15 @@
 			buildConfigurations = (
 				A2E4A3943034387B00FBB49C /* Debug */,
 				A2E4A3953034387B00FBB49C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B1E700073034387900FBB49C /* Build configuration list for PBXNativeTarget "BrainStickyWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1E700083034387900FBB49C /* Debug */,
+				B1E700093034387900FBB49C /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -93,52 +93,52 @@ public struct SettingsView: View {
                     .listRowInsets(EdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14))
                 }
                 
-                // MARK: - 触感与到期震动提醒 (单开关极简设计)
-                Section(header: Text(langManager.tr("触感与到期提醒", "觸感與到期提醒", "Haptics & Alerts", "触覚と期限アラート", "촉각 및 알림", "Háptica y alertas", "Haptique et alertes", "Haptik & Erinnerungen")).font(.system(size: 11, weight: .bold, design: .rounded))) {
-                    Toggle(isOn: Binding(
-                        get: { enableHaptics },
-                        set: { newVal in
-                            enableHaptics = newVal
-                            enableTimerVibration = newVal
+                // MARK: - 提醒设置 (始终保留单个「开启准时提醒」按钮)
+                Section(header: Text(langManager.tr("提醒设置", "提醒設定", "Reminders", "リマインダー", "알림 설정", "Recordatorios", "Rappels", "Erinnerungen")).font(.system(size: 11, weight: .bold, design: .rounded))) {
+                    let isNotifReady = (notificationStatus == .authorized || notificationStatus == .provisional || notificationStatus == .ephemeral)
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(langManager.tr("开启准时提醒", "開啟準時提醒", "Enable Exact Reminders", "正確な通知を有効化", "정확한 알림 켜기", "Activar avisos exactos", "Activer les rappels exacts", "Exakte Erinnerungen"))
+                                .font(.system(size: 14, weight: .medium, design: .rounded))
+                            Text(
+                                !isNotifReady
+                                    ? langManager.tr("通知权限未开启，无法收到提醒", "通知權限未開啟，無法收到提醒", "Notifications disabled — alerts can't show", "通知が無効です", "알림 권한이 꺼져 있어요", "Notificaciones desactivadas", "Notifications désactivées", "Benachrichtigungen deaktiviert")
+                                    : langManager.tr("通知与准时提醒已开启", "通知與準時提醒已開啟", "Notifications & exact alarms enabled", "通知と正確なアラームは有効です", "알림과 정확한 알람이 켜져 있어요", "Notificaciones y alarmas activas", "Notifications et alarmes actives", "Benachrichtigungen aktiv")
+                            )
+                            .font(.system(size: 11, design: .rounded))
+                            .foregroundColor(.secondary)
                         }
-                    )) {
-                        HStack(spacing: 10) {
-                            Image(systemName: "iphone.radiowaves.left.and.right")
-                                .foregroundColor(BentoColors.urgentCoral)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(langManager.tr("触感与到期震动提醒", "觸感與到期震動提醒", "Haptics & Timer Vibration", "触覚とタイマー振動", "촉각 및 타이머 진동", "Háptica y vibración", "Haptique et vibration", "Haptik & Timer-Vibration"))
-                                    .font(.system(size: 14, weight: .medium, design: .rounded))
-                                Text(langManager.tr("包含按键触觉反馈与待办定时到期震动报警", "包含按鍵觸覺回饋與待辦定時到期震動報警", "Includes button tap feedback and timer alert vibration", "タップ触覚と期限切れ振動アラートを含む", "탭 피드백 및 타이머 만료 진동 알림 포함", "Incluye respuesta táctil y vibración de alarmas", "Inclut le retour haptique et la vibration d'alarme", "Inklusive Tipp-Haptik & Timer-Vibrationsalarm"))
-                                    .font(.system(size: 11, design: .rounded))
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-                    }
-                    
-                    if notificationStatus == .denied {
+                        Spacer()
                         Button(action: {
-                            if let url = URL(string: UIApplication.openSettingsURLString) {
+                            if notificationStatus == .notDetermined {
+                                UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { _, _ in
+                                    UNUserNotificationCenter.current().getNotificationSettings { settings in
+                                        let st = settings.authorizationStatus
+                                        Task { @MainActor in
+                                            self.notificationStatus = st
+                                            NotificationManager.shared.refreshAuthorizationStatus()
+                                        }
+                                    }
+                                }
+                            } else if let url = URL(string: UIApplication.openSettingsURLString) {
                                 UIApplication.shared.open(url)
                             }
                         }) {
-                            HStack(spacing: 8) {
-                                Image(systemName: "exclamationmark.triangle.fill")
-                                    .foregroundColor(.orange)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(langManager.tr("系统通知权限未开启", "系統通知權限未開啟", "Notifications Disabled", "通知が無効です", "알림이 비활성화됨", "Notificaciones desactivadas", "Notifications désactivées", "Mitteilungen deaktiviert"))
-                                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                                        .foregroundColor(.orange)
-                                    Text(langManager.tr("轻点前往系统设置开启，否则时间到了无法收到通知", "輕點前往系統設定開啟，否則時間到了無法收到通知", "Tap to enable in Settings to receive alerts", "設定で通知をオンにしてアラートを受信してください", "알림을 받으려면 설정에서 켜주세요", "Toca para activar en Ajustes y recibir avisos", "Appuyez pour activer dans les Réglages", "Tippen, um in Einstellungen Mitteilungen zu aktivieren"))
-                                        .font(.system(size: 11, design: .rounded))
-                                        .foregroundColor(.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: 11))
-                                    .foregroundColor(.secondary)
-                            }
+                            Text(
+                                !isNotifReady
+                                    ? langManager.tr("去开启", "去開啟", "Enable", "有効化", "켜기", "Activar", "Activer", "Aktivieren")
+                                    : langManager.tr("已开启", "已開啟", "On", "有効", "켜짐", "Activo", "Activé", "An")
+                            )
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(!isNotifReady ? BentoColors.urgentCoral : BentoColors.groceryMint)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         }
+                        .buttonStyle(.plain)
                     }
+                    .padding(.vertical, 2)
                 }
                 
                 // MARK: - 密码盒安全锁 (Password Vault Lock: 3x3 Pattern Only)
@@ -292,6 +292,14 @@ public struct SettingsView: View {
             }
             .onAppear {
                 authManager.refreshState()
+                UNUserNotificationCenter.current().getNotificationSettings { settings in
+                    let status = settings.authorizationStatus
+                    Task { @MainActor in
+                        self.notificationStatus = status
+                    }
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
                 UNUserNotificationCenter.current().getNotificationSettings { settings in
                     let status = settings.authorizationStatus
                     Task { @MainActor in

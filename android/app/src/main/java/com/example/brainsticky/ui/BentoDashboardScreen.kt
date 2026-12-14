@@ -166,8 +166,7 @@ fun BentoDashboardScreen(
                                     .padding(horizontal = 9.dp, vertical = 4.dp)
                             ) {
                                 Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
                                         text = if (totalClouds == 0) {
@@ -180,12 +179,6 @@ fun BentoDashboardScreen(
                                         softWrap = false,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = Color(0xFFD47B00)
-                                    )
-                                    Icon(
-                                        Icons.Default.Info,
-                                        contentDescription = "Overview",
-                                        tint = Color(0xFFD47B00).copy(alpha = 0.75f),
-                                        modifier = Modifier.size(12.dp)
                                     )
                                 }
                             }
@@ -431,7 +424,7 @@ fun BentoDashboardScreen(
                     }
                 }
 
-                // Row 2: Vault & Market
+                // Row 2: Vault & Habits
                 item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -484,73 +477,6 @@ fun BentoDashboardScreen(
                             }
                         }
 
-                        BentoCard(
-                            title = lang.pick("买菜", "買菜", "Market", "買い物", "장보기", "Compras", "Courses", "Einkauf"),
-                            badgeCount = totalPendingGrocery,
-                            icon = Icons.Default.ShoppingCart,
-                            themeColor = BentoColors.GroceryMint,
-                            modifier = Modifier.weight(1f),
-                            onClick = { onNavigate(ScreenRoute.GROCERY) }
-                        ) {
-                            if (dataStore.groceryItems.isEmpty()) {
-                                Text(
-                                    text = lang.pick("冰箱满满当当 🥕", "冰箱滿滿噹噹 🥕", "Fridge is full 🥕", "冷蔵庫はいっぱい 🥕", "냉장고 가득 참 🥕", "Nevera llena 🥕", "Frigo bien rempli 🥕", "Kühlschrank voll 🥕"),
-                                    fontSize = 11.sp,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                                )
-                            } else {
-                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    dataStore.groceryItems.filter { !it.isBought }.take(2).forEach { item ->
-                                        Text(
-                                            text = "${item.aisle.icon} ${item.name}",
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Medium,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Row 3: Wishlist & Habits
-                item {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .onGloballyPositioned { coords ->
-                                gridBottomRootY = coords.positionInRoot().y + coords.size.height
-                            },
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        BentoCard(
-                            title = lang.pick("剁手", "剁手", "Wishlist", "欲しい物", "위시", "Deseos", "Envies", "Wünsche"),
-                            badgeCount = totalActiveWishlist,
-                            icon = Icons.Default.CardGiftcard,
-                            themeColor = BentoColors.WishlistRuby,
-                            modifier = Modifier.weight(1f),
-                            onClick = { onNavigate(ScreenRoute.WISHLIST) }
-                        ) {
-                            val firstWish = dataStore.wishlistItems.firstOrNull { !it.isPurchased && !it.isAbandoned }
-                            if (firstWish == null) {
-                                Text(
-                                    text = lang.pick("心如止水 🧸", "心如止水 🧸", "Peaceful mind 🧸", "物欲なし・安心 🧸", "마음의 평화 🧸", "Sin tentaciones 🧸", "Aucune tentation 🧸", "Wunschlos glücklich 🧸"),
-                                    fontSize = 11.sp,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                                )
-                            } else {
-                                Text(
-                                    text = "${firstWish.title}\n${lang.pick("还剩 ${firstWish.daysRemaining} 天", "還剩 ${firstWish.daysRemaining} 天", "${firstWish.daysRemaining} days left", "あと ${firstWish.daysRemaining} 日", "${firstWish.daysRemaining}일 남음", "${firstWish.daysRemaining} días restantes", "Encore ${firstWish.daysRemaining} j", "Noch ${firstWish.daysRemaining} Tage")}",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = BentoColors.WishlistRuby,
-                                    maxLines = 2
-                                )
-                            }
-                        }
-
                         val habitModule = dataStore.customModules.firstOrNull()
                         val starCount = habitModule?.starCount ?: 0
 
@@ -598,6 +524,73 @@ fun BentoDashboardScreen(
                                                 color = if (isDone) BentoColors.GroceryMint else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
                                             )
                                         }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Row 3: Wishlist & Market (bottom-right)
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .onGloballyPositioned { coords ->
+                                gridBottomRootY = coords.positionInRoot().y + coords.size.height
+                            },
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        BentoCard(
+                            title = lang.pick("剁手", "剁手", "Wishlist", "欲しい物", "위시", "Deseos", "Envies", "Wünsche"),
+                            badgeCount = totalActiveWishlist,
+                            icon = Icons.Default.CardGiftcard,
+                            themeColor = BentoColors.WishlistRuby,
+                            modifier = Modifier.weight(1f),
+                            onClick = { onNavigate(ScreenRoute.WISHLIST) }
+                        ) {
+                            val firstWish = dataStore.wishlistItems.firstOrNull { !it.isPurchased && !it.isAbandoned }
+                            if (firstWish == null) {
+                                Text(
+                                    text = lang.pick("心如止水 🧸", "心如止水 🧸", "Peaceful mind 🧸", "物欲なし・安心 🧸", "마음의 평화 🧸", "Sin tentaciones 🧸", "Aucune tentation 🧸", "Wunschlos glücklich 🧸"),
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                                )
+                            } else {
+                                Text(
+                                    text = "${firstWish.title}\n${lang.pick("还剩 ${firstWish.daysRemaining} 天", "還剩 ${firstWish.daysRemaining} 天", "${firstWish.daysRemaining} days left", "あと ${firstWish.daysRemaining} 日", "${firstWish.daysRemaining}일 남음", "${firstWish.daysRemaining} días restantes", "Encore ${firstWish.daysRemaining} j", "Noch ${firstWish.daysRemaining} Tage")}",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = BentoColors.WishlistRuby,
+                                    maxLines = 2
+                                )
+                            }
+                        }
+
+                        BentoCard(
+                            title = lang.pick("买菜", "買菜", "Market", "買い物", "장보기", "Compras", "Courses", "Einkauf"),
+                            badgeCount = totalPendingGrocery,
+                            icon = Icons.Default.ShoppingCart,
+                            themeColor = BentoColors.GroceryMint,
+                            modifier = Modifier.weight(1f),
+                            onClick = { onNavigate(ScreenRoute.GROCERY) }
+                        ) {
+                            if (dataStore.groceryItems.isEmpty()) {
+                                Text(
+                                    text = lang.pick("冰箱满满当当 🥕", "冰箱滿滿噹噹 🥕", "Fridge is full 🥕", "冷蔵庫はいっぱい 🥕", "냉장고 가득 참 🥕", "Nevera llena 🥕", "Frigo bien rempli 🥕", "Kühlschrank voll 🥕"),
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                                )
+                            } else {
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    dataStore.groceryItems.filter { !it.isBought }.take(2).forEach { item ->
+                                        Text(
+                                            text = "${item.aisle.icon} ${item.name}",
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
                                     }
                                 }
                             }

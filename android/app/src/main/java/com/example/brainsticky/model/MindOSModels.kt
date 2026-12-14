@@ -215,7 +215,12 @@ enum class TodoPriority(
     NORMAL("日常", "日常", "Normal", "通常", "보통", "Normal", "Normal", "Normal", "#FF9F1C"),
     SOMEDAY("随缘", "隨緣", "Someday", "いつか", "언젠가", "Algún día", "Un jour", "Irgendwann", "#4D88FF");
 
-    fun getLabel(lang: AppLanguage): String = lang.pick(labelZh, labelZhHant, labelEn, labelJa, labelKo, labelEs, labelFr, labelDe)
+    fun getLabel(lang: AppLanguage): String =
+        if (this == NORMAL && lang != AppLanguage.CHINESE) {
+            lang.pick("普通", "普通", "Normal", "通常", "보통", "Normal", "Normal", "Normal")
+        } else {
+            lang.pick(labelZh, labelZhHant, labelEn, labelJa, labelKo, labelEs, labelFr, labelDe)
+        }
 }
 
 @Serializable
@@ -225,7 +230,8 @@ data class TodoItem(
     val isCompleted: Boolean = false,
     val priority: TodoPriority = TodoPriority.NORMAL,
     val reminderMinutes: Int? = null,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val dueAtMillis: Long? = null
 )
 
 @Serializable

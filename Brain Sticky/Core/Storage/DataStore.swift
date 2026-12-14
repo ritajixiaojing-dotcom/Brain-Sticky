@@ -31,6 +31,7 @@ public final class DataStore: ObservableObject {
     
     // Global filter/search
     @Published public var searchText: String = ""
+    private var isLoading = false
     
     private let fileManager = FileManager.default
     private var documentsDirectory: URL {
@@ -481,14 +482,43 @@ public final class DataStore: ObservableObject {
     }
     
     // MARK: - Persistence Engine
-    private func saveTodos() { save(todos, fileName: "todos.json") }
-    private func saveNotes() { save(stickyNotes, fileName: "notes.json") }
-    private func saveVault() { save(vaultItems, fileName: "vault.json") }
-    private func saveGrocery() { save(groceryItems, fileName: "grocery.json") }
-    private func saveFrequentGrocery() { save(frequentGroceryList, fileName: "frequent_grocery.json") }
-    private func saveWishlist() { save(wishlistItems, fileName: "wishlist.json") }
-    private func saveCustomModules() { save(customModules, fileName: "custom_modules.json") }
-    private func saveCustomPresets() { save(userCustomHabitPresets, fileName: "custom_presets.json") }
+    private func saveTodos() {
+        guard !isLoading else { return }
+        save(todos, fileName: "todos.json")
+        WidgetSync.sync(store: self)
+    }
+    private func saveNotes() {
+        guard !isLoading else { return }
+        save(stickyNotes, fileName: "notes.json")
+    }
+    private func saveVault() {
+        guard !isLoading else { return }
+        save(vaultItems, fileName: "vault.json")
+    }
+    private func saveGrocery() {
+        guard !isLoading else { return }
+        save(groceryItems, fileName: "grocery.json")
+        WidgetSync.sync(store: self)
+    }
+    private func saveFrequentGrocery() {
+        guard !isLoading else { return }
+        save(frequentGroceryList, fileName: "frequent_grocery.json")
+    }
+    private func saveWishlist() {
+        guard !isLoading else { return }
+        save(wishlistItems, fileName: "wishlist.json")
+        WidgetSync.sync(store: self)
+    }
+    private func saveCustomModules() {
+        guard !isLoading else { return }
+        save(customModules, fileName: "custom_modules.json")
+        NotificationManager.shared.rescheduleHabitReminders(modules: customModules)
+        WidgetSync.sync(store: self)
+    }
+    private func saveCustomPresets() {
+        guard !isLoading else { return }
+        save(userCustomHabitPresets, fileName: "custom_presets.json")
+    }
     
     private func save<T: Encodable>(_ data: T, fileName: String) {
         let url = documentsDirectory.appendingPathComponent(fileName)
@@ -513,6 +543,8 @@ public final class DataStore: ObservableObject {
     }
     
     private func loadAll() {
+        isLoading = true
+        defer { isLoading = false }
         if let savedTodos: [TodoItem] = load(fileName: "todos.json") { todos = savedTodos }
         if let savedNotes: [StickyNoteItem] = load(fileName: "notes.json") { stickyNotes = savedNotes }
         if let savedVault: [VaultItem] = load(fileName: "vault.json") { vaultItems = savedVault }

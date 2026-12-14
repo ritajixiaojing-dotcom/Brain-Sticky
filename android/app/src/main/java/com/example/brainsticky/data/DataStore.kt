@@ -56,12 +56,14 @@ class DataStore private constructor(context: Context) {
         isFollowingSystemLanguage = false
         language = lang
         prefs.edit().putString("app_lang", lang.code).apply()
+        com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(appContext)
     }
 
     fun setFollowSystemLanguage() {
         prefs.edit().remove("app_lang").apply()
         isFollowingSystemLanguage = true
         language = detectSystemLanguage()
+        com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(appContext)
     }
 
     fun toggleLanguage() {
@@ -239,21 +241,36 @@ class DataStore private constructor(context: Context) {
         }
     }
 
-    private fun saveTodos() = prefs.edit().putString("todos", json.encodeToString(todos)).apply()
+    private fun saveTodos() {
+        prefs.edit().putString("todos", json.encodeToString(todos)).apply()
+        com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(appContext)
+    }
     private fun saveNotes() = prefs.edit().putString("notes", json.encodeToString(stickyNotes)).apply()
     private fun saveVault() = prefs.edit().putString("vault", json.encodeToString(vaultItems)).apply()
-    private fun saveGrocery() = prefs.edit().putString("grocery", json.encodeToString(groceryItems)).apply()
+    private fun saveGrocery() {
+        prefs.edit().putString("grocery", json.encodeToString(groceryItems)).apply()
+        com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(appContext)
+    }
     private fun saveFrequentGrocery() = prefs.edit().putString("frequent_grocery", json.encodeToString(frequentGroceryList)).apply()
-    private fun saveWishlist() = prefs.edit().putString("wishlist", json.encodeToString(wishlistItems)).apply()
-    private fun saveCustomModules() = prefs.edit().putString("custom_modules", json.encodeToString(customModules)).apply()
+    private fun saveWishlist() {
+        prefs.edit().putString("wishlist", json.encodeToString(wishlistItems)).apply()
+        com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(appContext)
+    }
+    private fun saveCustomModules() {
+        prefs.edit().putString("custom_modules", json.encodeToString(customModules)).apply()
+        com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(appContext)
+    }
 
     private val appContext: Context = context.applicationContext
 
     // MARK: - Todos
     fun addTodo(item: TodoItem) {
-        todos = listOf(item) + todos
+        val normalized = if (item.reminderMinutes != null && item.reminderMinutes > 0 && item.dueAtMillis == null) {
+            item.copy(dueAtMillis = System.currentTimeMillis() + item.reminderMinutes * 60_000L)
+        } else item
+        todos = listOf(normalized) + todos
         saveTodos()
-        com.example.brainsticky.notifications.TodoReminderManager.scheduleTodoReminder(appContext, item)
+        com.example.brainsticky.notifications.TodoReminderManager.scheduleTodoReminder(appContext, normalized)
     }
     fun toggleTodo(id: String) {
         todos = todos.map { if (it.id == id) it.copy(isCompleted = !it.isCompleted) else it }
@@ -268,12 +285,18 @@ class DataStore private constructor(context: Context) {
         }
     }
     fun updateTodo(item: TodoItem) {
-        todos = todos.map { if (it.id == item.id) item else it }
+        val previous = todos.find { it.id == item.id }
+        val normalized = when {
+            item.isCompleted || item.reminderMinutes == null || item.reminderMinutes <= 0 -> item.copy(dueAtMillis = null)
+            previous != null && previous.reminderMinutes == item.reminderMinutes && previous.dueAtMillis != null -> item.copy(dueAtMillis = previous.dueAtMillis)
+            else -> item.copy(dueAtMillis = System.currentTimeMillis() + item.reminderMinutes * 60_000L)
+        }
+        todos = todos.map { if (it.id == normalized.id) normalized else it }
         saveTodos()
-        if (item.isCompleted) {
-            com.example.brainsticky.notifications.TodoReminderManager.cancelTodoReminder(appContext, item.id)
+        if (normalized.isCompleted) {
+            com.example.brainsticky.notifications.TodoReminderManager.cancelTodoReminder(appContext, normalized.id)
         } else {
-            com.example.brainsticky.notifications.TodoReminderManager.scheduleTodoReminder(appContext, item)
+            com.example.brainsticky.notifications.TodoReminderManager.scheduleTodoReminder(appContext, normalized)
         }
     }
     fun deleteTodo(id: String) {

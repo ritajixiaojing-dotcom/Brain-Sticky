@@ -16,6 +16,8 @@ public struct BentoDashboardView: View {
     @State private var isShowingCloudsOverview: Bool = false
     @State private var deepLinkToTodo: Bool = false
     @State private var deepLinkToWishlist: Bool = false
+    @State private var deepLinkToHabits: Bool = false
+    @State private var deepLinkToGrocery: Bool = false
     @State private var gridBottomGlobalY: CGFloat = 0
     @State private var capturePillHeight: CGFloat = 50
     @FocusState private var isSearchFocused: Bool
@@ -242,9 +244,9 @@ public struct BentoDashboardView: View {
                                 }
                                 .bouncyTap()
                                 
-                                // 4. 买菜 (Grocery)
-                                NavigationLink(destination: GroceryListView()) {
-                                    BentoGroceryCard()
+                                // 4. 打卡 (Habit Check-in Custom Slot)
+                                NavigationLink(destination: CustomModuleDetailView(moduleId: "custom_1")) {
+                                    BentoCustomCardView(slotId: "custom_1")
                                 }
                                 .bouncyTap()
                                 
@@ -254,9 +256,9 @@ public struct BentoDashboardView: View {
                                 }
                                 .bouncyTap()
                                 
-                                // 6. 打卡 (Habit Check-in Custom Slot)
-                                NavigationLink(destination: CustomModuleDetailView(moduleId: "custom_1")) {
-                                    BentoCustomCardView(slotId: "custom_1")
+                                // 6. 买菜 (Grocery - bottom-right)
+                                NavigationLink(destination: GroceryListView()) {
+                                    BentoGroceryCard()
                                 }
                                 .bouncyTap()
                             }
@@ -338,6 +340,12 @@ public struct BentoDashboardView: View {
             .navigationDestination(isPresented: $deepLinkToWishlist) {
                 WishlistMainView()
             }
+            .navigationDestination(isPresented: $deepLinkToHabits) {
+                CustomModuleDetailView(moduleId: store.customModules.first?.id ?? "custom_1")
+            }
+            .navigationDestination(isPresented: $deepLinkToGrocery) {
+                GroceryListView()
+            }
             .onAppear {
                 handlePendingNotificationRoute(notificationManager.pendingRoute)
             }
@@ -350,10 +358,19 @@ public struct BentoDashboardView: View {
     private func handlePendingNotificationRoute(_ route: String?) {
         guard let route = route else { return }
         notificationManager.pendingRoute = nil
-        if route == "todo" {
+        switch route {
+        case "todo":
             deepLinkToTodo = true
-        } else if route == "wishlist" {
+        case "wishlist":
             deepLinkToWishlist = true
+        case "habit", "habits":
+            deepLinkToHabits = true
+        case "grocery":
+            deepLinkToGrocery = true
+        case "capture":
+            isShowingOmni = true
+        default:
+            break
         }
     }
 }

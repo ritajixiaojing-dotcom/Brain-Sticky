@@ -243,6 +243,7 @@ public class AppLanguageManager: ObservableObject {
                 isFollowingSystemLanguage = false
                 HapticManager.shared.notification(.success)
             }
+            WidgetSync.sync()
         }
     }
 

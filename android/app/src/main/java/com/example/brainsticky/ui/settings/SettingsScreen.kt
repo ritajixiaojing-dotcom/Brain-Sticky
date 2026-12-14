@@ -190,10 +190,39 @@ fun SettingsScreen(
                 }
             }
 
-            // Haptics & Alerts (触感与到期提醒) Section
+            // Reminders (始终保留单个「开启准时提醒」按钮) Section
             item {
+                val notifCtx = androidx.compose.ui.platform.LocalContext.current
+                val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+
+                fun checkNotif(): Boolean =
+                    androidx.core.app.NotificationManagerCompat.from(notifCtx).areNotificationsEnabled()
+
+                fun checkExact(): Boolean =
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                        val am = notifCtx.getSystemService(android.content.Context.ALARM_SERVICE) as? android.app.AlarmManager
+                        am?.canScheduleExactAlarms() ?: true
+                    } else true
+
+                var notifEnabled by remember { mutableStateOf(checkNotif()) }
+                var exactAllowed by remember { mutableStateOf(checkExact()) }
+
+                DisposableEffect(lifecycleOwner) {
+                    val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+                        if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                            notifEnabled = checkNotif()
+                            exactAllowed = checkExact()
+                        }
+                    }
+                    lifecycleOwner.lifecycle.addObserver(observer)
+                    onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+                }
+
+                val isAllReady = notifEnabled
+                val btnColor = if (!notifEnabled) BentoColors.UrgentCoral else BentoColors.GroceryMint
+
                 SettingsSectionCard(
-                    title = lang.pick("触感与到期提醒", "觸感與到期提醒", "Haptics & Alerts", "触覚とアラート", "촉각 및 알림", "Vibración y alertas", "Haptique et alertes", "Haptik & Hinweise")
+                    title = lang.pick("提醒设置", "提醒設定", "Reminders", "リマインダー", "알림 설정", "Recordatorios", "Rappels", "Erinnerungen")
                 ) {
                     Row(
                         modifier = Modifier
@@ -202,46 +231,56 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.weight(1f, fill = false)
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                            modifier = Modifier.weight(1f).padding(end = 10.dp)
                         ) {
-                            Icon(
-                                Icons.Default.TouchApp,
-                                contentDescription = null,
-                                tint = BentoColors.UrgentCoral
+                            Text(
+                                text = lang.pick("开启准时提醒", "開啟準時提醒", "Enable Exact Reminders", "正確な通知を有効化", "정확한 알림 켜기", "Activar avisos exactos", "Activer les rappels exacts", "Exakte Erinnerungen"),
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium
                             )
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    lang.pick("触感与到期震动提醒", "觸感與到期震動提醒", "Haptics & Timer Vibration", "触覚フィードバック＆タイマー振動", "촉각 및 타이머 진동 알림", "Vibración y alertas de temporizador", "Haptique et vibration de minuterie", "Haptik & Timer-Vibration"),
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Medium
-                                )
-                                Text(
-                                    lang.pick(
-                                        "包含按键触觉反馈与待办定时到期震动报警",
-                                        "包含按鍵觸覺回饋與待辦定時到期震動提醒",
-                                        "Includes button tap feedback and timer alert vibration",
-                                        "タップ時の振動とリマインダー通知アラートを含みます",
-                                        "버튼 터치 피드백 및 할 일 타이머 진동 알림 포함",
-                                        "Incluye respuesta háptica y vibración de alarmas",
-                                        "Inclut le retour haptique et la vibration des alarmes",
-                                        "Beinhaltet Tastenhaptik und Timer-Vibrationsalarme"
-                                    ),
-                                    fontSize = 11.sp,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                                )
-                            }
+                            Text(
+                                text = if (!notifEnabled) {
+                                    lang.pick("通知权限未开启，无法收到提醒", "通知權限未開啟，無法收到提醒", "Notifications disabled — alerts can't show", "通知が無効です", "알림 권한이 꺼져 있어요", "Notificaciones desactivadas", "Notifications désactivées", "Benachrichtigungen deaktiviert")
+                                } else {
+                                    lang.pick("通知与准时提醒已开启", "通知與準時提醒已開啟", "Notifications & exact alarms enabled", "通知と正確なアラームは有効です", "알림과 정확한 알람이 켜져 있어요", "Notificaciones y alarmas activas", "Notifications et alarmes actives", "Benachrichtigungen aktiv")
+                                },
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                            )
                         }
-                        Switch(
-                            checked = dataStore.enableHaptics,
-                            onCheckedChange = { dataStore.setHapticsEnabled(it) },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = BentoColors.UrgentCoral
+                        Button(
+                            onClick = {
+                                val intent = android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                    putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, notifCtx.packageName)
+                                }
+                                try {
+                                    notifCtx.startActivity(intent)
+                                } catch (_: Exception) {
+                                    notifCtx.startActivity(
+                                        android.content.Intent(
+                                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                            android.net.Uri.parse("package:${notifCtx.packageName}")
+                                        )
+                                    )
+                                }
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = btnColor),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = if (isAllReady) {
+                                    lang.pick("已开启", "已開啟", "On", "有効", "켜짐", "Activo", "Activé", "An")
+                                } else {
+                                    lang.pick("去开启", "去開啟", "Enable", "有効化", "켜기", "Activar", "Activer", "Aktivieren")
+                                },
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
                             )
-                        )
+                        }
                     }
                 }
             }

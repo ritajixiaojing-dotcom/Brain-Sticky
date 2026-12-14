@@ -61,6 +61,7 @@ class MainActivity : FragmentActivity() {
         val store = DataStore.getInstance(this)
         store.refreshSystemLanguageIfUnset()
         store.refreshHabitCycleStates()
+        com.example.brainsticky.notifications.TodoReminderManager.rescheduleAllPendingTodos(this, store.todos)
     }
 
     override fun onStop() {
@@ -88,6 +89,8 @@ class MainActivity : FragmentActivity() {
         ExtraTranslations.init(this)
         val dataStore = DataStore.getInstance(this)
         dataStore.refreshHabitCycleStates()
+        com.example.brainsticky.notifications.TodoReminderManager.scheduleHabitDailyReminder(this)
+        com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(this)
 
         setContent {
             val layoutDirection = if (dataStore.language.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr

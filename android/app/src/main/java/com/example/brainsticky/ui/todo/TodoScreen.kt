@@ -4,10 +4,12 @@ import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -23,7 +25,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
@@ -43,11 +48,25 @@ fun TodoScreen(
 ) {
     val lang = dataStore.language
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val listState = rememberLazyListState()
     var newTodoTitle by remember { mutableStateOf("") }
     var selectedPriority by remember { mutableStateOf(TodoPriority.NORMAL) }
     var selectedMinutes by remember { mutableStateOf<Int?>(15) }
     var todoToDelete by remember { mutableStateOf<TodoItem?>(null) }
     var todoToEdit by remember { mutableStateOf<TodoItem?>(null) }
+
+    val hideKeyboard = {
+        focusManager.clearFocus()
+        keyboardController?.hide()
+    }
+
+    LaunchedEffect(listState.isScrollInProgress) {
+        if (listState.isScrollInProgress) {
+            hideKeyboard()
+        }
+    }
 
     val commitAddTodo = {
         if (newTodoTitle.isNotBlank()) {
@@ -59,6 +78,7 @@ fun TodoScreen(
                 )
             )
             newTodoTitle = ""
+            hideKeyboard()
         }
     }
 
@@ -66,6 +86,9 @@ fun TodoScreen(
         containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
+                modifier = Modifier.pointerInput(Unit) {
+                    detectTapGestures(onTap = { hideKeyboard() })
+                },
                 title = {
                     Text(
                         lang.pick("待办清单", "待辦清單", "Todo List", "タスクリスト", "할 일 목록", "Lista de tareas", "Liste de tâches", "Aufgabenliste"),
@@ -86,6 +109,9 @@ fun TodoScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .pointerInput(Unit) {
+                    detectTapGestures(onTap = { hideKeyboard() })
+                }
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -262,7 +288,13 @@ fun TodoScreen(
                 }
             } else {
                 LazyColumn(
-                    modifier = Modifier.weight(1f),
+                    state = listState,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .pointerInput(Unit) {
+                            detectTapGestures(onTap = { hideKeyboard() })
+                        },
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(dataStore.todos, key = { it.id }) { item ->
@@ -484,7 +516,7 @@ fun TodoCardRow(
 
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onEdit() }

@@ -25,9 +25,9 @@ public struct WishlistMainView: View {
         
         func title(lang: AppLanguage) -> String {
             switch self {
-            case .cooling: return lang == .chinese ? "冷静 ⏳" : "Cooling ⏳"
-            case .achieved: return lang == .chinese ? "已买 🛍️" : "Bought 🛍️"
-            case .abandoned: return lang == .chinese ? "已放弃 🗑️" : "Passed 🗑️"
+            case .cooling: return lang.pick("冷静 ⏳", "冷靜 ⏳", "Cooling ⏳", "検討中 ⏳", "고민 중 ⏳", "Espera ⏳", "En pause ⏳", "Bedenkzeit ⏳")
+            case .achieved: return lang.pick("已买 🛍️", "已買 🛍️", "Bought 🛍️", "購入済み 🛍️", "구매함 🛍️", "Comprado 🛍️", "Acheté 🛍️", "Gekauft 🛍️")
+            case .abandoned: return lang.pick("已放弃 🗑️", "已放棄 🗑️", "Passed 🗑️", "見送り 🗑️", "포기함 🗑️", "Descartado 🗑️", "Abandonné 🗑️", "Verworfen 🗑️")
             }
         }
     }

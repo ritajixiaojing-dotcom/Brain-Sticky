@@ -64,6 +64,10 @@ public struct CustomModuleDetailView: View {
     @State private var newEntryIcon = "🎯"
     @State private var newEntryDetail = ""
     @State private var editingEntry: CustomEntryItem?
+    @State private var habitReminderEnabled = NotificationManager.shared.isHabitReminderEnabled()
+    @State private var habitReminderHour = NotificationManager.shared.habitReminderTime().hour
+    @State private var habitReminderMinute = NotificationManager.shared.habitReminderTime().minute
+    @State private var isShowingHabitTimeSheet = false
     @FocusState private var isInputFocused: Bool
     
     private var module: CustomModuleCard {
@@ -106,6 +110,18 @@ public struct CustomModuleDetailView: View {
             .sheet(item: $editingEntry) { entry in
                 EditCustomEntrySheet(moduleId: module.id, entry: entry)
             }
+            .sheet(isPresented: $isShowingHabitTimeSheet) {
+                HabitHourMinutePickerSheet(
+                    selectedHour: $habitReminderHour,
+                    selectedMinute: $habitReminderMinute,
+                    onSave: { h, m in
+                        habitReminderHour = h
+                        habitReminderMinute = m
+                        NotificationManager.shared.updateHabitReminderSettings(enabled: true, hour: h, minute: m)
+                    }
+                )
+                .presentationDetents([.height(340)])
+            }
             .modifier(CustomModuleAlertsModifier(
                 alreadyCheckedInAlertInfo: $alreadyCheckedInAlertInfo,
                 entryToDelete: $entryToDelete,
@@ -123,11 +139,62 @@ public struct CustomModuleDetailView: View {
             
             VStack(spacing: 0) {
                 headerCard
+                habitReminderBar
                 presetsBar
                 inputBar
                 habitListView
             }
         }
+    }
+
+    @ViewBuilder
+    private var habitReminderBar: some View {
+        HStack(spacing: 10) {
+            Image(systemName: habitReminderEnabled ? "sparkles" : "moon.zzz")
+                .font(.system(size: 14, weight: .bold))
+                .foregroundColor(habitReminderEnabled ? BentoColors.omniElectric : .secondary)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text(langManager.tr("打卡临期提醒", "打卡臨期提醒", "Daily Reminder", "毎日のリマインダー", "매일 체크인 알림", "Recordatorio diario", "Rappel quotidien", "Tägliche Erinnerung"))
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .foregroundColor(.primary)
+                Text(langManager.tr("每日提醒未完成打卡", "每日提醒未完成打卡", "Alerts when habits are unchecked", "未完了の習慣を通知", "미완료 습관이 있을 때 알림", "Avisa si quedan hábitos pendientes", "Alerte si des habitudes restent", "Erinnert bei offenen Gewohnheiten"))
+                    .font(.system(size: 10, design: .rounded))
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+            }
+
+            Spacer(minLength: 4)
+
+            if habitReminderEnabled {
+                Button {
+                    isShowingHabitTimeSheet = true
+                } label: {
+                    Text(String(format: "%02d:%02d", habitReminderHour, habitReminderMinute))
+                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .foregroundColor(BentoColors.omniElectric)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(BentoColors.omniElectric.opacity(0.12))
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
+
+            Toggle("", isOn: $habitReminderEnabled)
+                .labelsHidden()
+                .tint(BentoColors.omniElectric)
+                .onChange(of: habitReminderEnabled) { _, on in
+                    NotificationManager.shared.updateHabitReminderSettings(enabled: on, hour: habitReminderHour, minute: habitReminderMinute)
+                }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Color.white.opacity(0.92))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .shadow(color: BentoColors.omniElectric.opacity(0.08), radius: 6, x: 0, y: 2)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 8)
     }
     
     @ViewBuilder
@@ -1371,4 +1438,136 @@ struct CustomModuleAlertsModifier: ViewModifier {
             }
     }
 }
+
+private struct HabitHourMinutePickerSheet: View {
+    @Binding var selectedHour: Int
+    @Binding var selectedMinute: Int
+    let onSave: (Int, Int) -> Void
+
+    @ObservedObject private var langManager = AppLanguageManager.shared
+    @Environment(\.dismiss) private var dismiss
+    @State private var draftHour: Int = 20
+    @State private var draftMinute: Int = 0
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack {
+                Button(langManager.tr("取消", "取消", "Cancel", "キャンセル", "취소", "Cancelar", "Annuler", "Abbrechen")) {
+                    dismiss()
+                }
+                .foregroundColor(.secondary)
+
+                Spacer()
+
+                Text(langManager.tr("打卡临期提醒", "打卡臨期提醒", "Daily Reminder", "毎日のリマインダー", "매일 체크인 알림", "Recordatorio diario", "Rappel quotidien", "Tägliche Erinnerung"))
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+
+                Spacer()
+
+                Button(langManager.tr("确定", "確定", "OK", "OK", "확인", "Aceptar", "OK", "OK")) {
+                    onSave(draftHour, draftMinute)
+                    dismiss()
+                }
+                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .foregroundColor(BentoColors.omniElectric)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 16)
+
+            Text(String(format: "%02d:%02d", draftHour, draftMinute))
+                .font(.system(size: 26, weight: .heavy, design: .rounded))
+                .foregroundColor(BentoColors.omniElectric)
+
+            HStack(spacing: 8) {
+                VStack(spacing: 4) {
+                    Text(langManager.tr("时", "時", "Hour", "時", "시", "Hora", "Heure", "Std"))
+                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .foregroundColor(.secondary)
+                    Button {
+                        withAnimation { draftHour = (draftHour + 23) % 24 }
+                    } label: {
+                        Image(systemName: "chevron.up")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundColor(BentoColors.omniElectric)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 4)
+                            .background(BentoColors.omniElectric.opacity(0.10))
+                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    Picker("", selection: $draftHour) {
+                        ForEach(0..<24, id: \.self) { h in
+                            Text(String(format: "%02d", h)).tag(h)
+                        }
+                    }
+                    .pickerStyle(.wheel)
+                    .frame(height: 130)
+                    .clipped()
+                    Button {
+                        withAnimation { draftHour = (draftHour + 1) % 24 }
+                    } label: {
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundColor(BentoColors.omniElectric)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 4)
+                            .background(BentoColors.omniElectric.opacity(0.10))
+                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                Text(":")
+                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .foregroundColor(BentoColors.omniElectric)
+                    .padding(.top, 16)
+
+                VStack(spacing: 4) {
+                    Text(langManager.tr("分", "分", "Min", "分", "분", "Min", "Min", "Min"))
+                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .foregroundColor(.secondary)
+                    Button {
+                        withAnimation { draftMinute = (draftMinute + 59) % 60 }
+                    } label: {
+                        Image(systemName: "chevron.up")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundColor(BentoColors.omniElectric)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 4)
+                            .background(BentoColors.omniElectric.opacity(0.10))
+                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    Picker("", selection: $draftMinute) {
+                        ForEach(0..<60, id: \.self) { m in
+                            Text(String(format: "%02d", m)).tag(m)
+                        }
+                    }
+                    .pickerStyle(.wheel)
+                    .frame(height: 130)
+                    .clipped()
+                    Button {
+                        withAnimation { draftMinute = (draftMinute + 1) % 60 }
+                    } label: {
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundColor(BentoColors.omniElectric)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 4)
+                            .background(BentoColors.omniElectric.opacity(0.10))
+                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 20)
+            Spacer(minLength: 0)
+        }
+        .onAppear {
+            draftHour = selectedHour
+            draftMinute = selectedMinute
+        }
+    }
+}
+
 
