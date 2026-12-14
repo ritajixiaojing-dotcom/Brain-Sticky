@@ -181,14 +181,14 @@ public struct SettingsView: View {
                         Text(langManager.localized(.version))
                             .font(.system(size: 14, weight: .medium, design: .rounded))
                         Spacer()
-                        let versionText = "\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.9.3") (Build \(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"))"
+                        let versionText = "\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.9.4") (Build \(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"))"
                         Text(versionText)
                             .font(.system(size: 13, design: .rounded))
                             .foregroundColor(.secondary)
                     }
                     
                     Button(action: {
-                        let versionStr = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.9.3"
+                        let versionStr = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.9.4"
                         let subject = "[Brain Sticky iOS v\(versionStr)] Feedback".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "Feedback"
                         if let url = URL(string: "mailto:ritajixiaojing@gmail.com?subject=\(subject)") {
                             UIApplication.shared.open(url) { success in

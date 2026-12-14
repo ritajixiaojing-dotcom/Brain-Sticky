@@ -499,59 +499,81 @@ class BrainStickyCoreTestSuite {
 
     @Test
     fun testAllSevenLanguagesCyclePersistenceAndLocalization() {
-        val prefs = InMemorySharedPreferences()
-        val store = createIsolatedStore(prefs)
-        assertEquals(AppLanguage.CHINESE, store.language)
-        assertEquals(19 + 10, AppLanguage.entries.size)
+        val originalLocale = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.SIMPLIFIED_CHINESE)
+            val prefs = InMemorySharedPreferences()
+            val store = createIsolatedStore(prefs)
+            assertEquals(AppLanguage.CHINESE, store.language)
+            assertEquals(19 + 10, AppLanguage.entries.size)
 
-        // Legacy Traditional Chinese codes fall back to Simplified Chinese; Egyptian Arabic maps to Arabic; tl maps to Filipino
-        assertEquals(AppLanguage.CHINESE, AppLanguage.fromCode("zh-Hant"))
-        assertEquals(AppLanguage.CHINESE, AppLanguage.fromCode("zh-TW"))
-        assertEquals(AppLanguage.CHINESE, AppLanguage.fromCode("zh-HK"))
-        assertEquals(AppLanguage.ARABIC, AppLanguage.fromCode("arz"))
-        assertEquals(AppLanguage.FILIPINO, AppLanguage.fromCode("tl"))
-        assertTrue(AppLanguage.ARABIC.isRtl)
-        assertTrue(AppLanguage.URDU.isRtl)
-        assertTrue(AppLanguage.PERSIAN.isRtl)
-        assertFalse(AppLanguage.VIETNAMESE.isRtl)
+            // Verify system locale matching across variants and unsupported fallback to English
+            assertEquals(AppLanguage.CHINESE, AppLanguage.fromPreferredLanguageTags(listOf("zh-Hans-CN")))
+            assertEquals(AppLanguage.CHINESE, AppLanguage.fromPreferredLanguageTags(listOf("zh-Hant-TW")))
+            assertEquals(AppLanguage.ENGLISH, AppLanguage.fromPreferredLanguageTags(listOf("en-US")))
+            assertEquals(AppLanguage.VIETNAMESE, AppLanguage.fromPreferredLanguageTags(listOf("vi-VN")))
+            assertEquals(AppLanguage.INDONESIAN, AppLanguage.fromPreferredLanguageTags(listOf("in-ID")))
+            assertEquals(AppLanguage.FILIPINO, AppLanguage.fromPreferredLanguageTags(listOf("tl-PH")))
+            assertEquals(AppLanguage.ARABIC, AppLanguage.fromPreferredLanguageTags(listOf("ar-EG")))
+            assertEquals(AppLanguage.PERSIAN, AppLanguage.fromPreferredLanguageTags(listOf("fa-IR")))
+            assertEquals(AppLanguage.PORTUGUESE, AppLanguage.fromPreferredLanguageTags(listOf("pt-BR")))
+            assertEquals(AppLanguage.ENGLISH, AppLanguage.fromPreferredLanguageTags(listOf("sv-SE")))
 
-        val expectedOrder = listOf(
-            AppLanguage.ENGLISH to "EN",
-            AppLanguage.JAPANESE to "日本語",
-            AppLanguage.KOREAN to "한국어",
-            AppLanguage.SPANISH to "ES",
-            AppLanguage.FRENCH to "FR",
-            AppLanguage.GERMAN to "DE",
-            AppLanguage.HINDI to "HI",
-            AppLanguage.ARABIC to "AR",
-            AppLanguage.BENGALI to "BN",
-            AppLanguage.PORTUGUESE to "PT",
-            AppLanguage.INDONESIAN to "ID",
-            AppLanguage.URDU to "UR",
-            AppLanguage.RUSSIAN to "RU",
-            AppLanguage.NIGERIAN_PIDGIN to "PCM",
-            AppLanguage.MARATHI to "MR",
-            AppLanguage.TURKISH to "TR",
-            AppLanguage.ITALIAN to "IT",
-            AppLanguage.VIETNAMESE to "VI",
-            AppLanguage.THAI to "TH",
-            AppLanguage.FILIPINO to "FIL",
-            AppLanguage.MALAY to "MS",
-            AppLanguage.TELUGU to "TE",
-            AppLanguage.HAUSA to "HA",
-            AppLanguage.TAMIL to "TA",
-            AppLanguage.POLISH to "PL",
-            AppLanguage.DUTCH to "NL",
-            AppLanguage.UKRAINIAN to "UK",
-            AppLanguage.PERSIAN to "FA",
-            AppLanguage.CHINESE to "简中"
-        )
-        for ((expectedLang, expectedShort) in expectedOrder) {
-            store.toggleLanguage()
-            assertEquals(expectedLang, store.language)
-            assertEquals(expectedShort, store.language.shortCode)
-            val reloaded = createIsolatedStore(prefs)
-            assertEquals(expectedLang, reloaded.language)
+            // Unset preference follows device English locale; explicit choice persists
+            java.util.Locale.setDefault(java.util.Locale.US)
+            assertEquals(AppLanguage.ENGLISH, createIsolatedStore(InMemorySharedPreferences()).language)
+
+            // Legacy Traditional Chinese codes fall back to Simplified Chinese; Egyptian Arabic maps to Arabic; tl maps to Filipino
+            assertEquals(AppLanguage.CHINESE, AppLanguage.fromCode("zh-Hant"))
+            assertEquals(AppLanguage.CHINESE, AppLanguage.fromCode("zh-TW"))
+            assertEquals(AppLanguage.CHINESE, AppLanguage.fromCode("zh-HK"))
+            assertEquals(AppLanguage.ARABIC, AppLanguage.fromCode("arz"))
+            assertEquals(AppLanguage.FILIPINO, AppLanguage.fromCode("tl"))
+            assertTrue(AppLanguage.ARABIC.isRtl)
+            assertTrue(AppLanguage.URDU.isRtl)
+            assertTrue(AppLanguage.PERSIAN.isRtl)
+            assertFalse(AppLanguage.VIETNAMESE.isRtl)
+
+            val expectedOrder = listOf(
+                AppLanguage.ENGLISH to "EN",
+                AppLanguage.JAPANESE to "日本語",
+                AppLanguage.KOREAN to "한국어",
+                AppLanguage.SPANISH to "ES",
+                AppLanguage.FRENCH to "FR",
+                AppLanguage.GERMAN to "DE",
+                AppLanguage.HINDI to "HI",
+                AppLanguage.ARABIC to "AR",
+                AppLanguage.BENGALI to "BN",
+                AppLanguage.PORTUGUESE to "PT",
+                AppLanguage.INDONESIAN to "ID",
+                AppLanguage.URDU to "UR",
+                AppLanguage.RUSSIAN to "RU",
+                AppLanguage.NIGERIAN_PIDGIN to "PCM",
+                AppLanguage.MARATHI to "MR",
+                AppLanguage.TURKISH to "TR",
+                AppLanguage.ITALIAN to "IT",
+                AppLanguage.VIETNAMESE to "VI",
+                AppLanguage.THAI to "TH",
+                AppLanguage.FILIPINO to "FIL",
+                AppLanguage.MALAY to "MS",
+                AppLanguage.TELUGU to "TE",
+                AppLanguage.HAUSA to "HA",
+                AppLanguage.TAMIL to "TA",
+                AppLanguage.POLISH to "PL",
+                AppLanguage.DUTCH to "NL",
+                AppLanguage.UKRAINIAN to "UK",
+                AppLanguage.PERSIAN to "FA",
+                AppLanguage.CHINESE to "简中"
+            )
+            for ((expectedLang, expectedShort) in expectedOrder) {
+                store.toggleLanguage()
+                assertEquals(expectedLang, store.language)
+                assertEquals(expectedShort, store.language.shortCode)
+                val reloaded = createIsolatedStore(prefs)
+                assertEquals(expectedLang, reloaded.language)
+            }
+        } finally {
+            java.util.Locale.setDefault(originalLocale)
         }
 
         // Verify all 19 languages provide non-blank translations across every model enum & preset & countdown

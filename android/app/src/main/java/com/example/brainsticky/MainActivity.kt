@@ -58,7 +58,9 @@ class MainActivity : FragmentActivity() {
 
     override fun onResume() {
         super.onResume()
-        DataStore.getInstance(this).refreshHabitCycleStates()
+        val store = DataStore.getInstance(this)
+        store.refreshSystemLanguageIfUnset()
+        store.refreshHabitCycleStates()
     }
 
     override fun onStop() {

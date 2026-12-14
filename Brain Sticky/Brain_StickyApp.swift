@@ -35,6 +35,7 @@ struct Brain_StickyApp: App {
                     authManager.lockVault()
                 }
             } else if newPhase == .active {
+                langManager.refreshSystemLanguageIfUnset()
                 store.refreshHabitStatesIfNeeded()
             }
         }

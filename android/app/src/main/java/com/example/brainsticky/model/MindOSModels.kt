@@ -89,7 +89,7 @@ enum class AppLanguage(val code: String, val displayName: String, val shortCode:
             "ar", "arz" -> ARABIC
             "bn" -> BENGALI
             "pt", "pt-br", "pt-pt" -> PORTUGUESE
-            "id" -> INDONESIAN
+            "id", "in" -> INDONESIAN
             "ur" -> URDU
             "ru" -> RUSSIAN
             "pcm" -> NIGERIAN_PIDGIN
@@ -108,6 +108,50 @@ enum class AppLanguage(val code: String, val displayName: String, val shortCode:
             "uk" -> UKRAINIAN
             "fa" -> PERSIAN
             else -> CHINESE
+        }
+
+        fun fromLocaleTag(tag: String): AppLanguage? {
+            val normalized = tag.lowercase().replace('_', '-')
+            val primary = normalized.substringBefore('-')
+            return when (primary) {
+                "zh" -> CHINESE
+                "en" -> ENGLISH
+                "ja" -> JAPANESE
+                "ko" -> KOREAN
+                "es" -> SPANISH
+                "fr" -> FRENCH
+                "de" -> GERMAN
+                "hi" -> HINDI
+                "ar", "arz" -> ARABIC
+                "bn" -> BENGALI
+                "pt" -> PORTUGUESE
+                "id", "in" -> INDONESIAN
+                "ur" -> URDU
+                "ru" -> RUSSIAN
+                "pcm" -> NIGERIAN_PIDGIN
+                "mr" -> MARATHI
+                "tr" -> TURKISH
+                "it" -> ITALIAN
+                "vi" -> VIETNAMESE
+                "th" -> THAI
+                "fil", "tl" -> FILIPINO
+                "ms" -> MALAY
+                "te" -> TELUGU
+                "ha" -> HAUSA
+                "ta" -> TAMIL
+                "pl" -> POLISH
+                "nl" -> DUTCH
+                "uk" -> UKRAINIAN
+                "fa" -> PERSIAN
+                else -> null
+            }
+        }
+
+        fun fromPreferredLanguageTags(tags: Iterable<String>): AppLanguage {
+            for (tag in tags) {
+                fromLocaleTag(tag)?.let { return it }
+            }
+            return ENGLISH
         }
     }
 }

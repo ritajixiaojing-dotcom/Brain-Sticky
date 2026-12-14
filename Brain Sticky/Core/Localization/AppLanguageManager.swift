@@ -125,7 +125,7 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         case "ar", "arz": return .arabic
         case "bn": return .bengali
         case "pt", "pt-br", "pt-pt": return .portuguese
-        case "id": return .indonesian
+        case "id", "in": return .indonesian
         case "ur": return .urdu
         case "ru": return .russian
         case "pcm": return .nigerianPidgin
@@ -148,9 +148,57 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    nonisolated public static func fromLocaleTag(_ tag: String) -> AppLanguage? {
+        let normalized = tag.lowercased().replacingOccurrences(of: "_", with: "-")
+        let primary = normalized.split(separator: "-").first.map(String.init) ?? normalized
+        switch primary {
+        case "zh": return .chinese
+        case "en": return .english
+        case "ja": return .japanese
+        case "ko": return .korean
+        case "es": return .spanish
+        case "fr": return .french
+        case "de": return .german
+        case "hi": return .hindi
+        case "ar", "arz": return .arabic
+        case "bn": return .bengali
+        case "pt": return .portuguese
+        case "id", "in": return .indonesian
+        case "ur": return .urdu
+        case "ru": return .russian
+        case "pcm": return .nigerianPidgin
+        case "mr": return .marathi
+        case "tr": return .turkish
+        case "it": return .italian
+        case "vi": return .vietnamese
+        case "th": return .thai
+        case "fil", "tl": return .filipino
+        case "ms": return .malay
+        case "te": return .telugu
+        case "ha": return .hausa
+        case "ta": return .tamil
+        case "pl": return .polish
+        case "nl": return .dutch
+        case "uk": return .ukrainian
+        case "fa": return .persian
+        default: return nil
+        }
+    }
+
+    nonisolated public static func detectSystemLanguage(preferredLanguages: [String] = Locale.preferredLanguages) -> AppLanguage {
+        for tag in preferredLanguages {
+            if let matched = fromLocaleTag(tag) {
+                return matched
+            }
+        }
+        return .english
+    }
+
     nonisolated public static func savedFromDefaults() -> AppLanguage {
-        let saved = UserDefaults.standard.string(forKey: "app_selected_language") ?? "zh"
-        return fromCode(saved)
+        if let saved = UserDefaults.standard.string(forKey: "app_selected_language") {
+            return fromCode(saved)
+        }
+        return detectSystemLanguage()
     }
 
     nonisolated public func pick(
@@ -193,8 +241,20 @@ public class AppLanguageManager: ObservableObject {
     }
 
     private init() {
-        let saved = UserDefaults.standard.string(forKey: languageKey) ?? "zh"
-        self.currentLanguage = AppLanguage.fromCode(saved)
+        if let saved = UserDefaults.standard.string(forKey: languageKey) {
+            self.currentLanguage = AppLanguage.fromCode(saved)
+        } else {
+            self.currentLanguage = AppLanguage.detectSystemLanguage()
+        }
+    }
+
+    public func refreshSystemLanguageIfUnset() {
+        if UserDefaults.standard.string(forKey: languageKey) == nil {
+            let detected = AppLanguage.detectSystemLanguage()
+            if detected != currentLanguage {
+                currentLanguage = detected
+            }
+        }
     }
 
     nonisolated public static func trWidget(

@@ -58,6 +58,31 @@ class DataStore private constructor(context: Context) {
         setAppLanguage(language.next())
     }
 
+    private fun detectSystemLanguage(): AppLanguage {
+        val tags = mutableListOf<String>()
+        try {
+            val locales = appContext.resources?.configuration?.locales
+            if (locales != null) {
+                for (i in 0 until locales.size()) {
+                    tags.add(locales[i].toLanguageTag())
+                }
+            }
+        } catch (_: Throwable) {
+            // JVM unit tests without Android Resources fall through to Locale.getDefault().
+        }
+        tags.add(java.util.Locale.getDefault().toLanguageTag())
+        return AppLanguage.fromPreferredLanguageTags(tags)
+    }
+
+    fun refreshSystemLanguageIfUnset() {
+        if (prefs.getString("app_lang", null) == null) {
+            val detected = detectSystemLanguage()
+            if (detected != language) {
+                language = detected
+            }
+        }
+    }
+
     // MARK: - Canonical Dashboard & Clouds State
     val pendingTodos: List<TodoItem>
         get() = todos.filter { !it.isCompleted }
@@ -90,8 +115,12 @@ class DataStore private constructor(context: Context) {
 
     // MARK: - Persistence
     private fun loadAll() {
-        val langCode = prefs.getString("app_lang", "zh") ?: "zh"
-        language = AppLanguage.fromCode(langCode)
+        val savedLang = prefs.getString("app_lang", null)
+        language = if (savedLang != null) {
+            AppLanguage.fromCode(savedLang)
+        } else {
+            detectSystemLanguage()
+        }
         enableHaptics = prefs.getBoolean("enable_haptics", true)
 
         val todosJson = prefs.getString("todos", null)
