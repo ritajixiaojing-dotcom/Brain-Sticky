@@ -6,11 +6,11 @@ import android.content.pm.PackageManager
 import android.graphics.Color as AndroidColor
 import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.fragment.app.FragmentActivity
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,7 +19,11 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.example.brainsticky.data.DataStore
+import com.example.brainsticky.model.ExtraTranslations
+import com.example.brainsticky.security.VaultAuthManager
 import com.example.brainsticky.theme.BrainStickyTheme
 import com.example.brainsticky.theme.CuteAmbientBackground
 import com.example.brainsticky.ui.*
@@ -31,7 +35,7 @@ import com.example.brainsticky.ui.todo.TodoScreen
 import com.example.brainsticky.ui.vault.VaultScreen
 import com.example.brainsticky.ui.wishlist.WishlistScreen
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     private var pendingRoute by mutableStateOf<ScreenRoute?>(null)
 
     private fun parseRouteFromIntent(intent: Intent?): ScreenRoute? {
@@ -57,6 +61,14 @@ class MainActivity : ComponentActivity() {
         DataStore.getInstance(this).refreshHabitCycleStates()
     }
 
+    override fun onStop() {
+        super.onStop()
+        val auth = VaultAuthManager.getInstance(this)
+        if (!isChangingConfigurations && !auth.isAuthenticating && auth.autoLockVaultOnBackground) {
+            auth.lockVault()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
@@ -71,11 +83,14 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        ExtraTranslations.init(this)
         val dataStore = DataStore.getInstance(this)
         dataStore.refreshHabitCycleStates()
 
         setContent {
-            BrainStickyTheme {
+            val layoutDirection = if (dataStore.language.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+            CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+                BrainStickyTheme {
                 Box(modifier = Modifier.fillMaxSize()) {
                     CuteAmbientBackground()
                     Surface(
@@ -92,6 +107,10 @@ class MainActivity : ComponentActivity() {
                     }
 
                     val navigateToHome = {
+                        if (currentRoute == ScreenRoute.VAULT) {
+                            val auth = VaultAuthManager.getInstance(this@MainActivity)
+                            if (auth.requireVaultLock) auth.lockVault()
+                        }
                         dataStore.searchText = ""
                         currentRoute = ScreenRoute.DASHBOARD
                     }
@@ -145,6 +164,7 @@ class MainActivity : ComponentActivity() {
                     }
                     }
                 }
+            }
             }
         }
     }

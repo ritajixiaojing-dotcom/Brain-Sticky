@@ -11,8 +11,8 @@ android {
         applicationId = "com.ritastudio.brainsticky"
         minSdk = 24
         targetSdk = 36
-        versionCode = 18
-        versionName = "1.4.3"
+        versionCode = 19
+        versionName = "1.4.4"
     }
 
     signingConfigs {
@@ -63,6 +63,7 @@ dependencies {
 
   // Core Android dependencies
   implementation(libs.androidx.core.ktx)
+  implementation(libs.androidx.biometric)
   implementation(libs.androidx.lifecycle.runtime.ktx)
   implementation(libs.androidx.activity.compose)
 

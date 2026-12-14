@@ -16,8 +16,34 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     case spanish = "es"
     case french = "fr"
     case german = "de"
+    case hindi = "hi"
+    case arabic = "ar"
+    case bengali = "bn"
+    case portuguese = "pt"
+    case indonesian = "id"
+    case urdu = "ur"
+    case russian = "ru"
+    case nigerianPidgin = "pcm"
+    case marathi = "mr"
+    case turkish = "tr"
+    case italian = "it"
+    case vietnamese = "vi"
+    case thai = "th"
+    case filipino = "fil"
+    case malay = "ms"
+    case telugu = "te"
+    case hausa = "ha"
+    case tamil = "ta"
+    case polish = "pl"
+    case dutch = "nl"
+    case ukrainian = "uk"
+    case persian = "fa"
 
     nonisolated public var id: String { rawValue }
+
+    nonisolated public var isRTL: Bool {
+        self == .arabic || self == .urdu || self == .persian
+    }
 
     nonisolated public var displayName: String {
         switch self {
@@ -28,6 +54,28 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         case .spanish: return "🇪🇸 Español"
         case .french: return "🇫🇷 Français"
         case .german: return "🇩🇪 Deutsch"
+        case .hindi: return "🇮🇳 हिन्दी"
+        case .arabic: return "🇸🇦 العربية"
+        case .bengali: return "🇧🇩 বাংলা"
+        case .portuguese: return "🇧🇷 Português"
+        case .indonesian: return "🇮🇩 Indonesia"
+        case .urdu: return "🇵🇰 اردو"
+        case .russian: return "🇷🇺 Русский"
+        case .nigerianPidgin: return "🇳🇬 Naijá"
+        case .marathi: return "🇮🇳 मराठी"
+        case .turkish: return "🇹🇷 Türkçe"
+        case .italian: return "🇮🇹 Italiano"
+        case .vietnamese: return "🇻🇳 Tiếng Việt"
+        case .thai: return "🇹🇭 ไทย"
+        case .filipino: return "🇵🇭 Filipino"
+        case .malay: return "🇲🇾 Melayu"
+        case .telugu: return "🇮🇳 తెలుగు"
+        case .hausa: return "🇳🇬 Hausa"
+        case .tamil: return "🇮🇳 தமிழ்"
+        case .polish: return "🇵🇱 Polski"
+        case .dutch: return "🇳🇱 Nederlands"
+        case .ukrainian: return "🇺🇦 Українська"
+        case .persian: return "🇮🇷 فارسی"
         }
     }
 
@@ -40,6 +88,28 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         case .spanish: return "ES"
         case .french: return "FR"
         case .german: return "DE"
+        case .hindi: return "HI"
+        case .arabic: return "AR"
+        case .bengali: return "BN"
+        case .portuguese: return "PT"
+        case .indonesian: return "ID"
+        case .urdu: return "UR"
+        case .russian: return "RU"
+        case .nigerianPidgin: return "PCM"
+        case .marathi: return "MR"
+        case .turkish: return "TR"
+        case .italian: return "IT"
+        case .vietnamese: return "VI"
+        case .thai: return "TH"
+        case .filipino: return "FIL"
+        case .malay: return "MS"
+        case .telugu: return "TE"
+        case .hausa: return "HA"
+        case .tamil: return "TA"
+        case .polish: return "PL"
+        case .dutch: return "NL"
+        case .ukrainian: return "UK"
+        case .persian: return "FA"
         }
     }
 
@@ -51,6 +121,28 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         case "es": return .spanish
         case "fr": return .french
         case "de": return .german
+        case "hi": return .hindi
+        case "ar", "arz": return .arabic
+        case "bn": return .bengali
+        case "pt", "pt-br", "pt-pt": return .portuguese
+        case "id": return .indonesian
+        case "ur": return .urdu
+        case "ru": return .russian
+        case "pcm": return .nigerianPidgin
+        case "mr": return .marathi
+        case "tr": return .turkish
+        case "it": return .italian
+        case "vi": return .vietnamese
+        case "th": return .thai
+        case "fil", "tl": return .filipino
+        case "ms": return .malay
+        case "te": return .telugu
+        case "ha": return .hausa
+        case "ta": return .tamil
+        case "pl": return .polish
+        case "nl": return .dutch
+        case "uk": return .ukrainian
+        case "fa": return .persian
         // Legacy Traditional Chinese preference ("zh-Hant"/"zh-TW"/"zh-HK") falls back to Simplified Chinese.
         default: return .chinese
         }
@@ -80,6 +172,9 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         case .spanish: return es
         case .french: return fr
         case .german: return de
+        case .hindi, .arabic, .bengali, .portuguese, .indonesian, .urdu, .russian, .nigerianPidgin, .marathi, .turkish, .italian, .vietnamese,
+             .thai, .filipino, .malay, .telugu, .hausa, .tamil, .polish, .dutch, .ukrainian, .persian:
+            return ExtraTranslations.lookup(zh: zh, en: en, langCode: rawValue)
         }
     }
 }

@@ -502,12 +502,18 @@ class BrainStickyCoreTestSuite {
         val prefs = InMemorySharedPreferences()
         val store = createIsolatedStore(prefs)
         assertEquals(AppLanguage.CHINESE, store.language)
-        assertEquals(7, AppLanguage.entries.size)
+        assertEquals(19 + 10, AppLanguage.entries.size)
 
-        // Legacy Traditional Chinese codes fall back to Simplified Chinese
+        // Legacy Traditional Chinese codes fall back to Simplified Chinese; Egyptian Arabic maps to Arabic; tl maps to Filipino
         assertEquals(AppLanguage.CHINESE, AppLanguage.fromCode("zh-Hant"))
         assertEquals(AppLanguage.CHINESE, AppLanguage.fromCode("zh-TW"))
         assertEquals(AppLanguage.CHINESE, AppLanguage.fromCode("zh-HK"))
+        assertEquals(AppLanguage.ARABIC, AppLanguage.fromCode("arz"))
+        assertEquals(AppLanguage.FILIPINO, AppLanguage.fromCode("tl"))
+        assertTrue(AppLanguage.ARABIC.isRtl)
+        assertTrue(AppLanguage.URDU.isRtl)
+        assertTrue(AppLanguage.PERSIAN.isRtl)
+        assertFalse(AppLanguage.VIETNAMESE.isRtl)
 
         val expectedOrder = listOf(
             AppLanguage.ENGLISH to "EN",
@@ -516,6 +522,28 @@ class BrainStickyCoreTestSuite {
             AppLanguage.SPANISH to "ES",
             AppLanguage.FRENCH to "FR",
             AppLanguage.GERMAN to "DE",
+            AppLanguage.HINDI to "HI",
+            AppLanguage.ARABIC to "AR",
+            AppLanguage.BENGALI to "BN",
+            AppLanguage.PORTUGUESE to "PT",
+            AppLanguage.INDONESIAN to "ID",
+            AppLanguage.URDU to "UR",
+            AppLanguage.RUSSIAN to "RU",
+            AppLanguage.NIGERIAN_PIDGIN to "PCM",
+            AppLanguage.MARATHI to "MR",
+            AppLanguage.TURKISH to "TR",
+            AppLanguage.ITALIAN to "IT",
+            AppLanguage.VIETNAMESE to "VI",
+            AppLanguage.THAI to "TH",
+            AppLanguage.FILIPINO to "FIL",
+            AppLanguage.MALAY to "MS",
+            AppLanguage.TELUGU to "TE",
+            AppLanguage.HAUSA to "HA",
+            AppLanguage.TAMIL to "TA",
+            AppLanguage.POLISH to "PL",
+            AppLanguage.DUTCH to "NL",
+            AppLanguage.UKRAINIAN to "UK",
+            AppLanguage.PERSIAN to "FA",
             AppLanguage.CHINESE to "简中"
         )
         for ((expectedLang, expectedShort) in expectedOrder) {
@@ -526,7 +554,7 @@ class BrainStickyCoreTestSuite {
             assertEquals(expectedLang, reloaded.language)
         }
 
-        // Verify all 7 languages provide non-blank translations across every model enum & preset & countdown
+        // Verify all 19 languages provide non-blank translations across every model enum & preset & countdown
         val sampleHabit = CustomEntryItem(title = "Test", isCompleted = true, count = 1, lastCheckedInTimestamp = System.currentTimeMillis() - 3600_000L)
         for (lang in AppLanguage.entries) {
             assertTrue(AppLanguage.fromCode(lang.code) == lang)

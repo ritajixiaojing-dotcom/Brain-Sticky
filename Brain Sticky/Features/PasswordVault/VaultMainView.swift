@@ -10,6 +10,7 @@ import SwiftUI
 public struct VaultMainView: View {
     @ObservedObject var store = DataStore.shared
     @ObservedObject var langManager = AppLanguageManager.shared
+    @ObservedObject var authManager = BiometricAuthManager.shared
     
     @State private var isShowingAddSheet: Bool = false
     @State private var editingItem: VaultItem? = nil
@@ -18,6 +19,48 @@ public struct VaultMainView: View {
     @State private var itemToDelete: VaultItem? = nil
     
     public var body: some View {
+        Group {
+            if authManager.requireVaultLock && !authManager.isVaultUnlocked {
+                VaultLockView()
+            } else {
+                unlockedVaultContent
+            }
+        }
+        .navigationTitle(langManager.localized(.vaultTitle))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if authManager.requireVaultLock && authManager.isVaultUnlocked {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(action: {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            authManager.lockVault(withHaptic: true)
+                        }
+                    }) {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundColor(BentoColors.vaultViolet)
+                    }
+                    .accessibilityLabel(langManager.tr("锁定密码盒", "鎖定密碼盒", "Lock Vault", "金庫をロック", "보관함 잠그기", "Bloquear bóveda", "Verrouiller le coffre", "Tresor sperren"))
+                }
+            }
+        }
+        .onDisappear {
+            // Re-lock when navigating away from the vault (do not lock while presenting inner sheets)
+            if authManager.requireVaultLock && !isShowingAddSheet && editingItem == nil && largeDisplayItem == nil {
+                authManager.lockVault()
+            }
+        }
+        .onChange(of: authManager.isVaultUnlocked) { _, unlocked in
+            if !unlocked {
+                isShowingAddSheet = false
+                editingItem = nil
+                largeDisplayItem = nil
+            }
+        }
+    }
+    
+    @ViewBuilder
+    private var unlockedVaultContent: some View {
         VStack(spacing: 0) {
             // MARK: - 统一快速新建密码栏 (常驻置顶，与日常/待办/买菜保持统一优雅风格)
             Button(action: {
@@ -63,8 +106,6 @@ public struct VaultMainView: View {
         }
         .dismissKeyboardOnTap()
         .background(BentoColors.bgPrimary.ignoresSafeArea())
-        .navigationTitle(langManager.localized(.vaultTitle))
-        .navigationBarTitleDisplayMode(.inline)
         .alert(
             langManager.tr("确认删除此密码记录？", "確定刪除此密碼記錄？", "Delete Password?", "このパスワードを削除しますか？", "이 비밀번호를 삭제하시겠습니까?", "¿Eliminar contraseña?", "Supprimer ce mot de passe ?", "Passwort löschen?"),
             isPresented: Binding(
@@ -426,6 +467,7 @@ struct EditVaultSheet: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var store = DataStore.shared
     @ObservedObject var langManager = AppLanguageManager.shared
+    @ObservedObject var authManager = BiometricAuthManager.shared
     @State var item: VaultItem
     
     var body: some View {

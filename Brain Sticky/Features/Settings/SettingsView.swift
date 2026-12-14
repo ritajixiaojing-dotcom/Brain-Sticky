@@ -16,9 +16,10 @@ public struct SettingsView: View {
     
     @AppStorage("enableHaptics") private var enableHaptics: Bool = true
     @AppStorage("enableTimerVibration") private var enableTimerVibration: Bool = true
-    @AppStorage("autoLockVaultOnBackground") private var autoLockOnBackground: Bool = true
     @State private var isShowingResetAlert: Bool = false
     @State private var isShowingFeedbackCopiedAlert: Bool = false
+    @State private var isShowingPasscodeSheet: Bool = false
+    @State private var passcodeSheetMode: VaultLockMode = .setupPattern
     @State private var notificationStatus: UNAuthorizationStatus = .authorized
     
     public var body: some View {
@@ -53,10 +54,6 @@ public struct SettingsView: View {
                                 .background(
                                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                                         .fill(isSelected ? BentoColors.omniElectric.opacity(0.14) : Color.secondary.opacity(0.08))
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .stroke(isSelected ? BentoColors.omniElectric : Color.clear, lineWidth: 1.5)
                                 )
                                 .foregroundColor(isSelected ? BentoColors.omniElectric : .primary)
                             }
@@ -114,6 +111,61 @@ public struct SettingsView: View {
                     }
                 }
                 
+                // MARK: - 密码盒安全锁 (Password Vault Lock: 3x3 Pattern Only)
+                Section(header: Label(langManager.tr("密码盒安全锁", "密碼盒安全鎖", "Vault Security Lock", "パスワード金庫ロック", "비밀번호 보관함 잠금", "Bloqueo de bóveda", "Verrouillage du coffre", "Tresor-Sperre"), systemImage: "lock.shield.fill").font(.system(size: 11, weight: .bold, design: .rounded)).foregroundColor(BentoColors.vaultViolet)) {
+                    Toggle(isOn: $authManager.requireVaultLock) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(langManager.tr("进入密码盒需解锁", "進入密碼盒需解鎖", "Require Unlock for Vault", "金庫を開く際に認証", "보관함 입장 시 잠금 해제", "Solicitar desbloqueo", "Déverrouillage requis", "Entsperren erforderlich"))
+                                .font(.system(size: 14, weight: .medium, design: .rounded))
+                            Text(langManager.tr("每次进入均需绘制九宫格图案解锁", "每次進入均需繪製九宮格圖案解鎖", "Draw 3×3 pattern every time you open Vault", "金庫を開くたびにパターンで解除", "보관함을 열 때마다 패턴으로 해제", "Dibuja tu patrón 3×3 cada vez", "Dessinez le schéma 3×3 à chaque accès", "Jedes Mal 3×3-Muster zeichnen"))
+                                .font(.system(size: 11, design: .rounded))
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    
+                    if authManager.requireVaultLock {
+                        Toggle(isOn: $authManager.autoLockVaultOnBackground) {
+                            Text(langManager.tr("切回后台自动锁定", "切回背景自動鎖定", "Auto-Lock in Background", "バックグラウンド時に自動ロック", "백그라운드 전환 시 자동 잠금", "Bloqueo automático en segundo plano", "Verrouillage auto en arrière-plan", "Im Hintergrund automatisch sperren"))
+                                .font(.system(size: 14, weight: .medium, design: .rounded))
+                        }
+                        
+                        Button(action: {
+                            passcodeSheetMode = authManager.hasVaultPattern ? .verifyForChange : .setupPattern
+                            isShowingPasscodeSheet = true
+                        }) {
+                            HStack {
+                                Image(systemName: "circle.grid.3x3.fill")
+                                    .foregroundColor(BentoColors.vaultViolet)
+                                Text(
+                                    authManager.hasVaultPattern
+                                        ? langManager.tr("修改九宫格图案", "修改九宮格圖案", "Change Pattern Lock", "パターンを変更", "패턴 변경", "Cambiar patrón", "Modifier le schéma", "Muster ändern")
+                                        : langManager.tr("设置九宫格图案", "設定九宮格圖案", "Set Pattern Lock (3×3)", "パターンを設定 (3×3)", "패턴 설정 (3×3)", "Crear patrón (3×3)", "Créer un schéma (3×3)", "Muster festlegen (3×3)")
+                                )
+                                .font(.system(size: 14, weight: .medium, design: .rounded))
+                                Spacer()
+                                if authManager.hasVaultPattern {
+                                    Text(langManager.tr("已设置", "已設定", "On", "設定済み", "설정됨", "Activo", "Activé", "Aktiv"))
+                                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                                        .foregroundColor(BentoColors.vaultViolet)
+                                }
+                            }
+                        }
+                        
+                        if authManager.hasVaultPattern {
+                            Button(role: .destructive, action: {
+                                passcodeSheetMode = .verifyToRemove
+                                isShowingPasscodeSheet = true
+                            }) {
+                                HStack {
+                                    Image(systemName: "trash")
+                                    Text(langManager.tr("移除九宫格图案", "移除九宮格圖案", "Remove Pattern Lock", "パターンロックを削除", "패턴 잠금 삭제", "Eliminar patrón", "Supprimer le schéma", "Muster entfernen"))
+                                        .font(.system(size: 14, weight: .medium, design: .rounded))
+                                }
+                            }
+                        }
+                    }
+                }
+                
                 Section(header: Text(langManager.localized(.dataHeader)).font(.system(size: 11, weight: .bold, design: .rounded))) {
                     Button(role: .destructive, action: { isShowingResetAlert = true }) {
                         HStack {
@@ -129,14 +181,14 @@ public struct SettingsView: View {
                         Text(langManager.localized(.version))
                             .font(.system(size: 14, weight: .medium, design: .rounded))
                         Spacer()
-                        let versionText = "\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.9.2") (Build \(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"))"
+                        let versionText = "\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.9.3") (Build \(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"))"
                         Text(versionText)
                             .font(.system(size: 13, design: .rounded))
                             .foregroundColor(.secondary)
                     }
                     
                     Button(action: {
-                        let versionStr = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.9.2"
+                        let versionStr = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.9.3"
                         let subject = "[Brain Sticky iOS v\(versionStr)] Feedback".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "Feedback"
                         if let url = URL(string: "mailto:ritajixiaojing@gmail.com?subject=\(subject)") {
                             UIApplication.shared.open(url) { success in
@@ -196,7 +248,20 @@ public struct SettingsView: View {
             } message: {
                 Text(langManager.tr("已将 ritajixiaojing@gmail.com 复制到剪贴板，欢迎随时联系我们 ✨", "已將 ritajixiaojing@gmail.com 複製到剪貼簿，歡迎隨時聯繫我們 ✨", "ritajixiaojing@gmail.com has been copied to your clipboard ✨", "ritajixiaojing@gmail.com をクリップボードにコピーしました ✨", "ritajixiaojing@gmail.com 주소가 클립보드에 복사되었습니다 ✨", "ritajixiaojing@gmail.com se ha copiado al portapapeles ✨", "ritajixiaojing@gmail.com a été copié dans le presse-papiers ✨", "ritajixiaojing@gmail.com wurde in die Zwischenablage kopiert ✨"))
             }
+            .sheet(isPresented: $isShowingPasscodeSheet) {
+                VaultLockView(
+                    initialMode: passcodeSheetMode,
+                    isModal: true,
+                    onVerified: {
+                        isShowingPasscodeSheet = false
+                    },
+                    onCancel: {
+                        isShowingPasscodeSheet = false
+                    }
+                )
+            }
             .onAppear {
+                authManager.refreshState()
                 UNUserNotificationCenter.current().getNotificationSettings { settings in
                     let status = settings.authorizationStatus
                     Task { @MainActor in

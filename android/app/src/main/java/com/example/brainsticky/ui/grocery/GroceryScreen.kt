@@ -25,6 +25,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -269,14 +270,20 @@ fun GroceryScreen(
                     keyboardActions = KeyboardActions(onDone = { commitAddGrocery() }),
                     shape = RoundedCornerShape(14.dp),
                     colors = TextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White.copy(alpha = 0.96f),
                         focusedIndicatorColor = Color.Transparent,
                         unfocusedIndicatorColor = Color.Transparent
                     ),
                     modifier = Modifier
                         .weight(1f)
                         .defaultMinSize(minHeight = 52.dp)
+                        .shadow(
+                            elevation = 12.dp,
+                            shape = RoundedCornerShape(14.dp),
+                            ambientColor = Color(0xFF4A3C58),
+                            spotColor = Color(0xFF4A3C58)
+                        )
                 )
 
                 IconButton(
@@ -326,7 +333,14 @@ fun GroceryScreen(
                         }
                         com.example.brainsticky.ui.components.SwipeToDeleteContainer(
                             onDelete = { groceryToDelete = item },
-                            deleteLabel = lang.deleteLabel
+                            cornerRadius = 14,
+                            deleteLabel = lang.deleteLabel,
+                            modifier = Modifier.shadow(
+                                elevation = 6.dp,
+                                shape = RoundedCornerShape(14.dp),
+                                ambientColor = Color(0xFF4A3C58),
+                                spotColor = Color(0xFF4A3C58)
+                            )
                         ) {
                             GroceryItemRow(
                                 item = item,
@@ -484,21 +498,22 @@ fun GroceryItemRow(
 ) {
     Card(
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
         modifier = Modifier
             .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp)
             .clickable { onEdit() }
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(24.dp)
+                    .size(22.dp)
                     .clip(CircleShape)
                     .background(if (item.isBought) BentoColors.GroceryMint else Color.Transparent)
                     .border(
@@ -514,7 +529,7 @@ fun GroceryItemRow(
                         Icons.Default.Check,
                         contentDescription = "Bought",
                         tint = Color.White,
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier.size(13.dp)
                     )
                 }
             }
@@ -524,11 +539,11 @@ fun GroceryItemRow(
             Row(
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Text(
                     text = item.name,
-                    fontSize = 14.sp,
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
                     textDecoration = if (item.isBought) TextDecoration.LineThrough else TextDecoration.None,
                     color = if (item.isBought) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f) else MaterialTheme.colorScheme.onSurface,

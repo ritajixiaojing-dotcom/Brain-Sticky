@@ -44,6 +44,7 @@ class DataStore private constructor(context: Context) {
         private set
 
     init {
+        ExtraTranslations.init(context)
         loadAll()
     }
 
@@ -511,8 +512,8 @@ class DataStore private constructor(context: Context) {
         val currencySym = when (lang) {
             AppLanguage.CHINESE -> "¥"
             AppLanguage.JAPANESE -> "円"
-            AppLanguage.SPANISH, AppLanguage.FRENCH, AppLanguage.GERMAN -> "€"
-            AppLanguage.ENGLISH, AppLanguage.KOREAN -> "$"
+            AppLanguage.SPANISH, AppLanguage.FRENCH, AppLanguage.GERMAN, AppLanguage.ITALIAN -> "€"
+            else -> "$"
         }
         todos = listOf(
             TodoItem(

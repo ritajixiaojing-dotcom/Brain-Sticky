@@ -1,5 +1,8 @@
 package com.example.brainsticky.ui.vault
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -11,8 +14,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
@@ -32,6 +37,7 @@ import androidx.compose.ui.window.Dialog
 import com.example.brainsticky.data.DataStore
 import com.example.brainsticky.model.AppLanguage
 import com.example.brainsticky.model.VaultItem
+import com.example.brainsticky.security.VaultAuthManager
 import com.example.brainsticky.theme.BentoColors
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -41,10 +47,31 @@ fun VaultScreen(
     onBack: () -> Unit
 ) {
     val lang = dataStore.language
+    val context = LocalContext.current
+    val authManager = remember(context) { VaultAuthManager.getInstance(context) }
     var isShowingAddDialog by remember { mutableStateOf(false) }
     var editingItem by remember { mutableStateOf<VaultItem?>(null) }
     var zoomItem by remember { mutableStateOf<VaultItem?>(null) }
     var vaultToDelete by remember { mutableStateOf<VaultItem?>(null) }
+
+    val isVaultOpen = !authManager.requireVaultLock || authManager.isVaultUnlocked
+
+    LaunchedEffect(authManager.isVaultUnlocked) {
+        if (!authManager.isVaultUnlocked) {
+            isShowingAddDialog = false
+            editingItem = null
+            zoomItem = null
+            vaultToDelete = null
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            if (authManager.requireVaultLock && !authManager.isAuthenticating) {
+                authManager.lockVault()
+            }
+        }
+    }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -57,13 +84,27 @@ fun VaultScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = {
+                        if (authManager.requireVaultLock) authManager.lockVault()
+                        onBack()
+                    }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
                 actions = {
-                    IconButton(onClick = { isShowingAddDialog = true }) {
-                        Icon(Icons.Default.Add, contentDescription = "Add", tint = BentoColors.VaultViolet)
+                    if (isVaultOpen) {
+                        if (authManager.requireVaultLock) {
+                            IconButton(onClick = { authManager.lockVault() }) {
+                                Icon(
+                                    Icons.Default.Lock,
+                                    contentDescription = lang.pick("锁定密码盒", "鎖定密碼盒", "Lock Vault", "金庫をロック", "보관함 잠그기", "Bloquear bóveda", "Verrouiller", "Tresor sperren"),
+                                    tint = BentoColors.VaultViolet
+                                )
+                            }
+                        }
+                        IconButton(onClick = { isShowingAddDialog = true }) {
+                            Icon(Icons.Default.Add, contentDescription = "Add", tint = BentoColors.VaultViolet)
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -72,6 +113,18 @@ fun VaultScreen(
             )
         }
     ) { innerPadding ->
+        if (!isVaultOpen) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                VaultLockView(
+                    authManager = authManager,
+                    lang = lang
+                )
+            }
+        } else {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -200,6 +253,7 @@ fun VaultScreen(
                     }
                 }
             }
+        }
         }
     }
 
@@ -540,6 +594,8 @@ fun ZoomVaultDialog(
     lang: AppLanguage,
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
+
     Dialog(onDismissRequest = onDismiss) {
         Card(
             shape = RoundedCornerShape(24.dp),
@@ -553,14 +609,31 @@ fun ZoomVaultDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Text(
-                    text = item.title,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = item.title,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(horizontal = 32.dp)
+                    )
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .size(28.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.Close,
+                            contentDescription = lang.pick("关闭", "關閉", "Close", "閉じる", "닫기", "Cerrar", "Fermer", "Schließen"),
+                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
 
                 if (item.accountOrKey.isNotBlank()) {
                     Text(
@@ -600,12 +673,21 @@ fun ZoomVaultDialog(
                 }
 
                 Button(
-                    onClick = onDismiss,
+                    onClick = {
+                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("password", item.secretValue))
+                        Toast.makeText(
+                            context,
+                            lang.pick("已复制密码到剪贴板 ✨", "已複製密碼到剪貼簿 ✨", "Password copied ✨", "パスワードをコピーしました ✨", "비밀번호가 복사되었습니다 ✨", "Clave copiada ✨", "Mot de passe copié ✨", "Passwort kopiert ✨"),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        onDismiss()
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = BentoColors.VaultViolet)
                 ) {
-                    Text(lang.pick("完成", "完成", "Done", "完了", "완료", "Listo", "Terminé", "Fertig"))
+                    Text(lang.copyLabel, fontWeight = FontWeight.Bold)
                 }
             }
         }

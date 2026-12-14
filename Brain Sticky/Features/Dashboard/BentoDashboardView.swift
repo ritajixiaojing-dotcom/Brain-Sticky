@@ -120,7 +120,7 @@ public struct BentoDashboardView: View {
                                 }
                             } label: {
                                 HStack(spacing: 3) {
-                                    Image(systemName: "globe")
+                                    Image(systemName: "translate")
                                         .font(.system(size: 13, weight: .bold))
                                         .foregroundColor(BentoColors.omniElectric)
                                     Text(langManager.currentLanguage.shortLabel)
@@ -134,11 +134,8 @@ public struct BentoDashboardView: View {
                                 .padding(.vertical, 5)
                                 .background(BentoColors.omniElectric.opacity(0.14))
                                 .clipShape(Capsule())
-                                .overlay(
-                                    Capsule()
-                                        .stroke(BentoColors.omniElectric.opacity(0.65), lineWidth: 1.4)
-                                )
                                 .fixedSize(horizontal: true, vertical: false)
+                                .shadow(color: BentoColors.omniElectric.opacity(0.18), radius: 6, x: 0, y: 2)
                             }
                             .accessibilityLabel(langManager.tr("切换语言", "切換語言", "Switch Language", "言語を切り替え", "언어 전환", "Cambiar idioma", "Changer de langue", "Sprache wechseln"))
 

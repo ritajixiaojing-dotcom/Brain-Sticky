@@ -4,14 +4,36 @@ import kotlinx.serialization.Serializable
 import java.util.UUID
 
 @Serializable
-enum class AppLanguage(val code: String, val displayName: String, val shortCode: String) {
+enum class AppLanguage(val code: String, val displayName: String, val shortCode: String, val isRtl: Boolean = false) {
     CHINESE("zh", "🇨🇳 简体中文", "简中"),
     ENGLISH("en", "🇺🇸 English", "EN"),
     JAPANESE("ja", "🇯🇵 日本語", "日本語"),
     KOREAN("ko", "🇰🇷 한국어", "한국어"),
     SPANISH("es", "🇪🇸 Español", "ES"),
     FRENCH("fr", "🇫🇷 Français", "FR"),
-    GERMAN("de", "🇩🇪 Deutsch", "DE");
+    GERMAN("de", "🇩🇪 Deutsch", "DE"),
+    HINDI("hi", "🇮🇳 हिन्दी", "HI"),
+    ARABIC("ar", "🇸🇦 العربية", "AR", isRtl = true),
+    BENGALI("bn", "🇧🇩 বাংলা", "BN"),
+    PORTUGUESE("pt", "🇧🇷 Português", "PT"),
+    INDONESIAN("id", "🇮🇩 Indonesia", "ID"),
+    URDU("ur", "🇵🇰 اردو", "UR", isRtl = true),
+    RUSSIAN("ru", "🇷🇺 Русский", "RU"),
+    NIGERIAN_PIDGIN("pcm", "🇳🇬 Naijá", "PCM"),
+    MARATHI("mr", "🇮🇳 मराठी", "MR"),
+    TURKISH("tr", "🇹🇷 Türkçe", "TR"),
+    ITALIAN("it", "🇮🇹 Italiano", "IT"),
+    VIETNAMESE("vi", "🇻🇳 Tiếng Việt", "VI"),
+    THAI("th", "🇹🇭 ไทย", "TH"),
+    FILIPINO("fil", "🇵🇭 Filipino", "FIL"),
+    MALAY("ms", "🇲🇾 Melayu", "MS"),
+    TELUGU("te", "🇮🇳 తెలుగు", "TE"),
+    HAUSA("ha", "🇳🇬 Hausa", "HA"),
+    TAMIL("ta", "🇮🇳 தமிழ்", "TA"),
+    POLISH("pl", "🇵🇱 Polski", "PL"),
+    DUTCH("nl", "🇳🇱 Nederlands", "NL"),
+    UKRAINIAN("uk", "🇺🇦 Українська", "UK"),
+    PERSIAN("fa", "🇮🇷 فارسی", "FA", isRtl = true);
 
     fun next(): AppLanguage {
         val all = entries
@@ -36,6 +58,9 @@ enum class AppLanguage(val code: String, val displayName: String, val shortCode:
         SPANISH -> es
         FRENCH -> fr
         GERMAN -> de
+        HINDI, ARABIC, BENGALI, PORTUGUESE, INDONESIAN, URDU, RUSSIAN, NIGERIAN_PIDGIN, MARATHI, TURKISH, ITALIAN, VIETNAMESE,
+        THAI, FILIPINO, MALAY, TELUGU, HAUSA, TAMIL, POLISH, DUTCH, UKRAINIAN, PERSIAN ->
+            ExtraTranslations.lookup(zh, en, code)
     }
 
     val cancelLabel: String get() = pick("取消", "取消", "Cancel", "キャンセル", "취소", "Cancelar", "Annuler", "Abbrechen")
@@ -60,6 +85,28 @@ enum class AppLanguage(val code: String, val displayName: String, val shortCode:
             "es" -> SPANISH
             "fr" -> FRENCH
             "de" -> GERMAN
+            "hi" -> HINDI
+            "ar", "arz" -> ARABIC
+            "bn" -> BENGALI
+            "pt", "pt-br", "pt-pt" -> PORTUGUESE
+            "id" -> INDONESIAN
+            "ur" -> URDU
+            "ru" -> RUSSIAN
+            "pcm" -> NIGERIAN_PIDGIN
+            "mr" -> MARATHI
+            "tr" -> TURKISH
+            "it" -> ITALIAN
+            "vi" -> VIETNAMESE
+            "th" -> THAI
+            "fil", "tl" -> FILIPINO
+            "ms" -> MALAY
+            "te" -> TELUGU
+            "ha" -> HAUSA
+            "ta" -> TAMIL
+            "pl" -> POLISH
+            "nl" -> DUTCH
+            "uk" -> UKRAINIAN
+            "fa" -> PERSIAN
             else -> CHINESE
         }
     }

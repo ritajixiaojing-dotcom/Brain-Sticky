@@ -219,7 +219,7 @@ fun BentoDashboardScreen(
                                 onClick = { showLangMenu = true },
                                 shape = RoundedCornerShape(19.dp),
                                 color = Color.White.copy(alpha = 0.88f),
-                                border = BorderStroke(1.2.dp, BentoColors.WishlistRuby.copy(alpha = 0.45f))
+                                shadowElevation = 3.dp
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
@@ -249,7 +249,8 @@ fun BentoDashboardScreen(
 
                             DropdownMenu(
                                 expanded = showLangMenu,
-                                onDismissRequest = { showLangMenu = false }
+                                onDismissRequest = { showLangMenu = false },
+                                modifier = Modifier.heightIn(max = 380.dp)
                             ) {
                                 AppLanguage.entries.forEach { option ->
                                     DropdownMenuItem(

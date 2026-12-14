@@ -11,9 +11,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -25,9 +27,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.example.brainsticky.data.DataStore
 import com.example.brainsticky.model.AppLanguage
+import com.example.brainsticky.security.VaultAuthManager
 import com.example.brainsticky.theme.BentoColors
+import com.example.brainsticky.theme.CuteAmbientBackground
+import com.example.brainsticky.ui.vault.VaultLockMode
+import com.example.brainsticky.ui.vault.VaultLockView
 import com.example.brainsticky.util.ShareHelper
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -38,12 +46,19 @@ fun SettingsScreen(
 ) {
     val lang = dataStore.language
     val context = LocalContext.current
+    val authManager = remember(context) { VaultAuthManager.getInstance(context) }
     var isShowingClearDialog by remember { mutableStateOf(false) }
+    var isShowingPasscodeDialog by remember { mutableStateOf(false) }
+    var passcodeDialogMode by remember { mutableStateOf(VaultLockMode.SETUP_PATTERN) }
+
+    LaunchedEffect(Unit) {
+        authManager.refreshState(context)
+    }
 
     val versionLabel = remember(context) {
         try {
             val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            val vName = pInfo.versionName ?: "1.4.3"
+            val vName = pInfo.versionName ?: "1.4.4"
             val vCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 pInfo.longVersionCode
             } else {
@@ -52,7 +67,7 @@ fun SettingsScreen(
             }
             "$vName (Build $vCode)"
         } catch (_: Exception) {
-            "1.4.3 (Android Build)"
+            "1.4.4 (Android Build)"
         }
     }
 
@@ -139,8 +154,9 @@ fun SettingsScreen(
                                             Text(
                                                 text = l.displayName,
                                                 maxLines = 1,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                                fontSize = 12.sp,
+                                                fontSize = 11.sp,
                                                 color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                                             )
                                         }
@@ -212,6 +228,129 @@ fun SettingsScreen(
             }
 
             // Data Management Section
+            // Vault Security Lock (密码盒安全锁: 仅保留九宫格图案)
+            item {
+                SettingsSectionCard(
+                    title = lang.pick("密码盒安全锁", "密碼盒安全鎖", "Vault Security Lock", "パスワード金庫ロック", "비밀번호 보관함 잠금", "Bloqueo de bóveda", "Verrouillage du coffre", "Tresor-Sperre")
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.weight(1f, fill = false)
+                            ) {
+                                Icon(Icons.Default.Lock, contentDescription = null, tint = BentoColors.VaultViolet)
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = lang.pick("进入密码盒需解锁", "進入密碼盒需解鎖", "Require Unlock for Vault", "金庫を開く際に認証", "보관함 입장 시 잠금 해제", "Solicitar desbloqueo", "Déverrouillage requis", "Entsperren erforderlich"),
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                    Text(
+                                        text = lang.pick("每次进入均需绘制九宫格图案解锁", "每次進入均需繪製圖案解鎖", "Draw 3×3 pattern every time you open Vault", "金庫を開くたびにパターンで解除", "보관함을 열 때마다 패턴으로 해제", "Dibuja tu patrón 3×3 cada vez", "Dessinez le schéma 3×3 à chaque accès", "Jedes Mal 3×3-Muster zeichnen"),
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
+                                    )
+                                }
+                            }
+                            Switch(
+                                checked = authManager.requireVaultLock,
+                                onCheckedChange = { authManager.updateRequireVaultLock(it) }
+                            )
+                        }
+
+                        if (authManager.requireVaultLock) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = lang.pick("切回后台自动锁定", "切回背景自動鎖定", "Auto-Lock in Background", "バックグラウンド時に自動ロック", "백그라운드 전환 시 자동 잠금", "Bloqueo auto en segundo plano", "Verrouillage auto en arrière-plan", "Im Hintergrund sperren"),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    modifier = Modifier.padding(start = 34.dp)
+                                )
+                                Switch(
+                                    checked = authManager.autoLockVaultOnBackground,
+                                    onCheckedChange = { authManager.updateAutoLockVaultOnBackground(it) }
+                                )
+                            }
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable {
+                                        passcodeDialogMode = if (authManager.hasVaultPattern) {
+                                            VaultLockMode.VERIFY_FOR_CHANGE
+                                        } else {
+                                            VaultLockMode.SETUP_PATTERN
+                                        }
+                                        isShowingPasscodeDialog = true
+                                    }
+                                    .padding(vertical = 8.dp, horizontal = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Icon(Icons.Default.Apps, contentDescription = null, tint = BentoColors.VaultViolet)
+                                    Text(
+                                        text = if (authManager.hasVaultPattern) {
+                                            lang.pick("修改九宫格图案", "修改九宮格圖案", "Change Pattern Lock", "パターンを変更", "패턴 변경", "Cambiar patrón", "Modifier le schéma", "Muster ändern")
+                                        } else {
+                                            lang.pick("设置九宫格图案", "設定九宮格圖案", "Set Pattern Lock (3×3)", "パターンを設定 (3×3)", "패턴 설정 (3×3)", "Crear patrón (3×3)", "Créer un schéma (3×3)", "Muster festlegen (3×3)")
+                                        },
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
+                                if (authManager.hasVaultPattern) {
+                                    Text(
+                                        text = lang.pick("已设置", "已設定", "On", "設定済み", "설정됨", "Activo", "Activé", "Aktiv"),
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = BentoColors.VaultViolet
+                                    )
+                                }
+                            }
+
+                            if (authManager.hasVaultPattern) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable {
+                                            passcodeDialogMode = VaultLockMode.VERIFY_TO_REMOVE
+                                            isShowingPasscodeDialog = true
+                                        }
+                                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                                    Text(
+                                        text = lang.pick("移除九宫格图案", "移除九宮格圖案", "Remove Pattern Lock", "パターンロックを削除", "패턴 잠금 삭제", "Eliminar patrón", "Supprimer le schéma", "Muster entfernen"),
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             item {
                 SettingsSectionCard(
                     title = lang.pick("外脑数据管理", "外腦資料管理", "Data Management", "データ管理", "데이터 관리", "Gestión de datos", "Gestion des données", "Datenverwaltung")
@@ -343,6 +482,25 @@ fun SettingsScreen(
                         )
                     }
                 }
+            }
+        }
+    }
+
+    if (isShowingPasscodeDialog) {
+        Dialog(
+            onDismissRequest = { isShowingPasscodeDialog = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+        ) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                CuteAmbientBackground()
+                VaultLockView(
+                    authManager = authManager,
+                    lang = lang,
+                    initialMode = passcodeDialogMode,
+                    isModal = true,
+                    onVerified = { isShowingPasscodeDialog = false },
+                    onCancel = { isShowingPasscodeDialog = false }
+                )
             }
         }
     }
