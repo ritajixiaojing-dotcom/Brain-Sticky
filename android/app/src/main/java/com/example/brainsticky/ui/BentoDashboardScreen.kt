@@ -252,17 +252,42 @@ fun BentoDashboardScreen(
                                 onDismissRequest = { showLangMenu = false },
                                 modifier = Modifier.heightIn(max = 380.dp)
                             ) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = "📱 " + lang.pick("跟随系统默认", "跟隨系統預設", "Follow System", "システムに従う", "시스템 기본값", "Predeterminado del sistema", "Langue du système", "Systemstandard"),
+                                            fontWeight = if (dataStore.isFollowingSystemLanguage) FontWeight.Bold else FontWeight.Normal,
+                                            color = if (dataStore.isFollowingSystemLanguage) BentoColors.OmniElectric else MaterialTheme.colorScheme.onSurface
+                                        )
+                                    },
+                                    trailingIcon = {
+                                        if (dataStore.isFollowingSystemLanguage) {
+                                            Icon(
+                                                Icons.Default.Check,
+                                                contentDescription = null,
+                                                tint = BentoColors.OmniElectric,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
+                                    },
+                                    onClick = {
+                                        dataStore.setFollowSystemLanguage()
+                                        showLangMenu = false
+                                    }
+                                )
+                                HorizontalDivider()
                                 AppLanguage.entries.forEach { option ->
+                                    val isSelected = !dataStore.isFollowingSystemLanguage && lang == option
                                     DropdownMenuItem(
                                         text = {
                                             Text(
                                                 text = option.displayName,
-                                                fontWeight = if (lang == option) FontWeight.Bold else FontWeight.Normal,
-                                                color = if (lang == option) BentoColors.OmniElectric else MaterialTheme.colorScheme.onSurface
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                                color = if (isSelected) BentoColors.OmniElectric else MaterialTheme.colorScheme.onSurface
                                             )
                                         },
                                         trailingIcon = {
-                                            if (lang == option) {
+                                            if (isSelected) {
                                                 Icon(
                                                     Icons.Default.Check,
                                                     contentDescription = null,

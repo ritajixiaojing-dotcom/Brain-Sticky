@@ -17,6 +17,9 @@ class DataStore private constructor(context: Context) {
     var language by mutableStateOf(AppLanguage.CHINESE)
         private set
 
+    var isFollowingSystemLanguage by mutableStateOf(true)
+        private set
+
     var searchText by mutableStateOf("")
 
     var todos by mutableStateOf<List<TodoItem>>(emptyList())
@@ -50,8 +53,15 @@ class DataStore private constructor(context: Context) {
 
     // MARK: - Language
     fun setAppLanguage(lang: AppLanguage) {
+        isFollowingSystemLanguage = false
         language = lang
         prefs.edit().putString("app_lang", lang.code).apply()
+    }
+
+    fun setFollowSystemLanguage() {
+        prefs.edit().remove("app_lang").apply()
+        isFollowingSystemLanguage = true
+        language = detectSystemLanguage()
     }
 
     fun toggleLanguage() {
@@ -76,6 +86,7 @@ class DataStore private constructor(context: Context) {
 
     fun refreshSystemLanguageIfUnset() {
         if (prefs.getString("app_lang", null) == null) {
+            isFollowingSystemLanguage = true
             val detected = detectSystemLanguage()
             if (detected != language) {
                 language = detected
@@ -116,10 +127,12 @@ class DataStore private constructor(context: Context) {
     // MARK: - Persistence
     private fun loadAll() {
         val savedLang = prefs.getString("app_lang", null)
-        language = if (savedLang != null) {
-            AppLanguage.fromCode(savedLang)
+        if (savedLang != null) {
+            isFollowingSystemLanguage = false
+            language = AppLanguage.fromCode(savedLang)
         } else {
-            detectSystemLanguage()
+            isFollowingSystemLanguage = true
+            language = detectSystemLanguage()
         }
         enableHaptics = prefs.getBoolean("enable_haptics", true)
 

@@ -103,6 +103,20 @@ public struct BentoDashboardView: View {
                             
                             // 醒目的语言一键切换菜单 (Prominent Top-Right Language Switcher Pill)
                             Menu {
+                                Button(action: {
+                                    withAnimation(.spring(response: 0.3, dampingFraction: 0.72)) {
+                                        langManager.useSystemLanguage()
+                                    }
+                                    HapticManager.shared.selection()
+                                }) {
+                                    HStack {
+                                        Text("📱 \(langManager.followSystemLabel)")
+                                        if langManager.isFollowingSystemLanguage {
+                                            Image(systemName: "checkmark")
+                                        }
+                                    }
+                                }
+                                Divider()
                                 ForEach(AppLanguage.allCases) { langOption in
                                     Button(action: {
                                         withAnimation(.spring(response: 0.3, dampingFraction: 0.72)) {
@@ -112,7 +126,7 @@ public struct BentoDashboardView: View {
                                     }) {
                                         HStack {
                                             Text(langOption.displayName)
-                                            if langManager.currentLanguage == langOption {
+                                            if !langManager.isFollowingSystemLanguage && langManager.currentLanguage == langOption {
                                                 Image(systemName: "checkmark")
                                             }
                                         }

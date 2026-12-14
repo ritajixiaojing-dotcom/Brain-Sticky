@@ -135,13 +135,32 @@ fun SettingsScreen(
                                 .padding(6.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
+                            val isSys = dataStore.isFollowingSystemLanguage
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (isSys) MaterialTheme.colorScheme.surface else Color.Transparent)
+                                    .clickable { dataStore.setFollowSystemLanguage() }
+                                    .padding(vertical = 10.dp, horizontal = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "📱 " + lang.pick("跟随系统默认", "跟隨系統預設", "Follow System", "システムに従う", "시스템 기본값", "Predeterminado del sistema", "Langue du système", "Systemstandard") + " (${lang.shortCode})",
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    fontWeight = if (isSys) FontWeight.Bold else FontWeight.Medium,
+                                    fontSize = 12.sp,
+                                    color = if (isSys) BentoColors.OmniElectric else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+                                )
+                            }
                             AppLanguage.entries.chunked(2).forEach { rowLangs ->
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     rowLangs.forEach { l ->
-                                        val isSelected = lang == l
+                                        val isSelected = !dataStore.isFollowingSystemLanguage && lang == l
                                         Box(
                                             modifier = Modifier
                                                 .weight(1f)

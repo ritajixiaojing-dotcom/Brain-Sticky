@@ -25,11 +25,41 @@ public struct SettingsView: View {
     public var body: some View {
         NavigationStack {
             List {
-                // MARK: - 语言切换 (Language Switcher - 8 Languages 2x4 Grid)
+                // MARK: - 语言切换 (Language Switcher - Follow System + 29 Languages Grid)
                 Section(header: Label(langManager.localized(.languageHeader), systemImage: "globe").font(.system(size: 11, weight: .bold, design: .rounded)).foregroundColor(BentoColors.omniElectric)) {
+                    Button(action: {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.72)) {
+                            langManager.useSystemLanguage()
+                        }
+                        HapticManager.shared.selection()
+                    }) {
+                        let isSys = langManager.isFollowingSystemLanguage
+                        HStack(spacing: 8) {
+                            Text("📱 \(langManager.followSystemLabel) (\(langManager.currentLanguage.shortLabel))")
+                                .font(.system(size: 13, weight: isSys ? .bold : .medium, design: .rounded))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                            Spacer(minLength: 0)
+                            if isSys {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.system(size: 14))
+                                    .foregroundColor(BentoColors.omniElectric)
+                            }
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .frame(maxWidth: .infinity)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .fill(isSys ? BentoColors.omniElectric.opacity(0.14) : Color.secondary.opacity(0.08))
+                        )
+                        .foregroundColor(isSys ? BentoColors.omniElectric : .primary)
+                    }
+                    .buttonStyle(.plain)
+
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                         ForEach(AppLanguage.allCases) { lang in
-                            let isSelected = langManager.currentLanguage == lang
+                            let isSelected = !langManager.isFollowingSystemLanguage && langManager.currentLanguage == lang
                             Button(action: {
                                 withAnimation(.spring(response: 0.3, dampingFraction: 0.72)) {
                                     langManager.currentLanguage = lang

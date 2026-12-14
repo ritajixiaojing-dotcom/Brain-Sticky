@@ -232,27 +232,63 @@ public class AppLanguageManager: ObservableObject {
     public static let shared = AppLanguageManager()
 
     private let languageKey = "app_selected_language"
+    private var isUpdatingFromSystem = false
+
+    @Published public var isFollowingSystemLanguage: Bool
 
     @Published public var currentLanguage: AppLanguage {
         didSet {
-            UserDefaults.standard.set(currentLanguage.rawValue, forKey: languageKey)
-            HapticManager.shared.notification(.success)
+            if !isUpdatingFromSystem {
+                UserDefaults.standard.set(currentLanguage.rawValue, forKey: languageKey)
+                isFollowingSystemLanguage = false
+                HapticManager.shared.notification(.success)
+            }
         }
+    }
+
+    public var followSystemLabel: String {
+        tr(
+            "跟随系统默认",
+            "跟隨系統預設",
+            "Follow System",
+            "システムに従う",
+            "시스템 기본값",
+            "Predeterminado del sistema",
+            "Langue du système",
+            "Systemstandard"
+        )
     }
 
     private init() {
         if let saved = UserDefaults.standard.string(forKey: languageKey) {
+            self.isFollowingSystemLanguage = false
             self.currentLanguage = AppLanguage.fromCode(saved)
         } else {
+            self.isFollowingSystemLanguage = true
             self.currentLanguage = AppLanguage.detectSystemLanguage()
         }
     }
 
+    public func useSystemLanguage() {
+        UserDefaults.standard.removeObject(forKey: languageKey)
+        isFollowingSystemLanguage = true
+        let detected = AppLanguage.detectSystemLanguage()
+        if detected != currentLanguage {
+            isUpdatingFromSystem = true
+            currentLanguage = detected
+            isUpdatingFromSystem = false
+        }
+        HapticManager.shared.notification(.success)
+    }
+
     public func refreshSystemLanguageIfUnset() {
         if UserDefaults.standard.string(forKey: languageKey) == nil {
+            isFollowingSystemLanguage = true
             let detected = AppLanguage.detectSystemLanguage()
             if detected != currentLanguage {
+                isUpdatingFromSystem = true
                 currentLanguage = detected
+                isUpdatingFromSystem = false
             }
         }
     }

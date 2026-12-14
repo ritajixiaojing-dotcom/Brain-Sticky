@@ -519,9 +519,17 @@ class BrainStickyCoreTestSuite {
             assertEquals(AppLanguage.PORTUGUESE, AppLanguage.fromPreferredLanguageTags(listOf("pt-BR")))
             assertEquals(AppLanguage.ENGLISH, AppLanguage.fromPreferredLanguageTags(listOf("sv-SE")))
 
-            // Unset preference follows device English locale; explicit choice persists
+            // Unset preference follows device English locale; explicit choice persists; Follow System resets it
             java.util.Locale.setDefault(java.util.Locale.US)
-            assertEquals(AppLanguage.ENGLISH, createIsolatedStore(InMemorySharedPreferences()).language)
+            val enStore = createIsolatedStore(InMemorySharedPreferences())
+            assertEquals(AppLanguage.ENGLISH, enStore.language)
+            assertTrue(enStore.isFollowingSystemLanguage)
+            enStore.setAppLanguage(AppLanguage.VIETNAMESE)
+            assertFalse(enStore.isFollowingSystemLanguage)
+            assertEquals(AppLanguage.VIETNAMESE, enStore.language)
+            enStore.setFollowSystemLanguage()
+            assertTrue(enStore.isFollowingSystemLanguage)
+            assertEquals(AppLanguage.ENGLISH, enStore.language)
 
             // Legacy Traditional Chinese codes fall back to Simplified Chinese; Egyptian Arabic maps to Arabic; tl maps to Filipino
             assertEquals(AppLanguage.CHINESE, AppLanguage.fromCode("zh-Hant"))
