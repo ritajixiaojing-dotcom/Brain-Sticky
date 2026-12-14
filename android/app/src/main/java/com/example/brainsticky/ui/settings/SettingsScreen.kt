@@ -146,7 +146,7 @@ fun SettingsScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = "📱 " + lang.pick("跟随系统默认", "跟隨系統預設", "Follow System", "システムに従う", "시스템 기본값", "Predeterminado del sistema", "Langue du système", "Systemstandard") + " (${lang.shortCode})",
+                                    text = "📱 " + lang.pick("跟随系统默认", "跟隨系統預設", "System Default", "システムデフォルト", "시스템 기본값", "Predeterminado del sistema", "Défaut du système", "Systemstandard") + " (${lang.shortCode})",
                                     maxLines = 1,
                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                     fontWeight = if (isSys) FontWeight.Bold else FontWeight.Medium,

@@ -250,11 +250,11 @@ public class AppLanguageManager: ObservableObject {
         tr(
             "跟随系统默认",
             "跟隨系統預設",
-            "Follow System",
-            "システムに従う",
+            "System Default",
+            "システムデフォルト",
             "시스템 기본값",
             "Predeterminado del sistema",
-            "Langue du système",
+            "Défaut du système",
             "Systemstandard"
         )
     }

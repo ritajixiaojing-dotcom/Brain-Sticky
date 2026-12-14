@@ -255,7 +255,7 @@ fun BentoDashboardScreen(
                                 DropdownMenuItem(
                                     text = {
                                         Text(
-                                            text = "📱 " + lang.pick("跟随系统默认", "跟隨系統預設", "Follow System", "システムに従う", "시스템 기본값", "Predeterminado del sistema", "Langue du système", "Systemstandard"),
+                                            text = "📱 " + lang.pick("跟随系统默认", "跟隨系統預設", "System Default", "システムデフォルト", "시스템 기본값", "Predeterminado del sistema", "Défaut du système", "Systemstandard"),
                                             fontWeight = if (dataStore.isFollowingSystemLanguage) FontWeight.Bold else FontWeight.Normal,
                                             color = if (dataStore.isFollowingSystemLanguage) BentoColors.OmniElectric else MaterialTheme.colorScheme.onSurface
                                         )
