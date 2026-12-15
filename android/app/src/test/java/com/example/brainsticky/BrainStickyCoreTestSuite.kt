@@ -661,4 +661,27 @@ class BrainStickyCoreTestSuite {
         assertTrue(store.incrementHabitEntry("habit_module", "h_med", nowMillis = day5))
         assertEquals(1, store.customModules.first().entries.first().streakDays)
     }
+
+    @Test
+    fun testUpgradeFromLegacy144WithStaleAndDuplicateHabits() {
+        val prefs = InMemorySharedPreferences()
+        val staleTs = System.currentTimeMillis() - 48 * 3600_000L
+        prefs.edit()
+            .putString(
+                "todos",
+                """[{"id":"legacy-1","title":"Old Todo","isCompleted":false,"priority":"URGENT","reminderMinutes":5,"createdAt":$staleTs}]"""
+            )
+            .putString(
+                "custom_modules",
+                """[{"id":"habit_module","title":"打卡","subtitle":"","icon":"target","themeColorHex":"#4D88FF","entries":[{"id":"h1","icon":"🏃","title":"Run","count":1,"isCompleted":true,"lastCheckedInTimestamp":$staleTs},{"id":"h2","icon":"🏃","title":"run","count":1,"isCompleted":true,"lastCheckedInTimestamp":$staleTs}]}]"""
+            )
+            .apply()
+
+        val upgraded = createIsolatedStore(prefs)
+        assertEquals(1, upgraded.todos.size)
+        assertNull(upgraded.todos.first().dueAtMillis)
+        assertEquals(1, upgraded.customModules.first().entries.size)
+        assertFalse(upgraded.customModules.first().entries.first().isCompleted)
+        assertEquals(0, upgraded.customModules.first().entries.first().count)
+    }
 }

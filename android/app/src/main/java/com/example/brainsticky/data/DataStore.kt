@@ -11,8 +11,11 @@ import kotlinx.serialization.json.Json
 import java.util.UUID
 
 class DataStore private constructor(context: Context) {
-    private val prefs: SharedPreferences = context.getSharedPreferences("brain_sticky_data", Context.MODE_PRIVATE)
+    // Must be declared FIRST before init { loadAll() } so property access never sees null.
+    private val appContext: Context = context.applicationContext ?: context
+    private val prefs: SharedPreferences = appContext.getSharedPreferences("brain_sticky_data", Context.MODE_PRIVATE)
     private val json = Json { ignoreUnknownKeys = true; prettyPrint = false }
+    private var isLoading = false
 
     var language by mutableStateOf(AppLanguage.CHINESE)
         private set
@@ -56,14 +59,14 @@ class DataStore private constructor(context: Context) {
         isFollowingSystemLanguage = false
         language = lang
         prefs.edit().putString("app_lang", lang.code).apply()
-        com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(appContext)
+        if (!isLoading) com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(appContext, this)
     }
 
     fun setFollowSystemLanguage() {
         prefs.edit().remove("app_lang").apply()
         isFollowingSystemLanguage = true
         language = detectSystemLanguage()
-        com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(appContext)
+        if (!isLoading) com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(appContext, this)
     }
 
     fun toggleLanguage() {
@@ -128,7 +131,9 @@ class DataStore private constructor(context: Context) {
 
     // MARK: - Persistence
     private fun loadAll() {
-        val savedLang = prefs.getString("app_lang", null)
+        isLoading = true
+        try {
+            val savedLang = prefs.getString("app_lang", null)
         if (savedLang != null) {
             isFollowingSystemLanguage = false
             language = AppLanguage.fromCode(savedLang)
@@ -211,6 +216,9 @@ class DataStore private constructor(context: Context) {
             saveCustomModules()
         }
         refreshHabitCycleStates()
+        } finally {
+            isLoading = false
+        }
     }
 
     /**
@@ -243,25 +251,23 @@ class DataStore private constructor(context: Context) {
 
     private fun saveTodos() {
         prefs.edit().putString("todos", json.encodeToString(todos)).apply()
-        com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(appContext)
+        if (!isLoading) com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(appContext, this)
     }
     private fun saveNotes() = prefs.edit().putString("notes", json.encodeToString(stickyNotes)).apply()
     private fun saveVault() = prefs.edit().putString("vault", json.encodeToString(vaultItems)).apply()
     private fun saveGrocery() {
         prefs.edit().putString("grocery", json.encodeToString(groceryItems)).apply()
-        com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(appContext)
+        if (!isLoading) com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(appContext, this)
     }
     private fun saveFrequentGrocery() = prefs.edit().putString("frequent_grocery", json.encodeToString(frequentGroceryList)).apply()
     private fun saveWishlist() {
         prefs.edit().putString("wishlist", json.encodeToString(wishlistItems)).apply()
-        com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(appContext)
+        if (!isLoading) com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(appContext, this)
     }
     private fun saveCustomModules() {
         prefs.edit().putString("custom_modules", json.encodeToString(customModules)).apply()
-        com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(appContext)
+        if (!isLoading) com.example.brainsticky.widget.BrainStickyWidgetProvider.updateAllWidgets(appContext, this)
     }
-
-    private val appContext: Context = context.applicationContext
 
     // MARK: - Todos
     fun addTodo(item: TodoItem) {

@@ -15,31 +15,40 @@ import com.example.brainsticky.data.DataStore
 class BrainStickyWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
-        val dataStore = DataStore.getInstance(context)
-        dataStore.refreshHabitCycleStates()
-        for (appWidgetId in appWidgetIds) {
-            updateWidget(context, appWidgetManager, appWidgetId, dataStore)
+        try {
+            val dataStore = DataStore.getInstance(context)
+            dataStore.refreshHabitCycleStates()
+            for (appWidgetId in appWidgetIds) {
+                updateWidget(context, appWidgetManager, appWidgetId, dataStore)
+            }
+        } catch (_: Throwable) {
+            // Never crash the system widget host on malformed legacy data
         }
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        val dataStore = DataStore.getInstance(context)
-        when (intent.action) {
-            ACTION_COMPLETE_TODO -> {
-                val todoId = intent.getStringExtra(EXTRA_ITEM_ID) ?: return
-                val todo = dataStore.todos.find { it.id == todoId }
-                if (todo != null && !todo.isCompleted) {
-                    dataStore.toggleTodo(todoId)
+        try {
+            when (intent.action) {
+                ACTION_COMPLETE_TODO -> {
+                    val todoId = intent.getStringExtra(EXTRA_ITEM_ID) ?: return
+                    val dataStore = DataStore.getInstance(context)
+                    val todo = dataStore.todos.find { it.id == todoId }
+                    if (todo != null && !todo.isCompleted) {
+                        dataStore.toggleTodo(todoId)
+                    }
+                    updateAllWidgets(context, dataStore)
                 }
-                updateAllWidgets(context)
+                ACTION_CHECKIN_HABIT -> {
+                    val moduleId = intent.getStringExtra(EXTRA_MODULE_ID) ?: return
+                    val entryId = intent.getStringExtra(EXTRA_ITEM_ID) ?: return
+                    val dataStore = DataStore.getInstance(context)
+                    dataStore.incrementHabitEntry(moduleId, entryId)
+                    updateAllWidgets(context, dataStore)
+                }
             }
-            ACTION_CHECKIN_HABIT -> {
-                val moduleId = intent.getStringExtra(EXTRA_MODULE_ID) ?: return
-                val entryId = intent.getStringExtra(EXTRA_ITEM_ID) ?: return
-                dataStore.incrementHabitEntry(moduleId, entryId)
-                updateAllWidgets(context)
-            }
+        } catch (_: Throwable) {
+            // Guard receiver against unexpected OEM broadcast payloads
         }
     }
 
@@ -49,13 +58,13 @@ class BrainStickyWidgetProvider : AppWidgetProvider() {
         const val EXTRA_ITEM_ID = "extra_item_id"
         const val EXTRA_MODULE_ID = "extra_module_id"
 
-        fun updateAllWidgets(context: Context) {
+        fun updateAllWidgets(context: Context, store: DataStore? = null) {
             try {
                 val manager = AppWidgetManager.getInstance(context) ?: return
                 val component = ComponentName(context, BrainStickyWidgetProvider::class.java)
                 val ids = manager.getAppWidgetIds(component) ?: return
                 if (ids.isEmpty()) return
-                val dataStore = DataStore.getInstance(context)
+                val dataStore = store ?: DataStore.getInstance(context)
                 for (id in ids) {
                     updateWidget(context, manager, id, dataStore)
                 }
