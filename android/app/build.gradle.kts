@@ -11,8 +11,8 @@ android {
         applicationId = "com.ritastudio.brainsticky"
         minSdk = 24
         targetSdk = 36
-        versionCode = 21
-        versionName = "1.4.6"
+        versionCode = 22
+        versionName = "1.4.7"
     }
 
     signingConfigs {
@@ -29,7 +29,8 @@ android {
             signingConfig = signingConfigs.getByName("release")
         }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.getByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
